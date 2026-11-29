@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { AppFeatureGrid } from "@/components/marketing/AppFeatureGrid";
 import { AppShowcase } from "@/components/marketing/AppShowcase";
@@ -97,6 +98,22 @@ export default function TheAppPage() {
         primary={{ label: PRIMARY_CTA.label, href: PRIMARY_CTA.href }}
         secondary={{ label: "See classes and pricing", href: "/classes" }}
       />
+
+      <section className="relative border-t border-white/[0.06] bg-[var(--surface-1)]">
+        <div className={SECTION}>
+          <SectionLabel>For gyms and businesses</SectionLabel>
+          <h2 className={`mt-4 max-w-3xl ${H2} text-zinc-50`}>Run your own gym or coaching business on the app.</h2>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-zinc-300">
+            Give your members a coaching app with your name on it, and run classes and booking, memberships and payments, member reports, a community and an AI coach for every member from one place.
+          </p>
+          <div className="mt-10">
+            <Link href="/for-business" className={BUTTON_PRIMARY}>
+              See the app for your business
+              <span aria-hidden className="transition-transform duration-150 group-hover:translate-x-0.5">→</span>
+            </Link>
+          </div>
+        </div>
+      </section>
     </MarketingPage>
   );
 }

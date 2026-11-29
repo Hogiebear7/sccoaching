@@ -1,0 +1,157 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { BUTTON_PRIMARY, BUTTON_SECONDARY, CtaBand, H2, MarketingPage, PageIntro, SECTION, SectionLabel } from "@/components/marketing/MarketingPage";
+import { BRAND_NAME } from "@/lib/content";
+
+export const metadata: Metadata = {
+  title: `The app for your business — ${BRAND_NAME}`,
+  alternates: { canonical: "/for-business" },
+  description:
+    "Run your gym or coaching business on the S&C platform: classes and booking, memberships and payments, member reports, a community, an AI coach for every member and weekly and monthly business reports, all in one place.",
+};
+
+// What a gym gets. Everything here exists in the staff area today (see the staff navigation and the Gym guide); nothing is promised that is not built.
+const FEATURES = [
+  {
+    title: "Classes and booking",
+    body: "Create classes and repeating series, set how many can come, and let members book in the app. Check people in with a QR code at the door or by hand.",
+  },
+  {
+    title: "Know who is coming",
+    body: "Before every class, see who is booked and the key things to know about each member, so coaches walk in prepared instead of finding out mid-session.",
+  },
+  {
+    title: "Member reports",
+    body: "See who is turning up and who has gone quiet, member by member, so you can send a friendly message before they drift away.",
+  },
+  {
+    title: "Weekly and monthly briefings",
+    body: "A plain-English report on how your business is doing, with a short list of what to look at next. Trends over time are one tap away, and everything exports to a spreadsheet.",
+  },
+  {
+    title: "A community for your members",
+    body: "Your members get their own gym community with posts, groups and leaderboards, with reporting and moderation tools so you stay in charge of what is said.",
+  },
+  {
+    title: "An AI coach for every member",
+    body: "The Nutrition Coach, Ask the app, adaptive targets and full programmes, built into the app your members already use. You set and watch the monthly allowance, and you are told before it runs out.",
+  },
+  {
+    title: "Memberships and pricing",
+    body: "Add an offer in one form: monthly plans, class packs, one-off trial passes. Duplicate a package to make the next one in seconds.",
+  },
+  {
+    title: "Payments that go straight to you",
+    body: "Members pay through your own payment provider, using the payment links you already have, such as Stripe, Revolut or SumUp. The money goes to you. The platform never holds it. Every payment is recorded in your Finances.",
+  },
+  {
+    title: "Connect the tools you already use",
+    body: "Send new members to your mailing list, log every booking in a spreadsheet, or alert your team when a class is cancelled. It works with Zapier, Make and n8n, with no code.",
+  },
+  {
+    title: "Your branding",
+    body: "Your gym's logo and name appear in the app and on your member pages, so it feels like your gym, not someone else's.",
+  },
+  {
+    title: "Fast to get going",
+    body: "A setup checklist walks you through it. Invite your whole membership at once by pasting a list or uploading a file. A built-in guide answers how to run each part.",
+  },
+  {
+    title: "Your data stays yours",
+    body: "Each gym's members, classes and records are kept separate from every other gym. Nothing is ever deleted if a payment is late, and everything comes straight back when it is paid.",
+  },
+] as const;
+
+const STEPS = [
+  { title: "Create your gym", body: "Fill in a short form on this website. It takes a few minutes." },
+  { title: "Set it up", body: "Add your logo, your classes and your prices. The checklist shows what is left." },
+  { title: "Invite your members", body: "Paste a list of emails or upload a file. They download the app and join your gym." },
+  { title: "Run it day to day", body: "Bookings, check-ins, payments, reports and the community, all in one place." },
+] as const;
+
+const WHY = [
+  { title: "One app, not five", body: "Booking, training, nutrition, recovery and community in one place, instead of separate tools that do not talk to each other." },
+  { title: "Coaching built in", body: "Your members get a real coaching app, not just a booking calendar. That is what keeps them training with you." },
+  { title: "No developer needed", body: "No custom build and no technical set-up. If you can use a phone, you can run it." },
+  { title: "Priced for your size", body: "A simple monthly or yearly price based on how many members you have, with a 14-day money-back guarantee." },
+] as const;
+
+// /for-business — the pitch for gyms and coaches who want to run their own business on the platform.
+export default function ForBusinessPage() {
+  return (
+    <MarketingPage>
+      <PageIntro
+        label="For gyms and businesses"
+        title="The app for your business."
+        intro="Give your members a coaching app with your name on it, and run your classes, bookings, payments and reports from one place."
+      >
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Link href="/gym-signup" className={BUTTON_PRIMARY}>
+            Set up your gym
+            <span aria-hidden className="transition-transform duration-150 group-hover:translate-x-0.5">→</span>
+          </Link>
+          <Link href="/contact" className={BUTTON_SECONDARY}>
+            Ask us a question
+          </Link>
+        </div>
+      </PageIntro>
+
+      <section className="relative border-t border-white/[0.06] bg-[var(--surface-1)]">
+        <div className={SECTION}>
+          <SectionLabel>Why gyms choose it</SectionLabel>
+          <h2 className={`mt-4 max-w-3xl ${H2} text-zinc-50`}>Less admin. Better coaching. Members who stay.</h2>
+          <ul className="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+            {WHY.map((w) => (
+              <li key={w.title} className="border-t-2 border-primary pt-4">
+                <p className="text-base font-semibold text-zinc-50">{w.title}</p>
+                <p className="mt-1 text-sm leading-relaxed text-zinc-400">{w.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="everything" className="relative scroll-mt-20 border-t border-white/[0.06]">
+        <div className={SECTION}>
+          <SectionLabel>Everything you need</SectionLabel>
+          <h2 className={`mt-4 max-w-3xl ${H2} text-zinc-50`}>Run the whole gym from one place.</h2>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-zinc-300">Every part below is built and working today.</p>
+          <ul className="mt-12 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f) => (
+              <li key={f.title} className="rounded-[4px] border border-white/[0.1] border-t-2 border-t-gold bg-[var(--surface-1)] p-6 transition-colors duration-200 hover:border-primary/40">
+                <h3 className="text-headline text-[28px] text-gold">{f.title}</h3>
+                <p className="mt-2 text-base leading-relaxed text-zinc-300">{f.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="relative border-t border-white/[0.06] bg-[var(--surface-1)]">
+        <div className={SECTION}>
+          <SectionLabel>How it works</SectionLabel>
+          <h2 className={`mt-4 max-w-3xl ${H2} text-zinc-50`}>Up and running in an afternoon.</h2>
+          <ol className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map((s) => (
+              <li key={s.title} className="border-t-2 border-primary pt-4">
+                <p className="text-headline text-[26px] text-zinc-50">{s.title}</p>
+                <p className="mt-1 text-sm leading-relaxed text-zinc-400">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-12 max-w-[60ch] text-base leading-relaxed text-zinc-300">
+            Pricing depends on how many members you have, and you can pay monthly or yearly. If it is not right for you, ask within 14 days of your first payment and you get your money back.
+          </p>
+        </div>
+      </section>
+
+      <CtaBand
+        title="Ready to run your gym on the app?"
+        body="Create your gym in a few minutes, or get in touch first and we will talk it through."
+        primary={{ label: "Set up your gym", href: "/gym-signup" }}
+        secondary={{ label: "Talk to us first", href: "/contact" }}
+      />
+    </MarketingPage>
+  );
+}
