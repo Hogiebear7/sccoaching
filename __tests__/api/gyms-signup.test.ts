@@ -75,6 +75,7 @@ describe("POST /api/gyms/signup", () => {
     const res = await callGymsSignup(VALID_BODY);
 
     expect(res.status).toBe(400);
+    expect((await res.json()).message).toMatch(/already has an account/i);
     expect(mockCreateGym).not.toHaveBeenCalled();
   });
 
