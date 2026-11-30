@@ -100,7 +100,11 @@ describe.each(ROUTES)("$name — per-client limit (TRUSTED_PROXY_HOPS=1)", (rout
     const over = await post(route.mod, route.body(), fromIp("203.0.113.9"));
 
     expect(over.status).toBe(429);
-    expect(await over.json()).toEqual({ success: false, message: "Too many attempts. Try again later." });
+    // The member sign-ups keep the plain message; the gym sign-up also says roughly how long to wait.
+    const overBody = await over.json();
+    expect(overBody.success).toBe(false);
+    if (route.name === "gyms/signup") expect(overBody.message).toMatch(/^Too many attempts from this connection\. Try again in about \d+ minutes\.$/);
+    else expect(overBody.message).toBe("Too many attempts. Try again later.");
     expect(Number(over.headers.get("Retry-After"))).toBeGreaterThan(0);
     expect(created()).toHaveBeenCalledTimes(route.limit); // the 429'd attempt created nothing
   });
@@ -167,7 +171,8 @@ describe.each(ROUTES)("$name — per-client limit (TRUSTED_PROXY_HOPS=1)", (rout
     for (let i = 0; i < route.limit; i++) {
       const res = await post(route.mod, route.body(), fromIp("203.0.113.9"));
       expect(res.status).toBe(400);
-      expect((await res.json()).message).toBe("Unable to create account.");
+      // The member sign-ups stay deliberately vague; the gym sign-up tells the owner the email is taken so they know what to fix.
+      expect((await res.json()).message).toBe(route.name === "gyms/signup" ? "That email address already has an account. Sign in instead, or use a different email address." : "Unable to create account.");
     }
 
     h.findUserByEmail.mockReturnValue(undefined); // even a genuinely new email is now refused

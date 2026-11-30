@@ -63,8 +63,9 @@ export async function POST(request: Request) {
   // Only failed sign-ins count towards the lockout: a correct one clears this email's count.
   clearRateLimit(rateKey);
 
+  // `staff` only decides where the login page sends the person next (the business login goes to the staff area); the account and the session are the same either way.
   const response = NextResponse.json(
-    { success: true, message: "Logged in." },
+    { success: true, message: "Logged in.", data: { staff: isStaffRole(user.role) } },
     { status: 200 }
   );
 

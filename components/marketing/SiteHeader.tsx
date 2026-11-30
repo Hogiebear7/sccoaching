@@ -59,6 +59,12 @@ export function SiteHeader() {
             Member login
           </Link>
           <Link
+            href={`${AUTH_ROUTES.login}?for=business`}
+            className="hidden min-h-11 items-center whitespace-nowrap px-2 text-sm font-medium text-zinc-400 transition-colors duration-150 hover:text-white xl:inline-flex"
+          >
+            Business login
+          </Link>
+          <Link
             href={PRIMARY_CTA.href}
             className="inline-flex h-11 items-center whitespace-nowrap rounded-[3px] bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-[var(--primary-hover)] active:translate-y-px"
           >
@@ -95,6 +101,9 @@ export function SiteHeader() {
               <div className="my-2 h-px bg-white/[0.08]" />
               <Link href={AUTH_ROUTES.login} className="block rounded-[3px] px-3 py-3 text-base text-zinc-200 hover:bg-white/[0.05]">
                 Member login
+              </Link>
+              <Link href={`${AUTH_ROUTES.login}?for=business`} className="block rounded-[3px] px-3 py-3 text-base text-zinc-200 hover:bg-white/[0.05]">
+                Business login
               </Link>
               <Link href={AUTH_ROUTES.signup} className="block rounded-[3px] px-3 py-3 text-base text-zinc-200 hover:bg-white/[0.05]">
                 Create an account

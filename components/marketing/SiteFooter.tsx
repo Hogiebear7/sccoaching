@@ -86,6 +86,7 @@ export function SiteFooter() {
           <p className={HEADING}>Members</p>
           <ul className="mt-2 grid text-sm text-zinc-300">
             <li><Link href={AUTH_ROUTES.login} className={LINK}>Member login</Link></li>
+            <li><Link href={`${AUTH_ROUTES.login}?for=business`} className={LINK}>Business login</Link></li>
             <li><Link href={AUTH_ROUTES.signup} className={LINK}>Create account</Link></li>
             <li><Link href="/privacy" className={LINK}>Privacy</Link></li>
             <li><Link href="/terms" className={LINK}>Terms</Link></li>
