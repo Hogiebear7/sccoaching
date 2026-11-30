@@ -73,14 +73,19 @@ export async function POST(request: Request) {
   const rate = checkClientRateLimit(request, "gym-signup", GYM_SIGNUP_RATE_LIMIT, GYM_SIGNUP_RATE_WINDOW_MS);
   if (!rate.allowed) {
     return NextResponse.json(
-      { success: false, message: "Too many attempts. Try again later." },
+      { success: false, message: `Too many attempts from this connection. Try again in about ${Math.max(1, Math.ceil(rate.retryAfterSecs / 60))} minutes.` },
       { status: 429, headers: { "Retry-After": String(rate.retryAfterSecs) } }
     );
   }
 
   const trimmedEmail = ownerEmail.trim();
   if (findUserByEmail(trimmedEmail)) {
-    return NextResponse.json({ success: false, message: "Unable to create account." }, { status: 400 });
+    // Says what to fix. A gym owner setting up a business has to know the email is taken (and can sign in instead), which the member sign-up's
+    // deliberately vague wording does not tell them. Probing is bounded by the 3-attempts-an-hour limit above.
+    return NextResponse.json(
+      { success: false, message: "That email address already has an account. Sign in instead, or use a different email address." },
+      { status: 400 }
+    );
   }
 
   const baseSlug = slugify(gymName.trim()) || "gym";
