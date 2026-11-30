@@ -2,6 +2,7 @@
 
 import type { MouseEvent } from "react";
 
+import { ClassIcon } from "@/components/marketing/ClassIcon";
 import { HeadlineText } from "@/components/ui/HeadlineText";
 import { MARKETING_CLASSES } from "@/lib/marketing-classes";
 
@@ -25,13 +26,18 @@ export function ClassJumpList() {
           <a
             href={`#${cls.slug}`}
             onClick={(event) => jump(event, cls.slug)}
-            className="group flex h-full items-start justify-between gap-4 rounded-[4px] border border-white/[0.1] bg-[var(--surface-1)] p-5 transition-colors duration-150 hover:border-primary/40"
+            className="group flex h-full items-start justify-between gap-4 rounded-[6px] border border-white/[0.1] bg-gradient-to-b from-white/[0.06] to-white/[0.015] p-5 transition-colors duration-150 hover:border-gold/40"
           >
-            <span>
-              <span className="block text-headline text-[26px] text-zinc-50">
-                <HeadlineText text={cls.name} />
+            <span className="flex items-start gap-4">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[4px] bg-gold/[0.12] text-gold ring-1 ring-gold/30">
+                <ClassIcon slug={cls.slug} className="h-5 w-5" />
               </span>
-              <span className="mt-1 block text-sm leading-relaxed text-zinc-400">{cls.forWho[0]}</span>
+              <span>
+                <span className="block text-headline text-[26px] text-zinc-50">
+                  <HeadlineText text={cls.name} />
+                </span>
+                <span className="mt-1 block text-sm leading-relaxed text-zinc-300">{cls.forWho[0]}</span>
+              </span>
             </span>
             <span aria-hidden className="mt-1 text-gold transition-transform duration-150 group-hover:translate-y-0.5">↓</span>
           </a>

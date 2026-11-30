@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { BusinessFeatureGrid, type BusinessFeature } from "@/components/marketing/BusinessFeatureGrid";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, CtaBand, H2, MarketingPage, PageIntro, SECTION, SectionLabel } from "@/components/marketing/MarketingPage";
 import { BRAND_NAME } from "@/lib/content";
 
@@ -12,56 +13,74 @@ export const metadata: Metadata = {
 };
 
 // What a gym gets. Everything here exists in the staff area today (see the staff navigation and the Gym guide); nothing is promised that is not built.
-const FEATURES = [
+const FEATURES: readonly BusinessFeature[] = [
   {
     title: "Classes and booking",
+    icon: "calendar",
+    wide: true,
+    tags: ["Repeating series", "QR check-in"],
     body: "Create classes and repeating series, set how many can come, and let members book in the app. Check people in with a QR code at the door or by hand.",
   },
   {
     title: "Know who is coming",
+    icon: "users",
     body: "Before every class, see who is booked and the key things to know about each member, so coaches walk in prepared instead of finding out mid-session.",
   },
   {
     title: "Member reports",
+    icon: "chart",
     body: "See who is turning up and who has gone quiet, member by member, so you can send a friendly message before they drift away.",
   },
   {
     title: "Weekly and monthly briefings",
+    icon: "report",
     body: "A plain-English report on how your business is doing, with a short list of what to look at next. Trends over time are one tap away, and everything exports to a spreadsheet.",
   },
   {
     title: "A community for your members",
+    icon: "message",
     body: "Your members get their own gym community with posts, groups and leaderboards, with reporting and moderation tools so you stay in charge of what is said.",
   },
   {
     title: "An AI coach for every member",
+    icon: "sparkles",
+    wide: true,
+    tags: ["Nutrition Coach", "Ask the app", "Adaptive targets", "Full programmes"],
     body: "The Nutrition Coach, Ask the app, adaptive targets and full programmes, built into the app your members already use. You set and watch the monthly allowance, and you are told before it runs out.",
   },
   {
     title: "Memberships and pricing",
+    icon: "tag",
     body: "Add an offer in one form: monthly plans, class packs, one-off trial passes. Duplicate a package to make the next one in seconds.",
   },
   {
     title: "Payments that go straight to you",
+    icon: "card",
+    wide: true,
+    tags: ["Stripe", "Revolut", "SumUp"],
     body: "Members pay through your own payment provider, using the payment links you already have, such as Stripe, Revolut or SumUp. The money goes to you. The platform never holds it. Every payment is recorded in your Finances.",
   },
   {
     title: "Connect the tools you already use",
+    icon: "plug",
     body: "Send new members to your mailing list, log every booking in a spreadsheet, or alert your team when a class is cancelled. It works with Zapier, Make and n8n, with no code.",
   },
   {
     title: "Your branding",
+    icon: "palette",
     body: "Your gym's logo and name appear in the app and on your member pages, so it feels like your gym, not someone else's.",
   },
   {
     title: "Fast to get going",
+    icon: "bolt",
     body: "A setup checklist walks you through it. Invite your whole membership at once by pasting a list or uploading a file. A built-in guide answers how to run each part.",
   },
   {
     title: "Your data stays yours",
+    icon: "shield",
     body: "Each gym's members, classes and records are kept separate from every other gym. Nothing is ever deleted if a payment is late, and everything comes straight back when it is paid.",
   },
-] as const;
+];
 
 const STEPS = [
   { title: "Create your gym", body: "Fill in a short form on this website. It takes a few minutes." },
@@ -112,19 +131,12 @@ export default function ForBusinessPage() {
         </div>
       </section>
 
-      <section id="everything" className="relative scroll-mt-20 border-t border-white/[0.06]">
+      <section id="everything" className="relative scroll-mt-16 lg:scroll-mt-[72px] border-t border-white/[0.06]">
         <div className={SECTION}>
           <SectionLabel>Everything you need</SectionLabel>
           <h2 className={`mt-4 max-w-3xl ${H2} text-zinc-50`}>Run the whole gym from one place.</h2>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-zinc-300">Every part below is built and working today.</p>
-          <ul className="mt-12 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f) => (
-              <li key={f.title} className="rounded-[4px] border border-white/[0.1] border-t-2 border-t-gold bg-[var(--surface-1)] p-6 transition-colors duration-200 hover:border-primary/40">
-                <h3 className="text-headline text-[28px] text-gold">{f.title}</h3>
-                <p className="mt-2 text-base leading-relaxed text-zinc-300">{f.body}</p>
-              </li>
-            ))}
-          </ul>
+          <BusinessFeatureGrid features={FEATURES} />
         </div>
       </section>
 

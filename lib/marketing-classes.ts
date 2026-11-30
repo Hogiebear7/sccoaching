@@ -7,6 +7,8 @@ export interface MarketingClass {
   /** URL fragment on /classes and the `class` value the contact form preselects. */
   slug: string;
   name: string;
+  /** Short label shown as a chip on the class card. */
+  tag: string;
   /** One line shown on the card at all times. */
   tagline: string;
   /** Shown on hover, keyboard focus, or the Details toggle. */
@@ -25,6 +27,7 @@ export interface MarketingClass {
 export const MARKETING_CLASSES: MarketingClass[] = [
   {
     slug: "semi-private",
+    tag: "Small group",
     name: "Semi-Private Personal Training",
     tagline: "Strength, technique and progression, with individual attention in a small group.",
     description:
@@ -47,6 +50,7 @@ export const MARKETING_CLASSES: MarketingClass[] = [
   },
   {
     slug: "parent-and-baby",
+    tag: "Postnatal",
     name: "Parent & Baby Classes",
     tagline: "Rebuild strength after birth, with your baby beside you.",
     description:
@@ -69,6 +73,7 @@ export const MARKETING_CLASSES: MarketingClass[] = [
   },
   {
     slug: "over-50s",
+    tag: "Ages 50+",
     name: "Over 50s",
     tagline: "Stay strong, mobile and independent for the long term.",
     description:
@@ -94,3 +99,12 @@ export const MARKETING_CLASSES: MarketingClass[] = [
 export function findMarketingClass(slug: string | undefined): MarketingClass | undefined {
   return MARKETING_CLASSES.find((c) => c.slug === slug);
 }
+
+/** The 3-class trial pass: Semi-Private only. `slug` is the value /contact?class=trial uses to preselect it; `interest` is what the enquiry form records. */
+export const TRIAL_PASS = {
+  slug: "trial",
+  classes: 3,
+  price: "€50",
+  interest: "3-class trial pass (Semi-Private, €50)",
+} as const;
+

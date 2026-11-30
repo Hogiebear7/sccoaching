@@ -10,14 +10,19 @@ import { PRIMARY_CTA, SITE_NAV } from "@/lib/site-content";
 
 // Slim, opaque sticky bar (no glass), shared by every public page: logo, page
 // links, a quiet member login and one primary action. The current page's link
-// is marked with aria-current and a gold underline. Below lg the links and
+// is marked with aria-current, a soft highlight, gold text and a gold underline. Below lg the links and
 // login move into a native <details> menu (works without JavaScript); with
 // JS, choosing a link also closes the menu.
 export function SiteHeader() {
   const pathname = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
   const closeMenu = () => menu.current?.removeAttribute("open");
-  const isCurrent = (href: string) => !href.includes("#") && pathname === href;
+  // The business page is part of "The app", so that tab stays lit there; a sub-page of any tab keeps its tab lit too.
+  const isCurrent = (href: string) => {
+    if (href.includes("#")) return false;
+    if (href === "/the-app" && pathname === "/for-business") return true;
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[var(--bg-0)]">
@@ -26,7 +31,7 @@ export function SiteHeader() {
           <SeasonalLogo width={160} height={74} className="h-9 w-auto lg:h-11" />
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {SITE_NAV.map((item) => {
             const current = isCurrent(item.href);
             return (
@@ -34,8 +39,10 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 aria-current={current ? "page" : undefined}
-                className={`relative inline-flex min-h-11 items-center text-sm font-medium transition-colors duration-150 hover:text-white ${
-                  current ? "text-white after:absolute after:inset-x-0 after:bottom-2 after:h-px after:bg-primary" : "text-zinc-300"
+                className={`relative inline-flex min-h-11 items-center rounded-[3px] px-4 text-sm font-medium transition-colors duration-150 hover:text-white ${
+                  current
+                    ? "bg-white/[0.08] font-semibold text-gold after:absolute after:inset-x-4 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-gold"
+                    : "text-zinc-300 hover:bg-white/[0.04]"
                 }`}
               >
                 {item.label}
@@ -78,7 +85,7 @@ export function SiteHeader() {
                     onClick={closeMenu}
                     aria-current={current ? "page" : undefined}
                     className={`block rounded-[3px] px-3 py-3 text-base hover:bg-white/[0.05] ${
-                      current ? "border-l-2 border-primary text-white" : "text-zinc-200"
+                      current ? "border-l-2 border-gold bg-white/[0.08] font-semibold text-gold" : "text-zinc-200"
                     }`}
                   >
                     {item.label}

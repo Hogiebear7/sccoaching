@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ContactForm } from "@/components/marketing/ContactForm";
 import { BUTTON_SECONDARY, MarketingPage, PageIntro } from "@/components/marketing/MarketingPage";
 import { AUTH_ROUTES, BRAND_NAME, CONTACT_INFO } from "@/lib/content";
-import { findMarketingClass } from "@/lib/marketing-classes";
+import { findMarketingClass, TRIAL_PASS } from "@/lib/marketing-classes";
 import { CONTACT_PAGE, START_STEPS } from "@/lib/site-content";
 
 export const metadata: Metadata = {
@@ -31,7 +31,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
           <h2 className={SUB_HEADING}>{CONTACT_PAGE.formTitle}</h2>
           <p className="mt-2 text-sm text-zinc-400">{CONTACT_PAGE.formNote}</p>
           <div className="mt-6">
-            <ContactForm initialInterest={preselected?.name ?? ""} />
+            <ContactForm initialInterest={slug === TRIAL_PASS.slug ? TRIAL_PASS.interest : (preselected?.name ?? "")} />
           </div>
         </div>
 
