@@ -6,6 +6,8 @@ interface Feature {
 
 interface FeatureCategory {
   label: string;
+  /** One line shown beside the heading while the group is closed. */
+  summary: string;
   items: Feature[];
 }
 
@@ -20,6 +22,7 @@ interface FeatureCategory {
 const CATEGORIES: FeatureCategory[] = [
   {
     label: "Workouts",
+    summary: "Generate, log and track your training",
     items: [
       {
         title: "Workout & programme generator",
@@ -55,6 +58,7 @@ const CATEGORIES: FeatureCategory[] = [
   },
   {
     label: "Recovery",
+    summary: "Readiness check-ins and your coach",
     items: [
       {
         title: "Recovery & readiness",
@@ -70,6 +74,7 @@ const CATEGORIES: FeatureCategory[] = [
   },
   {
     label: "Nutrition",
+    summary: "Food logging, meal ideas and goals",
     items: [
       {
         title: "Nutrition & food logging",
@@ -122,16 +127,38 @@ function FeatureIcon({ path }: { path: string }) {
   );
 }
 
+// Each group is a native <details> (works without JavaScript, keyboard and screen-reader friendly). The first group starts open so the page
+// never loads with every feature hidden; the others open with a tap.
 export function AppFeatureGrid() {
   return (
-    <div className="space-y-12">
-      {CATEGORIES.map((category) => (
-        <div key={category.label}>
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-gold">
-            <span className="h-px w-6 bg-primary/70" />
-            {category.label}
-          </p>
-          <div className="mt-5 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+    <div className="space-y-3">
+      {CATEGORIES.map((category, index) => (
+        <details
+          key={category.label}
+          open={index === 0}
+          className="group rounded-[6px] border border-white/[0.1] bg-gradient-to-b from-white/[0.05] to-white/[0.015] open:border-gold/30"
+        >
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
+            <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <span className="text-headline text-[28px] text-zinc-50">{category.label}</span>
+              <span className="text-sm text-zinc-400">
+                {category.items.length} features · {category.summary}
+              </span>
+            </span>
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+              className="h-5 w-5 shrink-0 text-gold transition-transform duration-200 group-open:rotate-180"
+            >
+              <path d="M4 6l4 4 4-4" />
+            </svg>
+          </summary>
+          <div className="grid gap-x-8 gap-y-6 border-t border-white/[0.08] px-5 pb-6 pt-6 sm:grid-cols-2">
             {category.items.map((item) => (
               <div key={item.title} className="flex gap-3.5">
                 <span className="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/10">
@@ -144,7 +171,7 @@ export function AppFeatureGrid() {
               </div>
             ))}
           </div>
-        </div>
+        </details>
       ))}
     </div>
   );
