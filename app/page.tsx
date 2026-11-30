@@ -18,6 +18,7 @@ import { H2, SECTION } from "@/components/marketing/MarketingPage";
 import { MemberPreviewStack } from "@/components/marketing/MemberPreviewStack";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { SiteHeader } from "@/components/marketing/SiteHeader";
+import { TrialPassBand } from "@/components/marketing/TrialPassBand";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
 // Public homepage. Layout only: all copy lives in lib/homepage-content.ts and
@@ -43,7 +44,7 @@ export default async function Root() {
   }
 
   return (
-    <main data-palette="gold" data-theme="navy" className="relative min-h-screen overflow-hidden text-zinc-100">
+    <main data-palette="gold" data-theme="navy" className="relative min-h-screen overflow-x-clip text-zinc-100">
       {/* Ambient — slow navy haze with drifting chalk specks behind the hero */}
       <HeroShader className="pointer-events-none absolute inset-x-0 top-0 h-[820px] [mask-image:linear-gradient(to_bottom,black,transparent_92%)]" />
 
@@ -128,6 +129,9 @@ export default async function Root() {
           </div>
           <ScrollReveal className="mt-12">
             <ClassOffers />
+          </ScrollReveal>
+          <ScrollReveal className="mt-5">
+            <TrialPassBand />
           </ScrollReveal>
           <Link href="/classes" className={`mt-10 ${MORE_LINK}`}>
             Compare the classes in detail

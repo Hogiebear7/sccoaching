@@ -6,7 +6,7 @@ import type { FormEvent } from "react";
 
 import { trackEvent } from "@/components/analytics/SiteAnalytics";
 import { AuthField, fieldA11y, FormMessage, inputClass, SubmitButton } from "@/components/auth/fields";
-import { MARKETING_CLASSES } from "@/lib/marketing-classes";
+import { MARKETING_CLASSES, TRIAL_PASS } from "@/lib/marketing-classes";
 import { ENQUIRY_SENT, RESPONSE_TIME } from "@/lib/site-content";
 
 const NOT_SURE = "Not sure yet";
@@ -161,6 +161,7 @@ export function ContactForm({ initialInterest = "" }: { initialInterest?: string
               {c.name}
             </option>
           ))}
+          <option value={TRIAL_PASS.interest}>{TRIAL_PASS.interest}</option>
           <option value={NOT_SURE}>{NOT_SURE}</option>
         </select>
       </AuthField>

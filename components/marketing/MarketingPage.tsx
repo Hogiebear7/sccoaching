@@ -20,7 +20,7 @@ export const BUTTON_SECONDARY =
 
 export function MarketingPage({ children }: { children: ReactNode }) {
   return (
-    <main data-palette="gold" data-theme="navy" className="relative min-h-screen overflow-hidden text-zinc-100">
+    <main data-palette="gold" data-theme="navy" className="relative min-h-screen overflow-x-clip text-zinc-100">
       {/* Static haze only: the animated haze is reserved for the homepage hero. */}
       <div
         aria-hidden

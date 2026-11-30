@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 
+import { ClassIcon } from "@/components/marketing/ClassIcon";
 import { HeadlineText } from "@/components/ui/HeadlineText";
 import { MARKETING_CLASSES } from "@/lib/marketing-classes";
 
@@ -63,26 +64,34 @@ export function ClassOffers() {
         return (
           <li
             key={cls.name}
-            className="group relative flex flex-col rounded-[4px] border border-white/[0.08] bg-[var(--surface-1)] transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-primary/40 focus-within:border-primary/40"
+            className="group relative flex flex-col overflow-hidden rounded-[6px] border border-white/[0.1] bg-gradient-to-b from-white/[0.06] to-white/[0.015] transition-[border-color,transform,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:border-gold/40 hover:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.9)] focus-within:border-gold/40"
           >
-            <div className="absolute inset-x-0 top-0 h-[2px] rounded-t-[4px] bg-primary" aria-hidden />
+            <div aria-hidden className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-gold/[0.12] opacity-0 blur-3xl transition-opacity duration-300 group-hover:opacity-100" />
 
-            <div className="flex flex-1 flex-col p-5 pb-0 lg:p-8 lg:pb-0">
-              <h3 className="text-headline text-[28px] text-zinc-50 lg:min-h-[2em] lg:text-[36px]">
+            <div className="relative flex flex-1 flex-col p-5 pb-0 lg:p-7 lg:pb-0">
+              <div className="flex items-center justify-between gap-3">
+                <span className="grid h-11 w-11 place-items-center rounded-[4px] bg-gold/[0.12] text-gold ring-1 ring-gold/30">
+                  <ClassIcon slug={cls.slug} className="h-5 w-5" />
+                </span>
+                <span className="rounded-full border border-white/[0.16] px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-zinc-200">{cls.tag}</span>
+              </div>
+
+              <h3 className="mt-5 text-headline text-[28px] text-zinc-50 lg:min-h-[2em] lg:text-[34px]">
                 <HeadlineText text={cls.name} />
               </h3>
-              <p className="mt-1 flex items-baseline gap-1.5 text-sm text-zinc-400 lg:mt-3">
+
+              <p className="mt-3 flex items-baseline gap-1.5 rounded-[4px] bg-black/25 px-4 py-3 text-sm text-zinc-300 ring-1 ring-white/[0.07]">
                 From
-                <span className="text-headline text-[36px] leading-none text-gold lg:text-[44px]">{cls.price.from}</span>
+                <span className="text-headline text-[36px] leading-none text-gold lg:text-[42px]">{cls.price.from}</span>
                 <span>/ {cls.price.per}</span>
               </p>
 
-              <div className="mt-4 border-t border-white/[0.08] pt-4 lg:mt-6 lg:pt-5">
+              <div className="mt-4 lg:mt-5">
                 <ClassText id={descId} tagline={cls.tagline} description={cls.description} isOpen={isOpen} />
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-4 px-5 pb-3 pt-1 lg:px-8 lg:pb-5">
+            <div className="relative flex items-center justify-between gap-4 px-5 pb-5 pt-3 lg:px-7 lg:pb-6">
               <button
                 type="button"
                 aria-expanded={isOpen}
@@ -97,7 +106,7 @@ export function ClassOffers() {
               </button>
               <Link
                 href={`/contact?class=${cls.slug}`}
-                className="group/link inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-gold transition-colors duration-150 hover:text-[var(--primary-hover)]"
+                className="group/link inline-flex h-11 items-center gap-1.5 rounded-[3px] border border-gold/50 px-4 text-sm font-semibold text-gold transition-colors duration-150 hover:bg-gold hover:text-[var(--gold-foreground)]"
               >
                 Enquire
                 <span aria-hidden className="transition-transform duration-150 group-hover/link:translate-x-0.5">→</span>

@@ -12,6 +12,7 @@ import {
   SECTION,
   SectionLabel,
 } from "@/components/marketing/MarketingPage";
+import { TrialPassBand } from "@/components/marketing/TrialPassBand";
 import { HeadlineText } from "@/components/ui/HeadlineText";
 import { BRAND_NAME } from "@/lib/content";
 import { ALL_FAQS } from "@/lib/faq-content";
@@ -50,7 +51,7 @@ export default function ClassesPage() {
           key={cls.slug}
           id={cls.slug}
           aria-labelledby={`${cls.slug}-title`}
-          className={`relative flex min-h-[calc(100svh-5rem)] scroll-mt-20 items-center border-t border-white/[0.06] ${i % 2 === 0 ? "bg-[var(--surface-1)]" : ""}`}
+          className={`relative flex min-h-[calc(100svh-4rem)] scroll-mt-16 items-center border-t border-white/[0.06] lg:min-h-[calc(100svh-72px)] lg:scroll-mt-[72px] ${i % 2 === 0 ? "bg-[var(--surface-1)]" : ""}`}
         >
           <div className={`${SECTION} grid w-full gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20`}>
             <div className="lg:sticky lg:top-28 lg:self-start">
@@ -68,6 +69,11 @@ export default function ClassesPage() {
                 {cls.cta}
                 <span aria-hidden className="transition-transform duration-150 group-hover:translate-x-0.5">→</span>
               </Link>
+              {cls.slug === "semi-private" ? (
+                <div className="mt-8 max-w-md">
+                  <TrialPassBand compact />
+                </div>
+              ) : null}
             </div>
 
             <div className="grid gap-12">
@@ -85,17 +91,22 @@ export default function ClassesPage() {
 
               <div>
                 <h3 className={LIST_HEADING}>What&apos;s included</h3>
-                <ul className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+                <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                   {cls.includes.map((line) => (
-                    <li key={line} className="border-t border-white/[0.1] pt-4 text-base leading-relaxed text-zinc-300">
+                    <li key={line} className="flex gap-3 rounded-[6px] border border-white/[0.1] bg-gradient-to-b from-white/[0.06] to-white/[0.015] p-4 text-base leading-relaxed text-zinc-200">
+                      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-gold/[0.15] text-gold ring-1 ring-gold/30" aria-hidden>
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
+                          <path d="m3.5 8.5 3 3 6-7" />
+                        </svg>
+                      </span>
                       {line}
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="border-l-2 border-primary pl-6">
-                <h3 className={LIST_HEADING}>What makes it different</h3>
+              <div className="rounded-[6px] border border-gold/30 bg-gradient-to-br from-gold/[0.14] to-gold/[0.03] p-6 sm:p-7">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">What makes it different</h3>
                 <p className="mt-3 text-xl font-medium leading-snug text-zinc-50 sm:text-2xl">{cls.different}</p>
               </div>
             </div>
