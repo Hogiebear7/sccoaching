@@ -92,6 +92,12 @@ export default function LinksPage() {
               Facebook
             </a>
           )}
+          <a href={CONTACT_INFO.googleProfileUrl} rel="noopener" className={LINK_BUTTON}>
+            Find us on Google
+          </a>
+          <a href={CONTACT_INFO.googleReviewUrl} rel="noopener" className={LINK_BUTTON}>
+            Leave us a review
+          </a>
           <Link href="/" className={LINK_BUTTON}>
             Visit our website
           </Link>

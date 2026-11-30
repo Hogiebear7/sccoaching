@@ -71,6 +71,18 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
                 <dt className="w-16 shrink-0 text-xs font-semibold uppercase tracking-[0.08em] text-zinc-500">Location</dt>
                 <dd className="text-base text-zinc-200">{CONTACT_INFO.location}</dd>
               </div>
+              <div className="flex items-baseline gap-3">
+                <dt className="w-16 shrink-0 text-xs font-semibold uppercase tracking-[0.08em] text-zinc-500">Google</dt>
+                <dd className="text-base text-zinc-200">
+                  <a href={CONTACT_INFO.googleProfileUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-gold transition-colors duration-150 hover:text-[var(--primary-hover)]">
+                    Find us on Google<span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                  <span aria-hidden className="mx-2 text-zinc-600">·</span>
+                  <a href={CONTACT_INFO.googleReviewUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-gold transition-colors duration-150 hover:text-[var(--primary-hover)]">
+                    Leave a review<span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </dd>
+              </div>
             </dl>
           </div>
 

@@ -69,6 +69,16 @@ export function SiteFooter() {
             <li><a href={`mailto:${CONTACT_INFO.email}`} className={`${LINK} break-all`}>{CONTACT_INFO.email}</a></li>
             <li><a href={`tel:${CONTACT_INFO.phoneHref}`} className={LINK}>{CONTACT_INFO.phone}</a></li>
             <li className="flex min-h-11 items-center text-zinc-400">{CONTACT_INFO.location}</li>
+            <li>
+              <a href={CONTACT_INFO.googleProfileUrl} target="_blank" rel="noopener noreferrer" className={LINK}>
+                Find us on Google<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
+            <li>
+              <a href={CONTACT_INFO.googleReviewUrl} target="_blank" rel="noopener noreferrer" className={LINK}>
+                Leave a review<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
           </ul>
         </div>
 
