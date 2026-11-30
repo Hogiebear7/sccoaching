@@ -21,4 +21,7 @@ export const CONTACT_INFO = {
   instagramHandle: "@sandccoaching",
   // Facebook page address (the owner's share link). The footer button only shows when this is set.
   facebookUrl: "https://www.facebook.com/share/1ESFZwKHgY/" as string,
+  // Google Business Profile: the public listing (directions, photos, hours) and the "write a review" form.
+  googleProfileUrl: "https://share.google/Hc6GQeDNDR6p3RaDj",
+  googleReviewUrl: "https://g.page/r/CS9ctl_Yb8GoEBM/review",
 } as const;
