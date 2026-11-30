@@ -3,7 +3,7 @@
 import { SeasonalLogo } from "@/components/seasonal/SeasonalLogo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import { AUTH_ROUTES } from "@/lib/content";
 import { PRIMARY_CTA, SITE_NAV } from "@/lib/site-content";
@@ -16,7 +16,22 @@ import { PRIMARY_CTA, SITE_NAV } from "@/lib/site-content";
 export function SiteHeader() {
   const pathname = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
+  const loginMenu = useRef<HTMLDetailsElement>(null);
   const closeMenu = () => menu.current?.removeAttribute("open");
+  // The Log in dropdown closes on a click elsewhere or Escape.
+  useEffect(() => {
+    const close = (e: Event) => {
+      const el = loginMenu.current;
+      if (!el?.open) return;
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !el.contains(e.target as Node)) el.removeAttribute("open");
+    };
+    document.addEventListener("click", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("click", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, []);
   // The business page is part of "The app", so that tab stays lit there; a sub-page of any tab keeps its tab lit too.
   const isCurrent = (href: string) => {
     if (href.includes("#")) return false;
@@ -52,18 +67,22 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <Link
-            href={AUTH_ROUTES.login}
-            className="hidden min-h-11 items-center whitespace-nowrap px-2 text-sm font-medium text-zinc-400 transition-colors duration-150 hover:text-white sm:inline-flex"
-          >
-            Member login
-          </Link>
-          <Link
-            href={`${AUTH_ROUTES.login}?for=business`}
-            className="hidden min-h-11 items-center whitespace-nowrap px-2 text-sm font-medium text-zinc-400 transition-colors duration-150 hover:text-white xl:inline-flex"
-          >
-            Business login
-          </Link>
+          <details ref={loginMenu} className="group/login relative hidden sm:block">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 whitespace-nowrap px-2 text-sm font-medium text-zinc-400 transition-colors duration-150 hover:text-white [&::-webkit-details-marker]:hidden">
+              Log in
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-4 w-4 transition-transform duration-150 group-open/login:rotate-180">
+                <path d="M5 8l5 5 5-5" />
+              </svg>
+            </summary>
+            <div className="absolute right-0 top-full z-50 mt-1 w-48 rounded-[3px] border border-white/[0.1] bg-[var(--bg-0)] p-1 shadow-lg">
+              <Link href={AUTH_ROUTES.login} onClick={() => loginMenu.current?.removeAttribute("open")} className="block rounded-[3px] px-3 py-3 text-sm text-zinc-200 hover:bg-white/[0.05]">
+                Member login
+              </Link>
+              <Link href={`${AUTH_ROUTES.login}?for=business`} onClick={() => loginMenu.current?.removeAttribute("open")} className="block rounded-[3px] px-3 py-3 text-sm text-zinc-200 hover:bg-white/[0.05]">
+                Business login
+              </Link>
+            </div>
+          </details>
           <Link
             href={PRIMARY_CTA.href}
             className="inline-flex h-11 items-center whitespace-nowrap rounded-[3px] bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-[var(--primary-hover)] active:translate-y-px"
