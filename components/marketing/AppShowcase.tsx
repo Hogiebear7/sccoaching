@@ -8,7 +8,7 @@ import { appStoreListingUrl, playStoreListingUrl, storeListingsLive } from "@/li
 // returning visitors on the old pictures.
 // The pictures are SAMPLE screens of the member app, drawn with the app's real design values and filled with made-up data (no real member, booking or
 // number appears); the source is scripts/app-screens/screens.html and render.mjs writes them. There are two sets, dark and light, and the visitor picks
-// which one to see with the switch above them. The page says "sample data" under the pictures.
+// which one to see with the switch above them (it opens on light, the owner's preferred look, with a note for anyone who prefers dark). The page says "sample data" under the pictures.
 // Seven screens: 4 + 3 on a wide screen, 3 + 3 + 1 at tablet width. On a phone they are one swipeable row, one large screen at a time with the next
 // peeking in, because two per row left the text inside them too small to read (owner request, 2026-11-12). Redrawn 2026-11-30 in the current look.
 const APP_SCREENS: { file: string; alt: string; label: string; description: string }[] = [
@@ -276,10 +276,11 @@ function StoreBadge({ store }: { store: "apple" | "google" }) {
 // puts the expandable full feature list there).
 export function AppShowcase({ children, compact = false }: { children?: ReactNode; compact?: boolean }) {
   const screens = APP_SCREENS;
-  const [theme, setTheme] = useState<AppTheme>("dark");
+  const [theme, setTheme] = useState<AppTheme>("light");
   return (
     <div>
       <ThemeSwitch theme={theme} onChange={setTheme} />
+      <p className="-mt-4 mb-8 text-center text-sm text-zinc-400">Not a fan of light mode? Choose Dark above. The app comes in both.</p>
       <AppScreensGrid screens={screens} theme={theme} compact={compact} />
       <p className="mt-6 text-center text-xs text-zinc-500">Screens show sample data.</p>
 
