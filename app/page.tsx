@@ -225,14 +225,26 @@ export default async function Root() {
             <AppShowcase compact />
           </ScrollReveal>
 
-          <div className="mt-12 flex flex-col items-start gap-6 border-t border-white/[0.08] pt-8">
-            <p className="max-w-[60ch] text-base leading-relaxed text-zinc-300">
-              Free to download. Unlock the Nutrition Coach, Ask the app, adaptive targets, programmes and much, much more with the App Subscription, or get it all included with a gym Membership.
-            </p>
-            <Link href="/the-app" className="group inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[3px] bg-primary px-7 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-[var(--primary-hover)] active:translate-y-px">
-              See everything in the app
-              <span aria-hidden className="transition-transform duration-150 group-hover:translate-x-0.5">→</span>
-            </Link>
+          <div className="mt-12 grid gap-10 border-t border-white/[0.08] pt-8 lg:grid-cols-2 lg:gap-0">
+            <div className="flex flex-col items-start gap-6 lg:pr-12">
+              <p className="max-w-[60ch] text-base leading-relaxed text-zinc-300">
+                Free to download. Unlock the Nutrition Coach, Ask the app, adaptive targets, programmes and much, much more with the App Subscription, or get it all included with a gym Membership.
+              </p>
+              <Link href="/the-app" className="group inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[3px] bg-primary px-7 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-[var(--primary-hover)] active:translate-y-px">
+                See everything in the app
+                <span aria-hidden className="transition-transform duration-150 group-hover:translate-x-0.5">→</span>
+              </Link>
+            </div>
+            <div className="flex flex-col items-start gap-6 border-t border-white/[0.08] pt-10 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-gold">Try the app for your own gym or business</p>
+              <p className="max-w-[60ch] text-base leading-relaxed text-zinc-300">
+                Run a gym or coaching business? Give your members an app with your name on it, and manage classes, bookings, payments and reports from one place.
+              </p>
+              <Link href="/for-business" className="group inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[3px] border border-white/[0.16] px-7 text-sm font-semibold text-zinc-100 transition-colors duration-150 hover:border-primary/50 hover:text-white">
+                See the app for your business
+                <span aria-hidden className="transition-transform duration-150 group-hover:translate-x-0.5">→</span>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
