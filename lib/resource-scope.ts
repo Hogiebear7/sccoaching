@@ -123,6 +123,8 @@ export const COLLECTION_SCOPE = {
   aiUsageLogs: user(),
   aiTrialSlots: user("userId", "A short-lived claim on trial capacity taken before a member's store checkout starts; an abandoned checkout's claim expires by itself. Removed with the account."),
   aiReservations: user("userId", "Short-lived holds on a member's AI allowance while a provider call is in flight; an abandoned hold expires by itself. Removed with the account."),
+  aiTopUps: gym("AI allowance credit a tenant gym bought (lib/ai-topup.ts). Added only when S&C's own Stripe confirms the payment; never edited. Read by that gym's own owner and admins for the Gym setup page, and by the platform."),
+  aiTopUpDraws: gym("Credit used from a gym's top-ups when its AI use went past its base allowance. Written by the AI spending code only."),
   financeLedgerEntries: { kind: "money-provenance", owner: "ownerGym", note: "finance.view is exact-role platform_operator (audit 12.5)." },
   cycleSettings: user(),
   cyclePrivacyPreferences: user(),

@@ -1,3 +1,4 @@
+import { creditState, overflowDrawUsd, type AiTopUp, type AiTopUpDraw } from "@/lib/ai-topup";
 import { DatastoreError, parseDatastoreText, readInTurn, writeInTurn } from "@/lib/datastore/core";
 import path from "path";
 import { randomUUID, randomBytes, createHash } from "crypto";
@@ -2415,6 +2416,9 @@ interface Database {
   revenueEvents: RevenueEventRecord[];
   aiUsageLogs: AiUsageLogRecord[];
   aiReservations: AiReservationRecord[];
+  /** AI allowance top-ups bought by tenant gyms, and the credit drawn from them (lib/ai-topup.ts). Empty unless TENANT_AI_TOPUP_ENABLED is on and a gym has bought one. */
+  aiTopUps: AiTopUp[];
+  aiTopUpDraws: AiTopUpDraw[];
   aiTrialSlots: AiTrialSlotRecord[];
   financeLedgerEntries: FinanceLedgerEntryRecord[];
   cycleSettings: CycleSettingsRecord[];
@@ -2571,6 +2575,8 @@ function normalizeDatabase(raw: string | null): Database {
       revenueEvents: [],
       aiUsageLogs: [],
       aiReservations: [],
+      aiTopUps: [],
+      aiTopUpDraws: [],
       aiTrialSlots: [],
       financeLedgerEntries: [],
       cycleSettings: [],
@@ -2777,6 +2783,8 @@ function normalizeDatabase(raw: string | null): Database {
     revenueEvents: parsed.revenueEvents ?? [],
     aiUsageLogs: parsed.aiUsageLogs ?? [],
     aiReservations: parsed.aiReservations ?? [],
+    aiTopUps: parsed.aiTopUps ?? [],
+    aiTopUpDraws: parsed.aiTopUpDraws ?? [],
     aiTrialSlots: parsed.aiTrialSlots ?? [],
     financeLedgerEntries: parsed.financeLedgerEntries ?? [],
     cycleSettings: parsed.cycleSettings ?? [],
@@ -5611,7 +5619,7 @@ export function reserveAiBudget(input: {
   /** A shared pool for a CLASS of kinds (all users together, rolling 30 days): e.g. trial+free, paid, complimentary. Null/absent: none. */
   classPool?: { kinds: readonly AiAllowanceKind[]; usd: number } | null;
   /** A tenant gym's own ceiling (lib/ai-gym-cap.ts): everything its users (members and staff) spend or hold over the rolling 30 days, together. Null/absent: none. */
-  gymPool?: { gymId: string; usd: number } | null;
+  gymPool?: { gymId: string; usd: number; topUp?: { usdPerEur: number } } | null;
   /** The paid subscribers' pool. When set and this call is not a paid call, the pool's UNUSED remainder is kept out of reach: it is counted against the ceiling,
       so trials, staff, complimentary and free use can never consume capacity allocated to paid subscribers. Null/absent: no reserve. */
   protectPaidPoolUsd?: number | null;
@@ -5661,7 +5669,12 @@ export function reserveAiBudget(input: {
     const since = now - AI_POOL_WINDOW_MS;
     const gymSpent = db.aiUsageLogs.reduce((s, l) => (l.userId && gymUserIds.has(l.userId) && new Date(l.createdAt).getTime() >= since ? s + l.costUsd : s), 0);
     const gymHeld = live.reduce((s, r) => (r.userId && gymUserIds.has(r.userId) ? s + r.reservedUsd : s), 0);
-    if (gymSpent + gymHeld + input.reserveUsd > input.gymPool.usd + 1e-9) {
+    // Top-up credit (lib/ai-topup.ts) raises the gym's ceiling by what is still available plus what has already been used within the window (that use is still in gymSpent).
+    const credit = input.gymPool.topUp
+      ? creditState(db.aiTopUps.filter((t) => t.gymId === input.gymPool!.gymId), db.aiTopUpDraws.filter((d) => d.gymId === input.gymPool!.gymId), now, input.gymPool.topUp.usdPerEur, AI_POOL_WINDOW_MS)
+      : null;
+    const gymCeiling = input.gymPool.usd + (credit ? credit.availableUsd + credit.usedInWindowUsd : 0);
+    if (gymSpent + gymHeld + input.reserveUsd > gymCeiling + 1e-9) {
       if (changed) writeDb(db);
       return { ok: false, limit: "pool", spentUsd: gymSpent, heldUsd: gymHeld };
     }
@@ -5707,7 +5720,12 @@ export function reserveAiBudget(input: {
 // nothing recorded (the provider answered with an error, so nothing was billed). Safe to call twice.
 // LATE settle: if the hold already expired it was charged at its reserved maximum (abandonedCharge); the real usage then REPLACES that charge (a call that
 // finishes late is corrected to what it really cost; one the provider rejected is removed). Safe to call twice.
-export function settleAiReservation(reservationId: string | null, log: AiUsageLogRecord | null): void {
+export function settleAiReservation(
+  reservationId: string | null,
+  log: AiUsageLogRecord | null,
+  /** A tenant gym that can hold top-up credit: when this call takes the gym past its base allowance, the excess is recorded as drawn from credit (lib/ai-topup.ts). */
+  gymCredit?: { gymId: string; baseUsd: number } | null
+): void {
   const db = readDb();
   let hadHold = false;
   if (reservationId) {
@@ -5720,11 +5738,39 @@ export function settleAiReservation(reservationId: string | null, log: AiUsageLo
     if (log) db.aiUsageLogs[abandoned] = log;
     else db.aiUsageLogs.splice(abandoned, 1);
   } else if (log) {
+    if (gymCredit && log.userId && db.aiTopUps.some((t) => t.gymId === gymCredit.gymId)) {
+      // The gym's use over the rolling window BEFORE this call, then how much of this call goes beyond the base allowance: that part is paid from credit.
+      const gymUserIds = new Set(db.users.filter((u) => u.gymId === gymCredit.gymId).map((u) => u.id));
+      if (gymUserIds.has(log.userId)) {
+        const at = new Date(log.createdAt).getTime();
+        const since = at - AI_POOL_WINDOW_MS;
+        const before = db.aiUsageLogs.reduce((s, l) => (l.userId && gymUserIds.has(l.userId) && new Date(l.createdAt).getTime() >= since ? s + l.costUsd : s), 0);
+        const draw = overflowDrawUsd(before, log.costUsd, gymCredit.baseUsd);
+        if (draw > 1e-12) db.aiTopUpDraws.push({ id: randomUUID(), gymId: gymCredit.gymId, usd: draw, createdAt: log.createdAt });
+      }
+    }
     db.aiUsageLogs.push(log);
   } else if (!hadHold) {
     return;
   }
   writeDb(db);
+}
+
+// AI allowance top-ups (lib/ai-topup.ts). Credit is added only when a payment is confirmed, once per payment (paymentRef), and is never edited afterwards.
+export function addAiTopUp(topUp: AiTopUp): { created: boolean } {
+  const db = readDb();
+  if (db.aiTopUps.some((t) => t.paymentRef === topUp.paymentRef)) return { created: false };
+  db.aiTopUps.push(topUp);
+  writeDb(db);
+  return { created: true };
+}
+
+export function findAiTopUpsByGymId(gymId: string): AiTopUp[] {
+  return readDbShared().aiTopUps.filter((t) => t.gymId === gymId);
+}
+
+export function findAiTopUpDrawsByGymId(gymId: string): AiTopUpDraw[] {
+  return readDbShared().aiTopUpDraws.filter((d) => d.gymId === gymId);
 }
 
 // The holds currently recorded (live and not yet pruned). For tests and diagnostics.
