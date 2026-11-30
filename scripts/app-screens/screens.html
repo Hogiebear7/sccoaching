@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=431, initial-scale=1">
+<title>S&C app sample screens</title>
+<!--
+  Sample screens of the member app for the website (components/marketing/AppShowcase.tsx).
+  Drawn with the app's real design values (sc-coaching-mobile src/constants/theme.ts: dark and light palettes, Teko headings, navy/white actions,
+  gold only on the logo and active tab) and filled with SAMPLE data: no real member, number or booking appears.
+  Render with scripts/app-screens/render.mjs, which writes public/marketing/app/2026-11/{dark,light}/*.jpg.
+  Open one screen by hand with ?screen=home&theme=dark (screens: home, schedule, train, nutrition, recovery, community, cycle).
+-->
+<style>
+@font-face { font-family: "Teko"; src: url("../../app/fonts/teko/Teko-Variable.woff2") format("woff2"); font-weight: 300 700; }
+@font-face { font-family: "Inter"; src: url("../../app/fonts/inter/Inter-Variable.woff2") format("woff2"); font-weight: 100 900; }
+
+:root, body.dark {
+  --bg:#060d18; --s1:#0f1a2c; --s2:#16243a; --s3:#1d2d47;
+  --tx:#fcfeff; --tx2:rgba(255,255,255,.8); --mut:rgba(255,255,255,.55);
+  --bd:rgba(255,255,255,.09); --chip:rgba(255,255,255,.07);
+  --btn:#ffffff; --btnfg:#0a1526;
+  --brand:#c6a15b; --ok:#8fbf9f; --data:#55c4fe; --warn:#e9b452;
+  --track:rgba(255,255,255,.08);
+}
+body.light {
+  --bg:#f3f5f9; --s1:#ffffff; --s2:#eaeef4; --s3:#dde3ec;
+  --tx:#0a1526; --tx2:rgba(10,21,38,.78); --mut:rgba(10,21,38,.56);
+  --bd:rgba(10,21,38,.10); --chip:rgba(10,21,38,.06);
+  --btn:#0a1526; --btnfg:#ffffff;
+  --brand:#9c7631; --ok:#2e8a57; --data:#1784c4; --warn:#a86f0c;
+  --track:rgba(10,21,38,.07);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 431px; height: 937px; overflow: hidden; background: var(--bg); }
+body { font-family: "Inter", system-ui, sans-serif; color: var(--tx); font-size: 15px; line-height: 1.35; -webkit-font-smoothing: antialiased; }
+.screen { display: none; position: relative; width: 431px; height: 937px; background: var(--bg); overflow: hidden; }
+.screen.on { display: block; }
+.h { font-family: "Teko", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: .01em; line-height: 1; }
+.mut { color: var(--mut); }
+
+/* status bar */
+.status { height: 44px; padding: 14px 22px 0; display: flex; justify-content: space-between; font-weight: 600; font-size: 14px; }
+.status .r { display: flex; gap: 6px; align-items: center; }
+.status svg { height: 12px; width: auto; }
+.home-ind { position: absolute; bottom: 8px; left: 50%; width: 130px; height: 5px; margin-left: -65px; border-radius: 3px; background: var(--tx); opacity: .35; }
+
+/* tab bar */
+.tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 88px; padding: 10px 6px 0; background: var(--s1); border-top: 1px solid var(--bd); display: grid; grid-template-columns: 1fr 1fr 78px 1fr 1fr; align-items: start; }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; color: var(--mut); padding-top: 6px; }
+.tab svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tab.act { color: var(--brand); font-weight: 600; }
+.fab { width: 58px; height: 58px; border-radius: 50%; background: var(--btn); color: var(--btnfg); display: grid; place-items: center; margin: -6px auto 0; box-shadow: 0 6px 18px rgba(0,0,0,.28); }
+.fab svg { width: 26px; height: 26px; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; fill: none; }
+
+/* shared parts */
+.pad { padding: 0 16px; }
+.panel { background: var(--s1); border-radius: 0 0 30px 30px; padding-bottom: 18px; }
+.card { background: var(--s1); border-radius: 18px; border: 1px solid var(--bd); }
+.round { width: 46px; height: 46px; border-radius: 50%; background: var(--s2); display: grid; place-items: center; }
+.round svg, .ic { width: 21px; height: 21px; stroke: var(--tx); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.btn { display: flex; align-items: center; justify-content: center; height: 50px; border-radius: 999px; background: var(--btn); color: var(--btnfg); font-weight: 600; font-size: 16px; }
+.pill { display: inline-flex; align-items: center; height: 34px; padding: 0 16px; border-radius: 999px; background: var(--s2); font-weight: 600; font-size: 14px; }
+.sec { font-size: 21px; font-weight: 500; margin: 22px 16px 10px; }
+.bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; padding: 0 16px; text-align: center; }
+.bars .d { font-size: 13px; color: var(--mut); }
+.bars .t { height: 66px; border-radius: 8px; background: var(--track); display: flex; align-items: flex-end; margin: 7px 8px 7px; overflow: hidden; }
+.bars .t i { display: block; width: 100%; border-radius: 8px; }
+.bars .n { font-size: 13px; color: var(--mut); }
+.bars .today { border: 1.5px solid var(--tx); border-radius: 22px; padding: 4px 0; margin: -4px -2px; }
+.bars .today .d, .bars .today .n { color: var(--tx); font-weight: 600; }
+.okc { background: var(--ok); } .datac { background: var(--data); }
+.dayrow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; padding: 0 16px; }
+.dp { height: 62px; border-radius: 22px; border: 1.5px solid var(--bd); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; color: var(--mut); position: relative; }
+.dp b { font-size: 18px; color: var(--tx); font-weight: 600; }
+.dp.on { background: var(--btn); border-color: var(--btn); } .dp.on, .dp.on b { color: var(--btnfg); }
+.dp.dot::after { content: ""; position: absolute; bottom: 7px; width: 4px; height: 4px; border-radius: 50%; background: var(--brand); }
+.stat { flex: 1; background: var(--s2); border-radius: 20px; padding: 14px 14px 16px; }
+.stat .dot { width: 9px; height: 9px; border-radius: 50%; margin-bottom: 12px; }
+.stat .v { font-size: 27px; font-weight: 500; line-height: 1.1; } .stat .l { color: var(--mut); font-size: 14px; }
+.row { display: flex; align-items: center; justify-content: space-between; }
+.chev { width: 18px; height: 18px; stroke: var(--mut); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.back { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px; }
+.back .tt { font-size: 18px; font-weight: 500; }
+</style>
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<section class="screen" id="s-home">
+  <div data-status></div>
+  <div class="panel">
+    <div class="pad row" style="align-items:flex-start;padding-top:6px">
+      <div>
+        <img src="../../public/brand/website-logo-v2.png" alt="" style="height:46px;width:auto;display:block">
+        <div class="mut" style="margin-top:8px;font-size:15px">Wednesday, December 2</div>
+        <div class="h" style="font-size:44px;margin-top:2px">Morning Alex</div>
+      </div>
+      <div style="display:flex;gap:9px;margin-top:2px">
+        <div class="round"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></div>
+        <div class="round"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4V5Z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg></div>
+      </div>
+    </div>
+    <div style="height:18px"></div>
+    <div class="bars">
+      <div><div class="d">T</div><div class="t"><i class="okc" style="height:78%"></i></div><div class="n">26</div></div>
+      <div><div class="d">F</div><div class="t"><i class="okc" style="height:64%"></i></div><div class="n">27</div></div>
+      <div><div class="d">S</div><div class="t"><i class="datac" style="height:48%"></i></div><div class="n">28</div></div>
+      <div><div class="d">S</div><div class="t"><i class="okc" style="height:58%"></i></div><div class="n">29</div></div>
+      <div><div class="d">M</div><div class="t"><i class="okc" style="height:84%"></i></div><div class="n">30</div></div>
+      <div><div class="d">T</div><div class="t"><i class="datac" style="height:52%"></i></div><div class="n">1</div></div>
+      <div class="today"><div class="d">W</div><div class="t"><i class="okc" style="height:72%"></i></div><div class="n">2</div></div>
+    </div>
+    <div class="pad" style="margin-top:14px">
+      <div class="mut" style="font-size:14px">Readiness today</div>
+      <div style="font-size:36px;font-weight:500;line-height:1.15"><span style="color:var(--ok)">75</span> Ready</div>
+      <div class="mut" style="margin-top:4px;color:var(--tx2)">Solid recovery. Train as planned and pay attention to how you feel as you warm up.</div>
+      <div class="btn" style="margin-top:16px">Plan today's session</div>
+    </div>
+  </div>
+  <div class="row" style="margin:20px 16px 10px"><div style="font-size:21px;font-weight:500">Up next</div><div style="color:var(--brand);font-size:15px;text-decoration:underline">Schedule</div></div>
+  <div class="card pad row" style="margin:0 16px;height:86px;padding:0 16px">
+    <div><div style="font-size:17px;font-weight:600">Semi-Private Training</div><div class="mut" style="font-size:14px;margin-top:2px">Tomorrow · 07:00</div></div>
+    <div class="pill">View</div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px;margin-top:12px">
+    <div class="card" style="padding:14px 16px"><div style="font-weight:600">Training load</div><div class="mut" style="font-size:12.5px">Last 7 days</div><div style="font-size:26px;font-weight:500;margin-top:8px">1,595 <span class="mut" style="font-size:13px">AU</span></div></div>
+    <div class="card" style="padding:14px 16px"><div style="font-weight:600">Sessions</div><div class="mut" style="font-size:12.5px">Last 7 days</div><div style="font-size:26px;font-weight:500;margin-top:8px">3 <span class="mut" style="font-size:13px">workouts</span></div></div>
+  </div>
+  <div class="sec" style="margin-top:20px">Body &amp; fuel</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px">
+    <div class="card" style="padding:14px 16px"><div style="font-weight:600">Weight</div><div class="mut" style="font-size:12.5px">Latest</div><div style="font-size:26px;font-weight:500;margin-top:8px">78.4 <span class="mut" style="font-size:13px">kg</span></div></div>
+    <div class="card" style="padding:14px 16px"><div style="font-weight:600">Nutrition</div><div class="mut" style="font-size:12.5px">Today</div><div style="font-size:26px;font-weight:500;margin-top:8px">1,840 <span class="mut" style="font-size:13px">kcal</span></div></div>
+  </div>
+  <div data-tabs="home"></div>
+</section>
+
+<!-- ============ SCHEDULE ============ -->
+<section class="screen" id="s-schedule">
+  <div data-status></div>
+  <div class="pad row" style="padding-top:8px"><div class="h" style="font-size:40px">Schedule</div><div class="round"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9.5h16M8 3v4M16 3v4"/></svg></div></div>
+  <div class="dayrow" style="margin-top:14px">
+    <div class="dp"><span>M</span><b>30</b></div><div class="dp"><span>T</span><b>1</b></div><div class="dp on"><span>W</span><b>2</b></div><div class="dp dot"><span>T</span><b>3</b></div><div class="dp"><span>F</span><b>4</b></div><div class="dp"><span>S</span><b>5</b></div><div class="dp"><span>S</span><b>6</b></div>
+  </div>
+  <div class="sec">Wednesday 2 December</div>
+  <div style="display:grid;gap:10px;padding:0 16px">
+    <div class="card row" style="padding:14px 16px">
+      <div style="display:flex;gap:14px;align-items:center"><div style="width:54px"><div style="font-size:17px;font-weight:600">06:00</div><div class="mut" style="font-size:12.5px">1 hr</div></div><div><div style="font-size:16px;font-weight:600">Semi-Private Training</div><div style="font-size:13.5px;color:var(--ok);margin-top:2px">Booked</div></div></div>
+      <svg viewBox="0 0 24 24" class="ic" style="stroke:var(--ok);width:26px;height:26px"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/></svg>
+    </div>
+    <div class="card row" style="padding:14px 16px">
+      <div style="display:flex;gap:14px;align-items:center"><div style="width:54px"><div style="font-size:17px;font-weight:600">10:00</div><div class="mut" style="font-size:12.5px">1 hr</div></div><div><div style="font-size:16px;font-weight:600">Parent &amp; Baby Classes</div><div class="mut" style="font-size:13.5px;margin-top:2px">4 spaces left</div></div></div>
+      <div class="pill">Book</div>
+    </div>
+    <div class="card row" style="padding:14px 16px">
+      <div style="display:flex;gap:14px;align-items:center"><div style="width:54px"><div style="font-size:17px;font-weight:600">11:30</div><div class="mut" style="font-size:12.5px">1 hr</div></div><div><div style="font-size:16px;font-weight:600">Over 50s</div><div class="mut" style="font-size:13.5px;margin-top:2px">6 spaces left</div></div></div>
+      <div class="pill">Book</div>
+    </div>
+    <div class="card row" style="padding:14px 16px">
+      <div style="display:flex;gap:14px;align-items:center"><div style="width:54px"><div style="font-size:17px;font-weight:600">17:00</div><div class="mut" style="font-size:12.5px">1 hr</div></div><div><div style="font-size:16px;font-weight:600">Semi-Private Training</div><div style="font-size:13.5px;color:var(--warn);margin-top:2px">1 space left</div></div></div>
+      <div class="pill">Book</div>
+    </div>
+    <div class="card row" style="padding:14px 16px">
+      <div style="display:flex;gap:14px;align-items:center"><div style="width:54px"><div style="font-size:17px;font-weight:600">18:30</div><div class="mut" style="font-size:12.5px">1 hr</div></div><div><div style="font-size:16px;font-weight:600">Semi-Private Training</div><div class="mut" style="font-size:13.5px;margin-top:2px">Full · join waitlist</div></div></div>
+      <div class="pill" style="background:transparent;border:1.5px solid var(--bd)">Waitlist</div>
+    </div>
+    <div class="card row" style="padding:14px 16px">
+      <div style="display:flex;gap:14px;align-items:center"><div style="width:54px"><div style="font-size:17px;font-weight:600">19:30</div><div class="mut" style="font-size:12.5px">1 hr</div></div><div><div style="font-size:16px;font-weight:600">Semi-Private Training</div><div class="mut" style="font-size:13.5px;margin-top:2px">5 spaces left</div></div></div>
+      <div class="pill">Book</div>
+    </div>
+  </div>
+  <div class="sec" style="margin-top:20px">Thursday 3 December</div>
+  <div style="display:grid;gap:10px;padding:0 16px">
+    <div class="card row" style="padding:14px 16px">
+      <div style="display:flex;gap:14px;align-items:center"><div style="width:54px"><div style="font-size:17px;font-weight:600">06:00</div><div class="mut" style="font-size:12.5px">1 hr</div></div><div><div style="font-size:16px;font-weight:600">Semi-Private Training</div><div class="mut" style="font-size:13.5px;margin-top:2px">2 spaces left</div></div></div>
+      <div class="pill">Book</div>
+    </div>
+    <div class="card row" style="padding:14px 16px">
+      <div style="display:flex;gap:14px;align-items:center"><div style="width:54px"><div style="font-size:17px;font-weight:600">10:00</div><div class="mut" style="font-size:12.5px">1 hr</div></div><div><div style="font-size:16px;font-weight:600">Parent &amp; Baby Classes</div><div class="mut" style="font-size:13.5px;margin-top:2px">5 spaces left</div></div></div>
+      <div class="pill">Book</div>
+    </div>
+  </div>
+  <div data-tabs="schedule"></div>
+</section>
+
+<!-- ============ TRAIN ============ -->
+<section class="screen" id="s-train">
+  <div data-status></div>
+  <div class="panel" style="padding-bottom:22px">
+    <div class="pad row" style="padding-top:8px"><div class="h" style="font-size:40px">Train</div><div style="display:flex;gap:9px"><div class="round"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="round"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div></div></div>
+    <div class="pad" style="display:flex;gap:10px;margin-top:16px">
+      <div class="stat"><div class="dot" style="background:#e0924f"></div><div class="v">3</div><div class="l">Workouts</div></div>
+      <div class="stat"><div class="dot" style="background:var(--data)"></div><div class="v">46</div><div class="l">Sets</div></div>
+      <div class="stat"><div class="dot" style="background:#9a7fd1"></div><div class="v">8,420</div><div class="l">kg volume</div></div>
+    </div>
+    <div class="dayrow" style="margin-top:16px"><div class="dp dot"><span>M</span><b>30</b></div><div class="dp"><span>T</span><b>1</b></div><div class="dp on"><span>W</span><b>2</b></div><div class="dp"><span>T</span><b>3</b></div><div class="dp"><span>F</span><b>4</b></div><div class="dp"><span>S</span><b>5</b></div><div class="dp"><span>S</span><b>6</b></div></div>
+  </div>
+  <div class="sec" style="margin-top:20px">Today</div>
+  <div class="card" style="margin:0 16px;padding:16px">
+    <div class="row"><div style="font-size:18px;font-weight:600">Lower body strength</div><div class="mut" style="font-size:13.5px">62 min</div></div>
+    <div class="mut" style="font-size:13.5px;margin-top:2px">14 sets · 5,180 kg</div>
+    <div style="margin-top:12px;display:grid;gap:9px;font-size:15px">
+      <div class="row"><span>Back squat</span><span class="mut">4 × 6 · 90 kg</span></div>
+      <div class="row"><span>Romanian deadlift</span><span class="mut">3 × 8 · 80 kg</span></div>
+      <div class="row"><span>Split squat</span><span class="mut">3 × 10 · 24 kg</span></div>
+      <div class="row"><span>Hanging knee raise</span><span class="mut">4 × 12</span></div>
+    </div>
+  </div>
+  <div class="sec" style="margin-top:22px">Tools</div>
+  <div class="pad" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center">
+    <div><div class="round" style="width:62px;height:62px;margin:0 auto;background:var(--s1);border:1px solid var(--bd)"><svg class="ic" viewBox="0 0 24 24" style="width:26px;height:26px"><path d="M4 9v6M20 9v6M7 7v10M17 7v10M7 12h10"/></svg></div><div style="font-size:12.5px;margin-top:6px">Library</div></div>
+    <div><div class="round" style="width:62px;height:62px;margin:0 auto;background:var(--s1);border:1px solid var(--bd)"><svg class="ic" viewBox="0 0 24 24" style="width:26px;height:26px"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 3h6"/></svg></div><div style="font-size:12.5px;margin-top:6px">Timer</div></div>
+    <div><div class="round" style="width:62px;height:62px;margin:0 auto;background:var(--s1);border:1px solid var(--bd)"><svg class="ic" viewBox="0 0 24 24" style="width:26px;height:26px"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></div><div style="font-size:12.5px;margin-top:6px">Generate</div></div>
+    <div><div class="round" style="width:62px;height:62px;margin:0 auto;background:var(--s1);border:1px solid var(--bd)"><svg class="ic" viewBox="0 0 24 24" style="width:26px;height:26px"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><div style="font-size:12.5px;margin-top:6px">Trends</div></div>
+  </div>
+  <div class="sec" style="margin-top:22px">Recent sessions</div>
+  <div style="display:grid;gap:10px;padding:0 16px">
+    <div class="card row" style="padding:14px 16px"><div><div style="font-size:16px;font-weight:600">Upper body strength</div><div class="mut" style="font-size:13.5px;margin-top:2px">Mon 30 Nov · 58 min · 18 sets</div></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+    <div class="card row" style="padding:14px 16px"><div><div style="font-size:16px;font-weight:600">Conditioning</div><div class="mut" style="font-size:13.5px;margin-top:2px">Sat 28 Nov · 40 min · 14 sets</div></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+  </div>
+  <div data-tabs="train"></div>
+</section>
+
+<!-- ============ NUTRITION ============ -->
+<section class="screen" id="s-nutrition">
+  <div data-status></div>
+  <div class="pad row" style="padding-top:8px"><div class="h" style="font-size:40px">Nutrition</div><div class="round"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div></div>
+  <div class="card" style="margin:14px 16px 0;padding:18px 16px">
+    <div class="row" style="gap:16px">
+      <svg viewBox="0 0 120 120" style="width:118px;height:118px;flex:none"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--track)" stroke-width="11"/><circle cx="60" cy="60" r="50" fill="none" stroke="var(--brand)" stroke-width="11" stroke-linecap="round" stroke-dasharray="251 314" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-family="Teko" font-weight="700" font-size="34" fill="var(--tx)">1,840</text><text x="60" y="76" text-anchor="middle" font-family="Inter" font-size="10.5" fill="var(--mut)">of 2,300 kcal</text></svg>
+      <div style="flex:1;display:grid;gap:13px">
+        <div><div class="row" style="font-size:13.5px"><span>Protein</span><span class="mut">142 / 160 g</span></div><div style="height:7px;border-radius:4px;background:var(--track);margin-top:5px"><i style="display:block;height:100%;width:89%;border-radius:4px;background:#d9635c"></i></div></div>
+        <div><div class="row" style="font-size:13.5px"><span>Carbs</span><span class="mut">196 / 250 g</span></div><div style="height:7px;border-radius:4px;background:var(--track);margin-top:5px"><i style="display:block;height:100%;width:78%;border-radius:4px;background:#7fb98f"></i></div></div>
+        <div><div class="row" style="font-size:13.5px"><span>Fat</span><span class="mut">58 / 70 g</span></div><div style="height:7px;border-radius:4px;background:var(--track);margin-top:5px"><i style="display:block;height:100%;width:83%;border-radius:4px;background:#e0924f"></i></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="sec">Today's meals</div>
+  <div class="card" style="margin:0 16px">
+    <div class="row" style="padding:14px 16px;border-bottom:1px solid var(--bd)"><div><div style="font-size:16px;font-weight:600">Breakfast</div><div class="mut" style="font-size:13.5px;margin-top:2px">Oats, whey and banana</div></div><div class="mut">520 kcal</div></div>
+    <div class="row" style="padding:14px 16px;border-bottom:1px solid var(--bd)"><div><div style="font-size:16px;font-weight:600">Lunch</div><div class="mut" style="font-size:13.5px;margin-top:2px">Chicken and rice bowl</div></div><div class="mut">680 kcal</div></div>
+    <div class="row" style="padding:14px 16px;border-bottom:1px solid var(--bd)"><div><div style="font-size:16px;font-weight:600">Snack</div><div class="mut" style="font-size:13.5px;margin-top:2px">Greek yoghurt and berries</div></div><div class="mut">210 kcal</div></div>
+    <div class="row" style="padding:14px 16px"><div><div style="font-size:16px;font-weight:600">Dinner</div><div class="mut" style="font-size:13.5px;margin-top:2px">Nothing logged</div></div><div class="round" style="width:34px;height:34px"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 5v14M5 12h14"/></svg></div></div>
+  </div>
+  <div class="card row" style="margin:12px 16px 0;padding:14px 16px;border-style:dashed"><div style="display:flex;gap:10px;align-items:center"><svg class="ic" viewBox="0 0 24 24" style="stroke:var(--brand)"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><div style="font-size:14.5px">Snap a photo or describe a meal</div></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px;margin-top:12px">
+    <div class="card" style="padding:14px 16px"><div style="font-weight:600">Water</div><div class="mut" style="font-size:12.5px">Today</div><div style="font-size:24px;font-weight:500;margin-top:8px">1.8 <span class="mut" style="font-size:13px">of 2.5 L</span></div><div style="height:6px;border-radius:3px;background:var(--track);margin-top:8px"><i style="display:block;height:100%;width:72%;border-radius:3px;background:var(--data)"></i></div></div>
+    <div class="card" style="padding:14px 16px"><div style="font-weight:600">Weekly average</div><div class="mut" style="font-size:12.5px">Last 7 days</div><div style="font-size:24px;font-weight:500;margin-top:8px">2,210 <span class="mut" style="font-size:13px">kcal</span></div><div style="font-size:12.5px;color:var(--ok);margin-top:6px">On target</div></div>
+  </div>
+  <div class="card" style="margin:12px 16px 0;padding:14px 16px">
+    <div style="font-weight:600;margin-bottom:10px">Fibre, sodium and iron</div>
+    <div style="display:grid;gap:10px;font-size:13px">
+      <div><div class="row"><span>Fibre</span><span class="mut">24 / 30 g</span></div><div style="height:6px;border-radius:3px;background:var(--track);margin-top:4px"><i style="display:block;height:100%;width:80%;border-radius:3px;background:var(--ok)"></i></div></div>
+      <div><div class="row"><span>Sodium</span><span class="mut">1.9 / 2.3 g</span></div><div style="height:6px;border-radius:3px;background:var(--track);margin-top:4px"><i style="display:block;height:100%;width:83%;border-radius:3px;background:var(--warn)"></i></div></div>
+    </div>
+  </div>
+  <div data-tabs="nutrition"></div>
+</section>
+
+<!-- ============ RECOVERY ============ -->
+<section class="screen" id="s-recovery">
+  <div data-status></div>
+  <div class="panel">
+    <div class="pad row" style="padding-top:8px"><div class="h" style="font-size:40px">Recovery</div><div class="round"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-8"/></svg></div></div>
+    <div class="bars" style="margin-top:14px">
+      <div><div class="d">T</div><div class="t"><i class="okc" style="height:78%"></i></div><div class="n">26</div></div>
+      <div><div class="d">F</div><div class="t"><i class="okc" style="height:64%"></i></div><div class="n">27</div></div>
+      <div><div class="d">S</div><div class="t"><i class="datac" style="height:48%"></i></div><div class="n">28</div></div>
+      <div><div class="d">S</div><div class="t"><i class="okc" style="height:58%"></i></div><div class="n">29</div></div>
+      <div><div class="d">M</div><div class="t"><i class="okc" style="height:84%"></i></div><div class="n">30</div></div>
+      <div><div class="d">T</div><div class="t"><i class="datac" style="height:52%"></i></div><div class="n">1</div></div>
+      <div class="today"><div class="d">W</div><div class="t"><i class="okc" style="height:72%"></i></div><div class="n">2</div></div>
+    </div>
+    <div class="pad" style="margin-top:14px">
+      <div class="mut" style="font-size:14px">Readiness today</div>
+      <div style="font-size:38px;font-weight:500;line-height:1.15"><span style="color:var(--ok)">75</span> Ready</div>
+      <div style="margin-top:4px;color:var(--tx2)">Solid recovery. Train as planned and pay attention to how you feel as you warm up.</div>
+    </div>
+  </div>
+  <div class="row" style="margin:20px 16px 10px"><div style="font-size:21px;font-weight:500">This week</div><div style="color:var(--brand);font-size:15px;text-decoration:underline">Trend</div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px">
+    <div class="card" style="padding:14px"><div style="font-weight:600">Readiness</div><div class="mut" style="font-size:12.5px">Last 7 days</div><div style="display:flex;gap:4px;align-items:flex-end;height:46px;margin:12px 0 8px"><i class="okc" style="flex:1;height:70%;border-radius:3px"></i><i class="okc" style="flex:1;height:60%;border-radius:3px"></i><i class="datac" style="flex:1;height:45%;border-radius:3px"></i><i class="okc" style="flex:1;height:55%;border-radius:3px"></i><i class="okc" style="flex:1;height:80%;border-radius:3px"></i><i class="datac" style="flex:1;height:50%;border-radius:3px"></i><i class="okc" style="flex:1;height:72%;border-radius:3px"></i></div><div style="font-size:26px;font-weight:500">75</div></div>
+    <div class="card" style="padding:14px"><div style="font-weight:600">Training load</div><div class="mut" style="font-size:12.5px">Rolling 7 days</div><div class="mut" style="font-size:13px;margin:12px 0 8px;min-height:46px;color:var(--tx2)">Balanced. You're building steadily.</div><div style="font-size:26px;font-weight:500">1,595 <span class="mut" style="font-size:13px">AU</span></div></div>
+    <div class="card" style="padding:14px"><div style="font-weight:600">Sleep</div><div class="mut" style="font-size:12.5px">Last check-in</div><div style="display:flex;gap:4px;align-items:flex-end;height:46px;margin:12px 0 8px"><i style="flex:1;height:70%;border-radius:3px;background:#8c80d6"></i><i style="flex:1;height:55%;border-radius:3px;background:#8c80d6"></i><i style="flex:1;height:80%;border-radius:3px;background:#8c80d6"></i><i style="flex:1;height:62%;border-radius:3px;background:#8c80d6"></i><i style="flex:1;height:75%;border-radius:3px;background:#8c80d6"></i><i style="flex:1;height:58%;border-radius:3px;background:#8c80d6"></i><i style="flex:1;height:88%;border-radius:3px;background:#8c80d6"></i></div><div style="font-size:26px;font-weight:500">8 <span class="mut" style="font-size:13px">h</span></div></div>
+    <div class="card" style="padding:14px"><div style="font-weight:600">Check-ins</div><div class="mut" style="font-size:12.5px">Last 7 days</div><div style="display:flex;gap:4px;align-items:flex-end;height:46px;margin:12px 0 8px"><i style="flex:1;height:85%;border-radius:3px;background:#e0924f"></i><i style="flex:1;height:85%;border-radius:3px;background:#e0924f"></i><i style="flex:1;height:85%;border-radius:3px;background:#e0924f"></i><i style="flex:1;height:85%;border-radius:3px;background:#e0924f"></i><i style="flex:1;height:85%;border-radius:3px;background:#e0924f"></i><i style="flex:1;height:85%;border-radius:3px;background:#e0924f"></i><i style="flex:1;height:85%;border-radius:3px;background:#e0924f"></i></div><div style="font-size:26px;font-weight:500">7 <span class="mut" style="font-size:13px">of 7</span></div></div>
+  </div>
+  <div class="card row" style="margin:10px 16px 0;padding:16px"><div><div style="font-weight:600">Today's check-in</div><div class="mut" style="font-size:13px;margin-top:2px">Sleep, soreness and fatigue in 20 seconds</div></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+  <div data-tabs="more"></div>
+</section>
+
+<!-- ============ COMMUNITY ============ -->
+<section class="screen" id="s-community">
+  <div data-status></div>
+  <div class="back"><svg class="chev" viewBox="0 0 24 24" style="stroke:var(--tx);width:22px;height:22px"><path d="m15 6-6 6 6 6"/></svg><div class="tt" style="flex:1;text-align:center;margin-right:22px">Community</div></div>
+  <div class="pad row" style="margin-top:2px"><div class="mut" style="font-size:14px;max-width:240px">See who's training, where you rank, and who to follow.</div><div class="pill" style="gap:6px"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><circle cx="9" cy="8" r="3.5"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1M18 8v6M15 11h6"/></svg>Find people</div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px;margin-top:14px">
+    <div class="card" style="padding:14px;min-height:92px"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20v-1a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v1M17 4.5a3.5 3.5 0 0 1 0 7M20.5 20v-1a5 5 0 0 0-3-4.5"/></svg><div style="font-weight:600;margin-top:12px">Groups</div><div class="mut" style="font-size:12.5px">Private, with challenges</div></div>
+    <div class="card" style="padding:14px;min-height:92px"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9v6M20 9v6M7 7v10M17 7v10M7 12h10"/></svg><div style="font-weight:600;margin-top:12px">Your gym</div><div class="mut" style="font-size:12.5px">Members only</div></div>
+  </div>
+  <div class="row" style="margin:20px 16px 8px"><div style="font-size:18px;font-weight:500">Community wins</div><div style="color:var(--brand);font-size:14px;text-decoration:underline">See more</div></div>
+  <div class="card" style="margin:0 16px">
+    <div class="row" style="padding:13px 14px;border-bottom:1px solid var(--bd);gap:12px;justify-content:flex-start"><div class="round" style="width:32px;height:32px"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg></div><div style="flex:1"><div style="font-size:14px">Sam hit a new Back squat PB</div><div class="mut" style="font-size:12px">Tue, Dec 1</div></div></div>
+    <div class="row" style="padding:13px 14px;border-bottom:1px solid var(--bd);gap:12px;justify-content:flex-start"><div class="round" style="width:32px;height:32px"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg></div><div style="flex:1"><div style="font-size:14px">Jordan hit a new Bench press PB</div><div class="mut" style="font-size:12px">Mon, Nov 30</div></div></div>
+    <div class="row" style="padding:13px 14px;gap:12px;justify-content:flex-start"><div class="round" style="width:32px;height:32px"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg></div><div style="flex:1"><div style="font-size:14px">Riley hit a new Deadlift PB</div><div class="mut" style="font-size:12px">Sun, Nov 29</div></div></div>
+  </div>
+  <div style="font-size:18px;font-weight:500;margin:20px 16px 8px">Leaderboard</div>
+  <div style="margin:0 16px;display:grid;grid-template-columns:1fr 1fr 1.2fr;background:var(--s2);border-radius:999px;padding:4px;text-align:center;font-size:13.5px"><div style="background:var(--btn);color:var(--btnfg);border-radius:999px;padding:8px;font-weight:600">Friends</div><div class="mut" style="padding:8px">Everyone</div><div class="mut" style="padding:8px">Gym community</div></div>
+  <div style="display:flex;gap:8px;margin:10px 16px 0;font-size:13px"><span class="pill" style="height:30px;background:var(--btn);color:var(--btnfg)">Volume</span><span class="pill" style="height:30px">Squat</span><span class="pill" style="height:30px">Bench</span><span class="pill" style="height:30px">Deadlift</span></div>
+  <div class="card" style="margin:12px 16px 0">
+    <div class="row" style="padding:12px 14px;border-bottom:1px solid var(--bd)"><div style="display:flex;gap:12px"><b class="mut" style="width:14px">1</b><span>Sam</span></div><span class="mut">149,447 kg</span></div>
+    <div class="row" style="padding:12px 14px;border-bottom:1px solid var(--bd)"><div style="display:flex;gap:12px"><b class="mut" style="width:14px">2</b><span>Jordan</span></div><span class="mut">133,206 kg</span></div>
+    <div class="row" style="padding:12px 14px;border-bottom:1px solid var(--bd)"><div style="display:flex;gap:12px"><b class="mut" style="width:14px">3</b><span>You</span></div><span class="mut">118,640 kg</span></div>
+    <div class="row" style="padding:12px 14px;border-bottom:1px solid var(--bd)"><div style="display:flex;gap:12px"><b class="mut" style="width:14px">4</b><span>Riley</span></div><span class="mut">104,920 kg</span></div>
+    <div class="row" style="padding:12px 14px"><div style="display:flex;gap:12px"><b class="mut" style="width:14px">5</b><span>Casey</span></div><span class="mut">96,310 kg</span></div>
+  </div>
+  <div class="home-ind"></div>
+</section>
+
+<!-- ============ CYCLE ============ -->
+<section class="screen" id="s-cycle">
+  <div data-status></div>
+  <div class="back"><svg class="chev" viewBox="0 0 24 24" style="stroke:var(--tx);width:22px;height:22px"><path d="m15 6-6 6 6 6"/></svg><div class="tt" style="flex:1;text-align:center;margin-right:22px">Cycle tracking</div></div>
+  <div class="card" style="margin:6px 16px 0;padding:16px">
+    <div class="row"><b style="font-size:15px">Estimated phase: Ovulatory</b><span class="mut" style="font-size:12.5px">Day 13 of 28</span></div>
+    <div style="display:flex;height:9px;margin-top:14px;border-radius:5px;overflow:hidden"><i style="flex:5;background:#a8504f"></i><i style="flex:8;background:#3b6e9c"></i><i style="flex:3;background:var(--brand)"></i><i style="flex:12;background:#6b6e86"></i></div>
+    <div class="row" style="justify-content:flex-start;gap:12px;font-size:11.5px;margin-top:6px"><span class="mut"><span style="color:#a8504f">●</span> Menstrual</span><span class="mut"><span style="color:#3b6e9c">●</span> Follicular</span><b><span style="color:var(--brand)">●</span> Ovulatory</b><span class="mut"><span style="color:#6b6e86">●</span> Luteal</span></div>
+    <div style="margin-top:12px;font-size:13.5px;color:var(--tx2)">Around ovulation, strength and coordination can feel near their best for some people. Many find this a productive training window, though the timing varies and is estimated here.</div>
+    <div style="margin-top:12px;border-top:1px solid var(--bd)">
+      <div style="display:grid;grid-template-columns:74px 1fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--bd);font-size:13px"><b>Training</b><span style="color:var(--tx2)">High-intensity or skill-based sessions may suit this phase well for many people.</span></div>
+      <div style="display:grid;grid-template-columns:74px 1fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--bd);font-size:13px"><b>Intensity</b><span style="color:var(--tx2)">Peak output often feels accessible here. Warm up fully, as some people feel slightly more joint laxity around ovulation.</span></div>
+      <div style="display:grid;grid-template-columns:74px 1fr;gap:8px;padding:9px 0 2px;font-size:13px"><b>Recovery</b><span style="color:var(--tx2)">Fuel well around harder sessions to support recovery.</span></div>
+    </div>
+    <div class="mut" style="margin-top:8px;font-size:11px">Educational guidance only, not medical advice. This estimate is based on the cycle information you have entered and may not reflect your individual experience.</div>
+  </div>
+  <div class="card" style="margin:10px 16px 0;padding:14px 16px;font-size:13px;color:var(--tx2)">This information is private to you unless you choose to share it with your coach, and it is only used to help personalise your coaching.</div>
+  <div class="card row" style="margin:10px 16px 0;padding:14px 16px;gap:12px"><div><b style="font-size:14px">Cycle running early or late?</b><div class="mut" style="font-size:12.5px;margin-top:3px">If your period starts before or after the estimate, log today as day 1 to reset it.</div></div><div class="pill" style="background:var(--btn);color:var(--btnfg);white-space:nowrap">Begin day 1</div></div>
+  <div style="font-size:18px;font-weight:500;margin:20px 16px 8px">Cycle information</div>
+  <div class="card" style="margin:0 16px;padding:14px 16px">
+    <div class="mut" style="font-size:12.5px;margin-bottom:10px">These details are private to you unless you choose to share them.</div>
+    <div class="row" style="padding:10px 0;border-top:1px solid var(--bd)"><span>Last period start date</span><span class="mut">17 Nov</span></div>
+    <div class="row" style="padding:10px 0;border-top:1px solid var(--bd)"><span>Cycle length</span><span class="mut">28 days</span></div>
+  </div>
+  <div class="home-ind"></div>
+</section>
+
+<script>
+const q = new URLSearchParams(location.search);
+const theme = q.get("theme") === "light" ? "light" : "dark";
+document.body.className = theme;
+const STATUS = '<div class="status"><span>9:41</span><span class="r"><svg viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 16 12" fill="currentColor"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0L8 11.5ZM3.4 6.8a6.5 6.5 0 0 1 9.2 0l-1.4 1.4a4.5 4.5 0 0 0-6.4 0L3.4 6.8ZM.6 4a10.5 10.5 0 0 1 14.8 0l-1.4 1.4a8.5 8.5 0 0 0-12 0L.6 4Z"/></svg><svg viewBox="0 0 26 12" fill="none" stroke="currentColor"><rect x=".5" y=".5" width="22" height="11" rx="3"/><rect x="2.5" y="2.5" width="16" height="7" rx="1.5" fill="currentColor" stroke="none"/><path d="M24.5 4v4" stroke-width="1.6" stroke-linecap="round"/></svg></span></div>';
+const I = {
+  home: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
+  schedule: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9.5h16M8 3v4M16 3v4"/>',
+  train: '<path d="M4 9v6M20 9v6M7 7v10M17 7v10M7 12h10"/>',
+  nutrition: '<path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11M17 3c-1.7 0-3 1.5-3 4s1.3 4 3 4M17 3v18"/>',
+  more: '<circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',
+};
+function tab(key, label, act) { return '<div class="tab' + (act ? " act" : "") + '"><svg viewBox="0 0 24 24">' + I[key] + '</svg>' + label + '</div>'; }
+const FAB = '<div><div class="fab"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div></div>';
+function tabs(active) {
+  const nutrition = active === "nutrition";
+  const left = nutrition ? tab("home", "Home", false) + tab("train", "Train", false) : tab("home", "Home", active === "home") + tab("schedule", "Schedule", active === "schedule");
+  const right = nutrition ? tab("nutrition", "Nutrition", true) + tab("more", "More", false) : tab("train", "Train", active === "train") + tab("more", "More", active === "more");
+  return '<div class="tabbar">' + left + FAB + right + '</div>';
+}
+document.querySelectorAll("[data-status]").forEach((el) => (el.outerHTML = STATUS));
+document.querySelectorAll("[data-tabs]").forEach((el) => (el.outerHTML = tabs(el.dataset.tabs) + '<div class="home-ind"></div>'));
+const which = q.get("screen") || "home";
+(document.getElementById("s-" + which) || document.getElementById("s-home")).classList.add("on");
+</script>
+</body>
+</html>
