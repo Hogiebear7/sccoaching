@@ -1,8 +1,10 @@
 import { randomUUID } from "crypto";
 
 import { gymAiUsage } from "@/lib/ai-gym-cap";
+import { aiTopUpEnabled } from "@/lib/ai-topup";
 import { createNotification, findGymById, findGyms, findNotificationByDedupeKey, findStaffUsers } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
+import { getSiteUrl } from "@/lib/site-url";
 import type { JobDefinition } from "./types";
 
 // Tells a tenant gym's admins when the gym is close to, or has used up, its own monthly AI allowance (lib/ai-gym-cap.ts), so a pause in AI for their members is never a surprise.
@@ -39,6 +41,10 @@ export const tenantAiCapNoticeJob: JobDefinition = {
       else if (usage.share >= APPROACH_SHARE) due.push({ gymId: gym.id, kind: "approach" });
     }
 
+    // When top-ups are on, the notices also invite the gym to top up, with a link to that part of the Gym setup page.
+    const topUp = aiTopUpEnabled();
+    const topUpUrl = `${getSiteUrl().replace(/\/$/, "")}/staff/gym-setup#ai-heading`;
+
     for (const d of due) {
       if (!findGymById(d.gymId)) continue;
       const { title, body } = aiCapNoticeText(d.kind);
@@ -46,12 +52,14 @@ export const tenantAiCapNoticeJob: JobDefinition = {
       for (const admin of admins) {
         const key = `tenant-ai:${d.gymId}:${d.kind}:${month}`;
         if (findNotificationByDedupeKey(admin.id, key)) continue;
-        createNotification({ id: randomUUID(), userId: admin.id, type: "tenant_ai_cap_notice", title, body, readAt: null, linkHref: "/staff/gym-setup", dedupeKey: key, createdAt: new Date().toISOString() });
+        createNotification({ id: randomUUID(), userId: admin.id, type: "tenant_ai_cap_notice", title, body, readAt: null, linkHref: topUp ? "/staff/gym-setup#ai-heading" : "/staff/gym-setup", dedupeKey: key, createdAt: new Date().toISOString() });
         await sendEmail({
           to: admin.email,
           subject: title,
-          text: `${body}\n\nYou can see how much of the allowance is used on the Gym setup page.`,
-          html: `<p>${escape(body)}</p><p style="color:#555">You can see how much of the allowance is used on the Gym setup page in the staff area.</p>`,
+          text: `${body}\n\nYou can see how much of the allowance is used on the Gym setup page.${topUp ? `\n\nWant to top up your usage? ${topUpUrl}` : ""}`,
+          html: `<p>${escape(body)}</p><p style="color:#555">You can see how much of the allowance is used on the Gym setup page in the staff area.</p>${
+            topUp ? `<p><strong>Want to top up your usage?</strong> <a href="${topUpUrl}">Top up your AI allowance</a></p>` : ""
+          }`,
           dedupeKey: `email:${key}:${admin.id}`,
         });
         notices += 1;

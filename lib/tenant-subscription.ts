@@ -88,6 +88,33 @@ export async function createTenantCheckout(gym: Pick<GymRecord, "id">, customerI
   return typeof url === "string" && url.startsWith("https://") ? { ok: true, url } : { ok: false, message: "The payment provider sent an unexpected reply." };
 }
 
+/**
+ * A one-off Checkout Session for an AI allowance top-up (lib/ai-topup.ts): the gym pays amountEur (whole euros, before any VAT) on its existing Stripe customer, and Stripe makes the
+ * invoice. Nothing is credited here: the tenant-billing webhook adds the credit when Stripe confirms the payment. The invoice is tagged (kind=ai_topup) so the subscription
+ * handler in that webhook ignores it.
+ */
+export async function createAiTopUpCheckout(gym: Pick<GymRecord, "id">, customerId: string, amountEur: number): Promise<Result<{ url: string }>> {
+  const res = await stripePost("/checkout/sessions", {
+    mode: "payment",
+    customer: customerId,
+    "line_items[0][price_data][currency]": "eur",
+    "line_items[0][price_data][unit_amount]": String(Math.round(amountEur * 100)),
+    "line_items[0][price_data][product_data][name]": "AI allowance top-up",
+    "line_items[0][quantity]": "1",
+    "metadata[kind]": "ai_topup",
+    "metadata[gym_id]": gym.id,
+    "invoice_creation[enabled]": "true",
+    "invoice_creation[invoice_data][description]": "AI allowance top-up",
+    "invoice_creation[invoice_data][metadata][kind]": "ai_topup",
+    "invoice_creation[invoice_data][metadata][gym_id]": gym.id,
+    success_url: `${baseUrl()}/staff/gym-setup?topup=success`,
+    cancel_url: `${baseUrl()}/staff/gym-setup?topup=cancelled`,
+  });
+  if (!res.ok) return res;
+  const url = res.data.url;
+  return typeof url === "string" && url.startsWith("https://") ? { ok: true, url } : { ok: false, message: "The payment provider sent an unexpected reply." };
+}
+
 export async function createTenantPortal(customerId: string): Promise<Result<{ url: string }>> {
   const res = await stripePost("/billing_portal/sessions", { customer: customerId, return_url: `${baseUrl()}/staff/gym-setup` });
   if (!res.ok) return res;

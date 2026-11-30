@@ -10,7 +10,8 @@
 // yet (not billed, or size-based pricing not switched on) is held to the SMALLEST band's cap, so an unpaid gym can never be the expensive one.
 import { gymNotLive, paymentGateEnabled } from "@/lib/tenant-live";
 import { AI_ALLOWANCE_WINDOW_MS, aiUsdPerEur } from "./ai-allowance";
-import { findAllAiUsageLogs, findGymById, findUserById, findUsersInGym } from "./db";
+import { creditState, aiTopUpEnabled } from "./ai-topup";
+import { findAiTopUpDrawsByGymId, findAiTopUpsByGymId, findAllAiUsageLogs, findGymById, findUserById, findUsersInGym } from "./db";
 import type { GymRecord } from "./gyms-schema";
 import { TENANT_BANDS, type TenantBand } from "./tenant-pricing";
 
@@ -42,16 +43,30 @@ export function gymAiCapUsd(gym: Pick<GymRecord, "platformBilling">): number | n
   return caps[band] * aiUsdPerEur();
 }
 
-/** What everyone in a gym (members and staff) has spent on AI in the last 30 days, against the gym's ceiling. share is 0 to 1 and can pass 1 a little (calls in flight). */
-export function gymAiUsage(gymId: string, nowMs: number = Date.now()): { spentUsd: number; capUsd: number; share: number } | null {
+/**
+ * What everyone in a gym (members and staff) has spent on AI in the last 30 days, against the gym's ceiling. share is 0 to 1 and can pass 1 a little (calls in flight).
+ * When top-ups are switched on and the gym has credit, the ceiling is the base allowance plus the credit still available plus the credit already used in the window
+ * (lib/ai-topup.ts), so the bar refills when a gym tops up; credit lists what is left and when the soonest of it expires.
+ */
+export function gymAiUsage(
+  gymId: string,
+  nowMs: number = Date.now()
+): { spentUsd: number; capUsd: number; share: number; credit: { availableEur: number; active: { remainingEur: number; expiresAt: string }[] } | null } | null {
   const gym = findGymById(gymId);
   if (!gym) return null;
-  const capUsd = gymAiCapUsd(gym);
-  if (capUsd === null) return null;
+  const baseUsd = gymAiCapUsd(gym);
+  if (baseUsd === null) return null;
   const ids = new Set(findUsersInGym(gymId).map((u) => u.id));
   const since = nowMs - AI_ALLOWANCE_WINDOW_MS;
   const spentUsd = findAllAiUsageLogs().reduce((s, l) => (l.userId && ids.has(l.userId) && new Date(l.createdAt).getTime() >= since ? s + l.costUsd : s), 0);
-  return { spentUsd, capUsd, share: capUsd > 0 ? spentUsd / capUsd : spentUsd > 0 ? 1 : 0 };
+  let capUsd = baseUsd;
+  let credit: { availableEur: number; active: { remainingEur: number; expiresAt: string }[] } | null = null;
+  if (aiTopUpEnabled()) {
+    const state = creditState(findAiTopUpsByGymId(gymId), findAiTopUpDrawsByGymId(gymId), nowMs, aiUsdPerEur(), AI_ALLOWANCE_WINDOW_MS);
+    capUsd = baseUsd + state.availableUsd + state.usedInWindowUsd;
+    if (state.active.length > 0) credit = { availableEur: state.availableEur, active: state.active.map((a) => ({ remainingEur: a.remainingEur, expiresAt: a.expiresAt })) };
+  }
+  return { spentUsd, capUsd, share: capUsd > 0 ? spentUsd / capUsd : spentUsd > 0 ? 1 : 0, credit };
 }
 
 /** The gym ceiling that applies to a call made by this user, in USD (converted once, at the same cautious rate as the other AI budgets), or null when none applies. */

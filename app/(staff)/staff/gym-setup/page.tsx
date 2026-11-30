@@ -1,23 +1,25 @@
 import Link from "next/link";
 
 import { gymAiUsage } from "@/lib/ai-gym-cap";
+import { aiTopUpEnabled, topUpExpiresAt } from "@/lib/ai-topup";
 import { findClasses, findGymById, findMembersInGym, findStaffUsers } from "@/lib/db";
 import { resolveBranding } from "@/lib/gym-branding";
 import { domainStateText, gymMayUseCustomEmailDomain } from "@/lib/gym-email-domain";
 import { requireStaffPage } from "@/lib/staff-auth";
 import { tenantAccess } from "@/lib/tenant-billing";
 import { canExtendDraft, draftCountdownText, draftExpiresAt, draftIdleHoursFromEnv } from "@/lib/gym-draft-expiry";
-import { gymNotLive, REFUND_WINDOWS_TEXT } from "@/lib/tenant-live";
+import { gymIsLive, gymNotLive, REFUND_WINDOWS_TEXT } from "@/lib/tenant-live";
 import { SaveSetupCard } from "./SaveSetupCard";
 import { BAND_RULE_TEXT, bandLabel, tenantPriceMap } from "@/lib/tenant-pricing";
 import { tenantSubscriptionConfigured } from "@/lib/tenant-subscription";
 import { BrandingForm } from "./BrandingForm";
 import { EmailDomainCard } from "./EmailDomainCard";
 import { SubscriptionCard } from "./SubscriptionCard";
+import { TopUpCard } from "./TopUpCard";
 
 // A tenant gym's setup page: the checklist for getting a new gym ready, and the form for its logo and accent colour. Each tick is worked out from the gym's real data, so it
 // cannot drift from what is actually set up. The S&C primary gym has no tenant record to set up and is shown a short note instead.
-export default async function StaffGymSetupPage({ searchParams }: { searchParams?: Promise<{ subscription?: string }> }) {
+export default async function StaffGymSetupPage({ searchParams }: { searchParams?: Promise<{ subscription?: string; topup?: string }> }) {
   const user = await requireStaffPage("gym.manageBranding");
   const gym = user.gymId ? findGymById(user.gymId) : undefined;
   if (!gym) {
@@ -36,6 +38,9 @@ export default async function StaffGymSetupPage({ searchParams }: { searchParams
   const billing = tenantAccess(gym, new Date());
   const aiUsage = gymAiUsage(gym.id);
   const aiPercent = aiUsage ? Math.min(100, Math.round(aiUsage.share * 100)) : null;
+  // Top-ups (lib/ai-topup.ts): off unless TENANT_AI_TOPUP_ENABLED is on, and only for a live, paid gym. The date is when credit bought today stops being valid.
+  const topUpValidUntil = aiTopUpEnabled() && gymIsLive(gym) && gym.platformBilling?.stripeCustomerId ? topUpExpiresAt(gym.platformBilling.firstPaidAt ?? gym.createdAt, new Date().getTime()) : null;
+  const dayText = (iso: string) => new Date(iso).toLocaleDateString("en-IE", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Dublin" });
 
   const steps: { done: boolean; title: string; detail: string }[] = [
     { done: resolved.custom, title: "Add your logo and accent colour", detail: "Your members see these in the app and on the website. Until you set them, they see the S&C look." },
@@ -48,7 +53,9 @@ export default async function StaffGymSetupPage({ searchParams }: { searchParams
     { done: billing.state === "active" && Boolean(gym.platformBilling), title: "Platform subscription paid", detail: gym.platformBilling ? "Your S&C platform subscription is up to date." : "Subscribe below (or use the payment link the platform team sends you)." },
   ];
   const doneCount = steps.filter((s) => s.done).length;
-  const returned = (await searchParams)?.subscription;
+  const params = await searchParams;
+  const returned = params?.subscription;
+  const topUpReturned = params?.topup;
   const band = gym.platformBilling?.band;
   const planNote = tenantPriceMap()
     ? `${band ? `Your plan: ${bandLabel(band)}. You have ${memberCount} members now; the most this period is ${Math.max(gym.platformBilling?.memberHighWater?.peak ?? 0, memberCount)}. ` : "Your plan is set by your gym's size: up to 50 members, 51 to 100, 101 to 150, 151 to 300, 301 to 500, or more than 500. "}${BAND_RULE_TEXT} You are told by notification and email when you are close to the top of your plan and when you go over it.`
@@ -121,6 +128,14 @@ export default async function StaffGymSetupPage({ searchParams }: { searchParams
               <div className={`h-full rounded-full ${aiPercent >= 100 ? "bg-red-400" : aiPercent >= 80 ? "bg-amber-400" : "bg-emerald-400"}`} style={{ width: `${aiPercent}%` }} />
             </div>
             <p className="text-xs leading-relaxed text-zinc-400">If it runs out, AI features pause for your members until usage from earlier days drops out of the 30 days. Everything else keeps working. A bigger plan has a bigger allowance. You are told by notification and email when you reach 80% and when it runs out.</p>
+            {aiUsage?.credit ? (
+              <p className="text-xs leading-relaxed text-zinc-300">
+                Top-up credit: €{aiUsage.credit.availableEur.toFixed(2)} available, included in the bar above. {aiUsage.credit.active.length === 1 ? "It is" : "The soonest is"} valid until {dayText(aiUsage.credit.active[0].expiresAt)}.
+              </p>
+            ) : null}
+            {topUpReturned === "success" ? <p className="text-xs text-emerald-300">Thank you. Your top-up is added as soon as the payment is confirmed, usually within a minute. Refresh this page to see it.</p> : null}
+            {topUpReturned === "cancelled" ? <p className="text-xs text-zinc-400">No payment was taken.</p> : null}
+            {topUpValidUntil ? <TopUpCard validUntilText={dayText(topUpValidUntil)} /> : null}
           </div>
         </section>
       ) : null}

@@ -2,7 +2,10 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { getConfiguredTenantBillingWebhookSecret } from "@/lib/app-config";
-import { findGymById, findGyms, findMembersInGym, hasPaymentEvent, recordPaymentEvent, saveGym } from "@/lib/db";
+import { randomUUID } from "crypto";
+
+import { creditCentsFor, TOPUP_MAX_EUR, TOPUP_MIN_EUR, topUpExpiresAt } from "@/lib/ai-topup";
+import { addAiTopUp, findGymById, findGyms, findMembersInGym, hasPaymentEvent, recordPaymentEvent, saveGym } from "@/lib/db";
 import { verifyStripeSignatureWithSecret } from "@/lib/providers/stripe-webhook";
 import { isIsoDay } from "@/lib/tenant-billing";
 import { bandForCount, bandForNextPeriod, startNewPeriod, tenantPriceMap } from "@/lib/tenant-pricing";
@@ -11,6 +14,7 @@ import { intervalFromPeriod, moveSubscriptionToBand } from "@/lib/tenant-subscri
 // POST /api/webhooks/tenant-billing — S&C's OWN Stripe account telling us a tenant gym has paid S&C for the platform (not a member paying a gym: that is
 // /api/stripe/webhook). Tenants pay S&C like a gym membership; S&C never holds or moves a tenant's own money.
 //
+//   checkout.session.completed (a top-up, metadata kind=ai_topup) -> AI allowance credit is added to the gym (lib/ai-topup.ts).
 //   invoice.paid -> the gym's paid-through date moves to the end of the period that invoice paid for (never backwards), which lifts a grace period or a lockout at once.
 //
 // The signature is checked against TENANT_BILLING_WEBHOOK_SECRET, a different secret from the member-payments endpoint, and without it nothing is accepted. The
@@ -49,7 +53,31 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true, message }, { status: 200 });
   };
 
+  // An AI allowance top-up (lib/ai-topup.ts): a one-off Checkout payment. The gym is found by the customer id stored on the gym, and the amount is what Stripe says was paid
+  // (amount_subtotal, before any tax), never anything the browser sent. Credit is added once per Checkout Session, even if Stripe delivers the event twice.
+  if (event.type === "checkout.session.completed") {
+    const metadata = (object.metadata ?? {}) as Record<string, unknown>;
+    const sessionId = typeof object.id === "string" ? object.id : null;
+    if (metadata.kind !== "ai_topup" || !sessionId) return ack("Ignored: not a top-up.", sessionId);
+    if (object.mode !== "payment" || object.payment_status !== "paid" || object.currency !== "eur") return ack("Ignored: top-up not paid in euros.", sessionId);
+    const topUpCustomer = typeof object.customer === "string" ? object.customer : null;
+    const subtotal = typeof object.amount_subtotal === "number" ? object.amount_subtotal : NaN;
+    if (!topUpCustomer || !Number.isInteger(subtotal) || subtotal < TOPUP_MIN_EUR * 100 || subtotal > TOPUP_MAX_EUR * 100) return ack("Ignored: top-up amount out of range.", sessionId);
+    const topUpGym = findGyms().find((g) => g.platformBilling?.stripeCustomerId === topUpCustomer);
+    if (!topUpGym?.platformBilling || (metadata.gym_id !== undefined && metadata.gym_id !== topUpGym.id)) {
+      console.warn("[tenant billing webhook] top-up for a customer no live gym carries");
+      return ack("Ignored: no live gym has this customer.", sessionId);
+    }
+    const now = new Date();
+    const expiresAt = topUpExpiresAt(topUpGym.platformBilling.firstPaidAt ?? topUpGym.createdAt, now.getTime());
+    if (!expiresAt) return ack("Ignored: gym has no paid days to count cycles from.", sessionId);
+    addAiTopUp({ id: randomUUID(), gymId: topUpGym.id, paymentRef: sessionId, paidCents: subtotal, creditCents: creditCentsFor(subtotal), createdAt: now.toISOString(), expiresAt });
+    return ack("Top-up credited.", sessionId);
+  }
+
   if (event.type !== "invoice.paid") return ack("Ignored event type.", null);
+  // The invoice Stripe makes for a top-up is tagged: it is not a platform subscription payment and must not move the paid-through date or the price band.
+  if ((object.metadata as Record<string, unknown> | undefined)?.kind === "ai_topup") return ack("Ignored: top-up invoice.", typeof object.id === "string" ? object.id : null);
 
   const customer = typeof object.customer === "string" ? object.customer : null;
   const invoiceId = typeof object.id === "string" ? object.id : null;

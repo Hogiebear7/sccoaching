@@ -33,6 +33,7 @@ import {
   AI_UPGRADE_CODE,
   UPGRADE_MESSAGE,
   aiAllowanceEnforced,
+  aiUsdPerEur,
   aiPoolBudgets,
   allowanceKindFor,
   memberBudgetUsd,
@@ -47,6 +48,7 @@ import {
 } from "@/lib/ai-allowance";
 import { UNRECOGNISED_COMPONENT_MARKUP, costFromUsage, costUsdFor, ratesForKnownModel, priceFor, recordAiUsageFromResponse, type ProviderUsage } from "@/lib/ai-usage";
 import { tenantGymAiCap } from "@/lib/ai-gym-cap";
+import { aiTopUpEnabled } from "@/lib/ai-topup";
 import { reserveAiBudget, settleAiReservation, type AiAllowanceKind, type AiFeature, type AiUsageLogRecord } from "@/lib/db";
 
 /** A provider call that has not finished by now is given up on. Applies to the whole call, retries (there are none) and streams included. */
@@ -184,6 +186,8 @@ export function beginAiCall(input: BeginInput, nowMs: number = Date.now()): AiCa
   const enforced = aiAllowanceEnforced();
   const reserveUsd = maxCallCostUsd(params);
   let reservationId: string | null = null;
+  // A tenant gym that can hold top-up credit: settle needs it to record what goes past the base allowance (lib/ai-topup.ts). Null for everyone else.
+  let gymCreditForSettle: { gymId: string; baseUsd: number } | null = null;
 
   if (enforced) {
     // Never reserve against a guessed price: an unpriced model is refused outright.
@@ -202,6 +206,10 @@ export function beginAiCall(input: BeginInput, nowMs: number = Date.now()): AiCa
     }
     if (kind === "free" && budget === 0) throw new AiAllowanceError(AI_UPGRADE_CODE, kind, UPGRADE_MESSAGE);
 
+    const gymCap = tenantGymAiCap(userId);
+    const gymPoolFor = gymCap && aiTopUpEnabled() ? { ...gymCap, topUp: { usdPerEur: aiUsdPerEur() } } : gymCap;
+    gymCreditForSettle = gymCap && aiTopUpEnabled() ? { gymId: gymCap.gymId, baseUsd: gymCap.usd } : null;
+
     const result = reserveAiBudget({
       userId,
       feature,
@@ -212,7 +220,7 @@ export function beginAiCall(input: BeginInput, nowMs: number = Date.now()): AiCa
       pool: !memberCall,
       classPool: classPool && classPool.usd !== null ? { kinds: classPool.kinds, usd: classPool.usd } : null,
       // A tenant gym's own ceiling over 30 days (lib/ai-gym-cap.ts); none for S&C's own gym or when no caps are set.
-      gymPool: tenantGymAiCap(userId),
+      gymPool: gymPoolFor,
       // Everything that is not a paid subscriber leaves the paid pool's unused remainder untouched inside the ceiling.
       protectPaidPoolUsd: pools.paid,
       ceilingUsd: pools.ceiling,
@@ -267,7 +275,7 @@ export function beginAiCall(input: BeginInput, nowMs: number = Date.now()): AiCa
           return;
         }
         const cost = costFromUsage(params.model, usage);
-        settleAiReservation(reservationId, row(cost, !cost.exact));
+        settleAiReservation(reservationId, row(cost, !cost.exact), gymCreditForSettle);
       } catch (err) {
         // Never lose the member's answer to a bookkeeping failure; the hold turns into a maximum-cost charge when it expires.
         console.error("[ai-metering] failed to settle reservation:", err);
@@ -285,11 +293,11 @@ export function beginAiCall(input: BeginInput, nowMs: number = Date.now()): AiCa
         // Unknown outcome: the provider may have completed.
         if (streamedOutputChars === undefined) {
           // A non-streaming call that did not report back: charge its full reserved maximum.
-          settleAiReservation(reservationId, row({ costUsd: reserveUsd, tokens: { input: size.tokens, cacheWrite: 0, cacheRead: 0, output: 0 } }, true));
+          settleAiReservation(reservationId, row({ costUsd: reserveUsd, tokens: { input: size.tokens, cacheWrite: 0, cacheRead: 0, output: 0 } }, true), gymCreditForSettle);
         } else {
           const outputTokens = Math.ceil(streamedOutputChars / STREAMED_CHARS_PER_TOKEN);
           const costUsd = costUsdFor({ model: params.model, inputTokens: size.tokens, cacheWriteTokens: 0, cacheReadTokens: 0, outputTokens });
-          settleAiReservation(reservationId, row({ costUsd, tokens: { input: size.tokens, cacheWrite: 0, cacheRead: 0, output: outputTokens } }, true));
+          settleAiReservation(reservationId, row({ costUsd, tokens: { input: size.tokens, cacheWrite: 0, cacheRead: 0, output: outputTokens } }, true), gymCreditForSettle);
         }
       } catch (err) {
         console.error("[ai-metering] failed to release reservation:", err);
