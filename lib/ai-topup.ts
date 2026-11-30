@@ -75,7 +75,8 @@ export interface TopUpCreditState {
   /** Credit already used within the last 30 days, in US dollars (still part of the gym's 30-day total). */
   usedInWindowUsd: number;
   /** Top-ups with credit left that has not expired, soonest-to-expire first. */
-  active: { id: string; remainingEur: number; expiresAt: string }[];
+  /** What each still has left, and how much it bought to start with (for showing a percentage; the gym is never shown euro amounts of credit). */
+  active: { id: string; remainingEur: number; creditEur: number; expiresAt: string }[];
 }
 
 /**
@@ -104,7 +105,7 @@ export function creditState(topUps: readonly AiTopUp[], draws: readonly AiTopUpD
   const active = topUps
     .filter((t) => new Date(t.expiresAt).getTime() > nowMs && (remainingUsd.get(t.id) ?? 0) > 1e-9)
     .sort((a, b) => a.expiresAt.localeCompare(b.expiresAt))
-    .map((t) => ({ id: t.id, remainingEur: (remainingUsd.get(t.id) ?? 0) / usdPerEur, expiresAt: t.expiresAt }));
+    .map((t) => ({ id: t.id, remainingEur: (remainingUsd.get(t.id) ?? 0) / usdPerEur, creditEur: t.creditCents / 100, expiresAt: t.expiresAt }));
   const availableUsd = active.reduce((s, t) => s + t.remainingEur * usdPerEur, 0);
   const since = nowMs - windowMs;
   const usedInWindowUsd = draws.reduce((s, d) => (new Date(d.createdAt).getTime() >= since ? s + d.usd : s), 0);

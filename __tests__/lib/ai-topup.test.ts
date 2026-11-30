@@ -198,7 +198,8 @@ describe("the spending check with credit", () => {
     vi.stubEnv("TENANT_AI_TOPUP_ENABLED", "true");
     const view = gymAiUsage(GYM_B);
     expect(view?.share).toBeCloseTo(10 / 85);
-    expect(view?.credit?.availableEur).toBeCloseTo(75);
+    expect(view?.credit?.percentLeft).toBe(100); // a percentage only, never the euro value of the credit
+    expect(JSON.stringify(view?.credit)).not.toMatch(/75|Eur/);
     vi.stubEnv("TENANT_AI_TOPUP_ENABLED", "false");
     expect(gymAiUsage(GYM_B)?.share).toBeCloseTo(1);
   });

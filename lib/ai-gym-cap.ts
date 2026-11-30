@@ -46,12 +46,12 @@ export function gymAiCapUsd(gym: Pick<GymRecord, "platformBilling">): number | n
 /**
  * What everyone in a gym (members and staff) has spent on AI in the last 30 days, against the gym's ceiling. share is 0 to 1 and can pass 1 a little (calls in flight).
  * When top-ups are switched on and the gym has credit, the ceiling is the base allowance plus the credit still available plus the credit already used in the window
- * (lib/ai-topup.ts), so the bar refills when a gym tops up; credit lists what is left and when the soonest of it expires.
+ * (lib/ai-topup.ts), so the bar refills when a gym tops up; credit says what percentage of it is left and when each top-up expires (never a euro amount).
  */
 export function gymAiUsage(
   gymId: string,
   nowMs: number = Date.now()
-): { spentUsd: number; capUsd: number; share: number; credit: { availableEur: number; active: { remainingEur: number; expiresAt: string }[] } | null } | null {
+): { spentUsd: number; capUsd: number; share: number; credit: { percentLeft: number; active: { percentLeft: number; expiresAt: string }[] } | null } | null {
   const gym = findGymById(gymId);
   if (!gym) return null;
   const baseUsd = gymAiCapUsd(gym);
@@ -60,11 +60,18 @@ export function gymAiUsage(
   const since = nowMs - AI_ALLOWANCE_WINDOW_MS;
   const spentUsd = findAllAiUsageLogs().reduce((s, l) => (l.userId && ids.has(l.userId) && new Date(l.createdAt).getTime() >= since ? s + l.costUsd : s), 0);
   let capUsd = baseUsd;
-  let credit: { availableEur: number; active: { remainingEur: number; expiresAt: string }[] } | null = null;
+  let credit: { percentLeft: number; active: { percentLeft: number; expiresAt: string }[] } | null = null;
   if (aiTopUpEnabled()) {
     const state = creditState(findAiTopUpsByGymId(gymId), findAiTopUpDrawsByGymId(gymId), nowMs, aiUsdPerEur(), AI_ALLOWANCE_WINDOW_MS);
     capUsd = baseUsd + state.availableUsd + state.usedInWindowUsd;
-    if (state.active.length > 0) credit = { availableEur: state.availableEur, active: state.active.map((a) => ({ remainingEur: a.remainingEur, expiresAt: a.expiresAt })) };
+    if (state.active.length > 0) {
+      // Only percentages leave this function: a gym that tops up EUR 100 sees "100% left", never the euro value of its credit.
+      const pct = (left: number, bought: number) => (bought > 0 ? Math.max(0, Math.min(100, Math.round((left / bought) * 100))) : 0);
+      credit = {
+        percentLeft: pct(state.active.reduce((x, a) => x + a.remainingEur, 0), state.active.reduce((x, a) => x + a.creditEur, 0)),
+        active: state.active.map((a) => ({ percentLeft: pct(a.remainingEur, a.creditEur), expiresAt: a.expiresAt })),
+      };
+    }
   }
   return { spentUsd, capUsd, share: capUsd > 0 ? spentUsd / capUsd : spentUsd > 0 ? 1 : 0, credit };
 }

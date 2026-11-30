@@ -130,7 +130,7 @@ export default async function StaffGymSetupPage({ searchParams }: { searchParams
             <p className="text-xs leading-relaxed text-zinc-400">If it runs out, AI features pause for your members until usage from earlier days drops out of the 30 days. Everything else keeps working. A bigger plan has a bigger allowance. You are told by notification and email when you reach 80% and when it runs out.</p>
             {aiUsage?.credit ? (
               <p className="text-xs leading-relaxed text-zinc-300">
-                Top-up credit: €{aiUsage.credit.availableEur.toFixed(2)} available, included in the bar above. {aiUsage.credit.active.length === 1 ? "It is" : "The soonest is"} valid until {dayText(aiUsage.credit.active[0].expiresAt)}.
+                Top-up credit: {aiUsage.credit.percentLeft}% left, included in the bar above. {aiUsage.credit.active.length === 1 ? "It is" : "The soonest is"} valid until {dayText(aiUsage.credit.active[0].expiresAt)}.
               </p>
             ) : null}
             {topUpReturned === "success" ? <p className="text-xs text-emerald-300">Thank you. Your top-up is added as soon as the payment is confirmed, usually within a minute. Refresh this page to see it.</p> : null}
