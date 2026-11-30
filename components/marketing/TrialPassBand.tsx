@@ -2,42 +2,43 @@ import Link from "next/link";
 
 import { TRIAL_PASS } from "@/lib/marketing-classes";
 
-// The 3-class trial pass for Semi-Private Personal Training, drawn like a ticket: a big price stub, a dashed tear line, then the offer and its button.
-// `compact` stacks it for narrow columns (the Semi-Private section on /classes); otherwise it runs across the page (homepage, under the class cards).
+// The 3-class trial pass for Semi-Private Personal Training. Deliberately quieter than the membership it sits beside: an outlined button, never a filled one.
+// `compact` (the Semi-Private section on /classes) is a small dashed note under the main button; otherwise (homepage, under the class cards) it is a slim
+// ticket strip: price stub, dashed tear line, offer and a link-style button.
 export function TrialPassBand({ compact = false }: { compact?: boolean }) {
-  return (
-    <div className="relative overflow-hidden rounded-[6px] border border-gold/35 bg-gradient-to-r from-gold/[0.14] via-gold/[0.05] to-transparent">
-      <div className={`flex flex-col ${compact ? "" : "sm:flex-row sm:items-stretch"}`}>
-        <div
-          className={`flex items-center gap-4 px-6 py-5 ${
-            compact ? "border-b border-dashed border-gold/40" : "border-b border-dashed border-gold/40 sm:border-b-0 sm:border-r sm:pr-9"
-          }`}
-        >
-          <p className="text-headline text-[56px] leading-none text-gold">{TRIAL_PASS.price}</p>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-200">
-            {TRIAL_PASS.classes}-class
-            <br />
-            trial pass
-          </p>
-        </div>
-        <div className={`flex flex-1 flex-col gap-4 px-6 py-5 ${compact ? "" : "sm:flex-row sm:items-center sm:justify-between sm:gap-8"}`}>
-          <div>
-            <p className="text-lg font-semibold leading-snug text-zinc-50">
-              Not sure yet? Try {TRIAL_PASS.classes} classes for {TRIAL_PASS.price}.
-            </p>
-            <p className="mt-1 text-sm leading-relaxed text-zinc-300">
-              For Semi-Private Personal Training. Come along, meet the coaches and see if it suits you before you sign up.
-            </p>
-          </div>
-          <Link
-            href={`/contact?class=${TRIAL_PASS.slug}`}
-            className="group inline-flex h-11 shrink-0 items-center justify-center gap-2 self-start whitespace-nowrap rounded-[3px] bg-primary px-5 text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-[var(--primary-hover)] active:translate-y-px sm:self-auto"
-          >
-            Ask about the trial pass
-            <span aria-hidden className="transition-transform duration-150 group-hover:translate-x-0.5">→</span>
-          </Link>
-        </div>
+  const href = `/contact?class=${TRIAL_PASS.slug}`;
+
+  if (compact) {
+    return (
+      <div className="rounded-[6px] border border-dashed border-gold/40 bg-gold/[0.05] px-4 py-3.5">
+        <p className="text-sm font-semibold leading-snug text-zinc-50">
+          Not sure yet? Try {TRIAL_PASS.classes} classes for <span className="text-gold">{TRIAL_PASS.price}</span>.
+        </p>
+        <p className="mt-0.5 text-sm leading-relaxed text-zinc-400">For Semi-Private Personal Training, so you can see if it suits you.</p>
+        <Link href={href} className="group mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-gold transition-colors duration-150 hover:text-[var(--primary-hover)]">
+          Ask about the trial pass
+          <span aria-hidden className="transition-transform duration-150 group-hover:translate-x-0.5">→</span>
+        </Link>
       </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-3 rounded-[6px] border border-gold/25 bg-gold/[0.05] px-5 py-4 sm:flex-row sm:items-center sm:gap-6">
+      <p className="flex items-baseline gap-2 sm:border-r sm:border-dashed sm:border-gold/35 sm:pr-6">
+        <span className="text-headline text-[34px] leading-none text-gold">{TRIAL_PASS.price}</span>
+        <span className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-300">{TRIAL_PASS.classes}-class trial</span>
+      </p>
+      <p className="flex-1 text-sm leading-relaxed text-zinc-300">
+        <span className="font-semibold text-zinc-50">Not sure yet? Try {TRIAL_PASS.classes} classes for {TRIAL_PASS.price}.</span> For Semi-Private Personal Training.
+      </p>
+      <Link
+        href={href}
+        className="group inline-flex h-11 shrink-0 items-center justify-center gap-1.5 self-start whitespace-nowrap rounded-[3px] border border-gold/50 px-4 text-sm font-semibold text-gold transition-colors duration-150 hover:bg-gold hover:text-[var(--gold-foreground)] sm:self-auto"
+      >
+        Ask about the trial pass
+        <span aria-hidden className="transition-transform duration-150 group-hover:translate-x-0.5">→</span>
+      </Link>
     </div>
   );
 }
