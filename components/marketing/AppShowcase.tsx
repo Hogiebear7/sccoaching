@@ -4,51 +4,52 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 
 import { appStoreListingUrl, playStoreListingUrl, storeListingsLive } from "@/lib/app-links";
 
-// Images are served with a one-year browser cache, so a new set always goes in a new folder (here 2026-10/): reusing a filename would leave
+// Images are served with a one-year browser cache, so a new set always goes in a new folder (here 2026-11/): reusing a filename would leave
 // returning visitors on the old pictures.
-// Real in-app screenshots, the same screens (and wording) as the Play Store and App Store listings (sc-coaching-mobile/store-assets/2026-10),
-// captured from the demo member so no real member's data appears. Seven screens: 4 + 3 on a wide screen, 3 + 3 + 1 at tablet width. On a
-// phone they are one swipeable row, one large screen at a time with the next peeking in, because two per row left the text inside them
-// too small to read (owner request, 2026-11-12). Updated 2026-10-29 (owner request: match the store images, add cycle tracking).
-const APP_SCREENS: { src: string; alt: string; label: string; description: string }[] = [
+// The pictures are SAMPLE screens of the member app, drawn with the app's real design values and filled with made-up data (no real member, booking or
+// number appears); the source is scripts/app-screens/screens.html and render.mjs writes them. There are two sets, dark and light, and the visitor picks
+// which one to see with the switch above them. The page says "sample data" under the pictures.
+// Seven screens: 4 + 3 on a wide screen, 3 + 3 + 1 at tablet width. On a phone they are one swipeable row, one large screen at a time with the next
+// peeking in, because two per row left the text inside them too small to read (owner request, 2026-11-12). Redrawn 2026-11-30 in the current look.
+const APP_SCREENS: { file: string; alt: string; label: string; description: string }[] = [
   {
-    src: "/marketing/app/2026-10/home.jpg",
+    file: "home",
     alt: "App home screen showing this week's readiness, today's score, the next class and recovery",
     label: "Home",
     description: "Your day at a glance: readiness, your next class and recovery in one place.",
   },
   {
-    src: "/marketing/app/2026-10/schedule.jpg",
+    file: "schedule",
     alt: "App schedule screen showing the gym's classes with spaces to book",
     label: "Schedule",
     description: "Book classes in seconds: see what's on at the gym and grab your spot.",
   },
   {
-    src: "/marketing/app/2026-10/train-2.jpg",
+    file: "train",
     alt: "App training screen showing logged sessions and lifts over time",
     label: "Train",
     description: "Every set, every PB: log your sessions and watch your lifts climb week by week.",
   },
   {
-    src: "/marketing/app/2026-10/nutrition.jpg",
+    file: "nutrition",
     alt: "App nutrition screen showing today's calories and macros against the target",
     label: "Nutrition",
     description: "Calories that fit your training: a daily target that learns your real burn from your logs.",
   },
   {
-    src: "/marketing/app/2026-10/recovery.jpg",
+    file: "recovery",
     alt: "App recovery screen showing a readiness score and a daily check-in",
     label: "Recovery",
     description: "Train when you're ready: quick daily check-ins turn into a readiness score.",
   },
   {
-    src: "/marketing/app/2026-10/community-2.jpg",
+    file: "community",
     alt: "App community screen showing members' shared sessions and personal bests",
     label: "Community",
     description: "Train together: share sessions, celebrate PBs and climb the leaderboard.",
   },
   {
-    src: "/marketing/app/2026-10/cycle.jpg",
+    file: "cycle",
     alt: "App cycle tracking screen showing the current phase with training and recovery guidance",
     label: "Cycle",
     description: "Guidance for your cycle: phase-aware training and recovery tips, private to you.",
@@ -56,6 +57,9 @@ const APP_SCREENS: { src: string; alt: string; label: string; description: strin
 ];
 
 type AppScreen = (typeof APP_SCREENS)[number];
+type AppTheme = "dark" | "light";
+
+const screenSrc = (screen: AppScreen, theme: AppTheme) => `/marketing/app/2026-11/${theme}/${screen.file}.jpg`;
 
 // On a phone the homepage shows just these two (to keep the page short); wider screens show every screen. The full feature list is on /the-app.
 const HOME_PREVIEW = ["Home", "Nutrition"];
@@ -65,7 +69,7 @@ const HOME_PREVIEW = ["Home", "Nutrition"];
 // heavier mockup would add visual noise without adding believability.
 // Hovering (or focusing, for keyboard/touch users) fades in the
 // description over the screenshot; clicking opens it full-size.
-function PhoneFrame({ screen, onOpen, compact = false }: { screen: AppScreen; onOpen: () => void; compact?: boolean }) {
+function PhoneFrame({ screen, theme, onOpen, compact = false }: { screen: AppScreen; theme: AppTheme; onOpen: () => void; compact?: boolean }) {
   return (
     // Under sm: each screen takes most of the row's width so the next one
     // peeks in, which is what shows the row can be swiped. A fixed 220px at
@@ -79,7 +83,7 @@ function PhoneFrame({ screen, onOpen, compact = false }: { screen: AppScreen; on
         aria-label={`Open a larger view of the ${screen.label} screen`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- real static screenshots, not a next/image-worthy asset */}
-        <img src={screen.src} alt={screen.alt} width={862} height={1873} className="block h-auto w-full" loading="lazy" />
+        <img src={screenSrc(screen, theme)} alt={screen.alt} width={862} height={1874} className="block h-auto w-full" loading="lazy" />
         <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/90 via-black/40 to-transparent p-4 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
           <p className="text-xs leading-relaxed text-zinc-100">{screen.description}</p>
         </div>
@@ -98,7 +102,7 @@ function PhoneFrame({ screen, onOpen, compact = false }: { screen: AppScreen; on
 // Closing fades out for this long before the lightbox unmounts.
 const LIGHTBOX_EXIT_MS = 150;
 
-function ScreenLightbox({ screen, onClose }: { screen: AppScreen; onClose: () => void }) {
+function ScreenLightbox({ screen, theme, onClose }: { screen: AppScreen; theme: AppTheme; onClose: () => void }) {
   const [closing, setClosing] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -144,7 +148,7 @@ function ScreenLightbox({ screen, onClose }: { screen: AppScreen; onClose: () =>
       >
         <div className="overflow-hidden rounded-[28px] border border-white/[0.14] bg-black shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={screen.src} alt={screen.alt} width={862} height={1873} className="block h-auto w-full" />
+          <img src={screenSrc(screen, theme)} alt={screen.alt} width={862} height={1874} className="block h-auto w-full" />
         </div>
         <div className="mt-5 flex items-start justify-between gap-4">
           <div>
@@ -167,7 +171,7 @@ function ScreenLightbox({ screen, onClose }: { screen: AppScreen; onClose: () =>
   );
 }
 
-function AppScreensGrid({ screens = APP_SCREENS, compact = false }: { screens?: AppScreen[]; compact?: boolean }) {
+function AppScreensGrid({ screens = APP_SCREENS, theme, compact = false }: { screens?: AppScreen[]; theme: AppTheme; compact?: boolean }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
@@ -178,12 +182,48 @@ function AppScreensGrid({ screens = APP_SCREENS, compact = false }: { screens?: 
       <div className={`${compact ? "grid grid-cols-2 gap-3 sm:flex" : "-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-6 pb-2 [scrollbar-width:none] sm:mx-auto sm:max-w-[708px] sm:snap-none sm:flex-wrap sm:justify-center sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:max-w-[952px] [&::-webkit-scrollbar]:hidden"} sm:mx-auto sm:max-w-[708px] sm:flex-wrap sm:justify-center sm:gap-6 lg:max-w-[952px]`}>
         {screens.map((screen, i) => (
           <div key={screen.label} className={compact && !HOME_PREVIEW.includes(screen.label) ? "max-sm:hidden" : undefined}>
-            <PhoneFrame screen={screen} onOpen={() => setOpenIndex(i)} compact={compact} />
+            <PhoneFrame screen={screen} theme={theme} onOpen={() => setOpenIndex(i)} compact={compact} />
           </div>
         ))}
       </div>
-      {openIndex !== null ? <ScreenLightbox screen={screens[openIndex]} onClose={() => setOpenIndex(null)} /> : null}
+      {openIndex !== null ? <ScreenLightbox screen={screens[openIndex]} theme={theme} onClose={() => setOpenIndex(null)} /> : null}
     </>
+  );
+}
+
+// Dark / light choice for the pictures: a two-button switch, the chosen one pressed. Plain state (the pictures swap at once; nothing is remembered).
+function ThemeSwitch({ theme, onChange }: { theme: AppTheme; onChange: (theme: AppTheme) => void }) {
+  const option = (value: AppTheme, label: string, icon: ReactNode) => (
+    <button
+      type="button"
+      aria-pressed={theme === value}
+      onClick={() => onChange(value)}
+      className={`inline-flex h-10 min-w-[104px] items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+        theme === value ? "bg-white text-[#0a1526]" : "text-zinc-300 hover:text-white"
+      }`}
+    >
+      {icon}
+      {label}
+    </button>
+  );
+  return (
+    <div role="group" aria-label="Show the app in dark or light mode" className="mx-auto mb-8 flex w-fit items-center gap-1 rounded-full border border-white/[0.16] bg-white/[0.04] p-1">
+      {option(
+        "dark",
+        "Dark",
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-4 w-4">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>,
+      )}
+      {option(
+        "light",
+        "Light",
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="h-4 w-4">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        </svg>,
+      )}
+    </div>
   );
 }
 
@@ -236,9 +276,12 @@ function StoreBadge({ store }: { store: "apple" | "google" }) {
 // puts the expandable full feature list there).
 export function AppShowcase({ children, compact = false }: { children?: ReactNode; compact?: boolean }) {
   const screens = APP_SCREENS;
+  const [theme, setTheme] = useState<AppTheme>("dark");
   return (
     <div>
-      <AppScreensGrid screens={screens} compact={compact} />
+      <ThemeSwitch theme={theme} onChange={setTheme} />
+      <AppScreensGrid screens={screens} theme={theme} compact={compact} />
+      <p className="mt-6 text-center text-xs text-zinc-500">Screens show sample data.</p>
 
       {compact ? null : <>
       <div className="mt-10 flex flex-col items-start gap-4 border-t border-white/[0.08] pt-8 sm:flex-row sm:items-center sm:justify-between">
