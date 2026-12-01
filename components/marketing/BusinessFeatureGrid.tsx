@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { type ReactNode, useState } from "react";
 
 // The "Everything you need" grid on /for-business. Each feature gets a line icon in a gold badge, a white Teko title and plain body text; a few of the
 // biggest features run two columns wide on desktop and carry short tags, so the grid has a rhythm instead of twelve identical boxes.
@@ -106,38 +108,57 @@ function Icon({ name, className }: { name: BusinessFeature["icon"]; className: s
 }
 
 export function BusinessFeatureGrid({ features }: { features: readonly BusinessFeature[] }) {
+  // On a phone the cards are tap-to-open rows and only one is open at a time; from sm: up every card shows in full and the button does nothing.
+  const [open, setOpen] = useState<string | null>(null);
   return (
-    <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-      {features.map((f) => (
-        <li
-          key={f.title}
-          className={`group relative flex flex-col overflow-hidden rounded-[6px] border border-white/[0.1] bg-gradient-to-b from-white/[0.06] to-white/[0.015] p-6 transition-[border-color,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-gold/40 lg:p-7 ${
-            f.wide ? "lg:col-span-2" : ""
-          }`}
-        >
-          {/* Oversized, faint copy of the icon: depth on the wide cards, a soft glow on the rest when hovered. */}
-          <Icon
-            name={f.icon}
-            className={`pointer-events-none absolute -bottom-6 -right-4 text-gold transition-opacity duration-300 ${
-              f.wide ? "h-44 w-44 opacity-[0.07]" : "h-32 w-32 opacity-0 group-hover:opacity-[0.07]"
+    <ul className="mt-12 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:gap-5">
+      {features.map((f) => {
+        const isOpen = open === f.title;
+        const panelId = `feature-${f.icon}-${f.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+        return (
+          <li
+            key={f.title}
+            className={`group relative flex flex-col overflow-hidden rounded-[6px] border border-white/[0.1] bg-gradient-to-b from-white/[0.06] to-white/[0.015] p-5 transition-[border-color,transform] duration-200 ease-out hover:border-gold/40 sm:p-6 sm:hover:-translate-y-0.5 lg:p-7 ${
+              f.wide ? "lg:col-span-2" : ""
             }`}
-          />
-          <span className="relative grid h-11 w-11 place-items-center rounded-[4px] bg-gold/[0.12] text-gold ring-1 ring-gold/30">
-            <Icon name={f.icon} className="h-5 w-5" />
-          </span>
-          <h3 className={`relative mt-5 text-headline text-zinc-50 ${f.wide ? "text-[34px]" : "text-[28px]"}`}>{f.title}</h3>
-          <p className={`relative mt-2 text-base leading-relaxed text-zinc-300 ${f.wide ? "max-w-xl" : ""}`}>{f.body}</p>
-          {f.wide && f.tags ? (
-            <ul className="relative mt-5 flex flex-wrap gap-2">
-              {f.tags.map((t) => (
-                <li key={t} className="rounded-full border border-gold/30 bg-gold/[0.08] px-3 py-1 text-xs font-semibold tracking-wide text-gold">
-                  {t}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </li>
-      ))}
+          >
+            {/* Oversized, faint copy of the icon: depth on the wide cards, a soft glow on the rest when hovered. */}
+            <Icon
+              name={f.icon}
+              className={`pointer-events-none absolute -bottom-6 -right-4 hidden text-gold transition-opacity duration-300 sm:block ${
+                f.wide ? "h-44 w-44 opacity-[0.07]" : "h-32 w-32 opacity-0 group-hover:opacity-[0.07]"
+              }`}
+            />
+            <button
+              type="button"
+              aria-expanded={isOpen}
+              aria-controls={panelId}
+              onClick={() => setOpen(isOpen ? null : f.title)}
+              className="relative flex w-full items-center gap-4 text-left sm:pointer-events-none sm:block"
+            >
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[4px] bg-gold/[0.12] text-gold ring-1 ring-gold/30">
+                <Icon name={f.icon} className="h-5 w-5" />
+              </span>
+              <h3 className={`min-w-0 flex-1 text-headline text-zinc-50 sm:mt-5 ${f.wide ? "text-[26px] sm:text-[34px]" : "text-[24px] sm:text-[28px]"}`}>{f.title}</h3>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`h-5 w-5 shrink-0 text-gold transition-transform duration-200 sm:hidden ${isOpen ? "rotate-180" : ""}`}>
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            <div id={panelId} className={`${isOpen ? "block" : "hidden"} sm:block`}>
+              <p className={`relative mt-3 text-base leading-relaxed text-zinc-300 sm:mt-2 ${f.wide ? "max-w-xl" : ""}`}>{f.body}</p>
+              {f.wide && f.tags ? (
+                <ul className="relative mt-5 flex flex-wrap gap-2">
+                  {f.tags.map((t) => (
+                    <li key={t} className="rounded-full border border-gold/30 bg-gold/[0.08] px-3 py-1 text-xs font-semibold tracking-wide text-gold">
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          </li>
+        );
+      })}
     </ul>
   );
 }
