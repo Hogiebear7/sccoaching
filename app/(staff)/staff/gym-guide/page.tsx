@@ -30,7 +30,7 @@ const BASE_SECTIONS: { id: string; title: string; body: string[] }[] = [
     body: [
       "In Gym setup, under Your gym's details, write your tagline (one short line) and a description of who you train and what a first visit is like. These are shown in the gym directory once you are approved.",
       "Enter your gym's address and press Save details. We find it on the map for you, so members nearby can find you. If it says the address was not found, add the town or county and save again. You can also add your Eircode, which helps place your gym exactly.",
-      "Your gym code is shown in the same section: eight characters like 1a2b-3c4d. Anyone can type it into the app (Find a gym) to find your gym straight away, so put it on your posters and social media. It is yours for good and never changes.",
+      "Your gym code is shown in the same section, and every member of your staff sees it at the bottom of the left-hand menu with a Copy button: eight characters like 1a2b-3c4d. Anyone can type it into the app (Find a gym) to find your gym straight away, so put it on your posters and social media. It is yours for good and never changes.",
       "Send member replies to is the email address that receives replies from your members. It starts as the email you signed up with, and you can change it to any address you like, including a free one such as Gmail. You can change it again at any time.",
       "Your email and phone number are shown to members in the gym search so they can get in touch. You can hide one of them, either your email or your phone number, but not both, because members always need a way to reach you. Hiding your email does not change where replies go.",
     ],
@@ -38,7 +38,19 @@ const BASE_SECTIONS: { id: string; title: string; body: string[] }[] = [
   {
     id: "classes",
     title: "Classes and the timetable",
-    body: ["Staff area, Classes. Create a class once, or as a repeating series, with its coach, time, capacity and place. Members book from the app and the website. You can see who is booked and mark attendance."],
+    body: [
+      "Staff area, Classes. Create a class once, or as a repeating series, with its coach, time, capacity and place. Members book from the app and the website. You can see who is booked and mark attendance.",
+      "Class types (Strength, Over 50s, Parent and Baby and so on) are your own. You start with none: in the Create a class form press + Add a new class type, type the name, and it is selected straight away. Another gym having a class type with the same name does not matter.",
+      "Class workouts: when you build the workout for a class in the app, press Save as template to keep it, and Use a template to fill in another class from a saved one.",
+    ],
+  },
+  {
+    id: "exercises",
+    title: "Exercises",
+    body: [
+      "Every gym and every member can see and use every exercise, so there is a big shared library to build workouts from. The Exercises page in the staff area is where you add your own exercises, with a short description and coaching cues.",
+      "Each exercise shows who added it: S&C, your gym or another gym. You can edit or delete only the exercises your gym added. The exercises other gyms added, and S&C's own library, can be used but not changed. If one is not quite right, add your own version.",
+    ],
   },
   {
     id: "people",

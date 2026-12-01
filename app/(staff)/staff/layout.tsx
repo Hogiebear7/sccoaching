@@ -3,7 +3,9 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import Link from "next/link";
-import { findGymById, findProfileByUserId, findUserById } from "@/lib/db";
+import { findGymById, findGymBySlug, findProfileByUserId, findUserById } from "@/lib/db";
+import { gymSearchCode } from "@/lib/gym-search-code";
+import { PRIMARY_GYM_SLUG } from "@/lib/primary-gym";
 import { can, NAV_CAPABILITY, STAFF_ROLE_LABEL, type Capability, type StaffRole } from "@/lib/permissions";
 import { verifySession } from "@/lib/session";
 import { StaffShell } from "@/components/staff/admin/StaffShell";
@@ -131,10 +133,13 @@ export default async function StaffLayout({ children }: { children: ReactNode })
       .slice(0, 2)
       .join("")
       .toUpperCase() || "S";
+  // Everyone on a gym's staff sees that gym's code (the primary gym's own record for S&C staff).
+  const ownGym = user.gymId ? findGymById(user.gymId) : findGymBySlug(PRIMARY_GYM_SLUG);
+  const gymCode = ownGym ? gymSearchCode(ownGym) : undefined;
   const role = STAFF_ROLE_LABEL[user.role as StaffRole] ?? (user.role === "staff" ? STAFF_ROLE_LABEL.admin_manager : "Staff");
 
   return (
-    <StaffShell sections={visibleNavSections} user={{ name, email: user.email, role, initials }}>
+    <StaffShell sections={visibleNavSections} user={{ name, email: user.email, role, initials, gymCode }}>
       {notLive ? (
         <div role="status" className="mx-auto mb-4 max-w-5xl rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-foreground">
           Your gym is not live yet. You can set everything up now. Your members can sign in, and you can invite them, once you go live.{" "}
