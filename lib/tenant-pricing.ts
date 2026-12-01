@@ -64,16 +64,23 @@ export function tenantPriceMap(): TenantPriceMap | null {
 
 type HighWater = NonNullable<GymPlatformBilling["memberHighWater"]>;
 
-/** Records today's member count: the peak only ever goes up within a period. Returns the same object when nothing changed. */
+/**
+ * Records today's member count. The period's peak is the highest count that HELD ON TWO DAYS IN A ROW (the smaller of today's and yesterday's count), so a one-day spike does not
+ * move a gym up a price band, but a number that stays does. `last` and `lastOn` remember the previous daily count; a second record on the same day is ignored so running the job twice
+ * cannot count one day as two. Returns the same object when nothing changed.
+ */
 export function recordMemberCount(current: HighWater | undefined, count: number, today: string): HighWater {
   const n = Math.max(0, Math.floor(count));
-  if (!current) return { peak: n, since: today };
-  return n > current.peak ? { ...current, peak: n } : current;
+  if (!current) return { peak: n, since: today, last: n, lastOn: today };
+  if (current.lastOn === today) return current;
+  const sustained = Math.min(n, current.last ?? n); // a row from before this rule has no `last`: treat yesterday as today, once
+  const peak = Math.max(current.peak, sustained);
+  return { ...current, peak, last: n, lastOn: today };
 }
 
-/** The band for the NEXT period: the highest count seen this period (or the live count if that is higher). */
+/** The band for the NEXT period: the highest sustained count this period, or the live count if that held since the last daily count and is higher. */
 export function bandForNextPeriod(highWater: HighWater | undefined, liveCount: number): TenantBand {
-  return bandForCount(Math.max(highWater?.peak ?? 0, liveCount));
+  return bandForCount(Math.max(highWater?.peak ?? 0, Math.min(liveCount, highWater?.last ?? liveCount)));
 }
 
 export type BandNotice = "approach" | "crossed" | null;
@@ -103,9 +110,10 @@ export function nextBandAfter(band: TenantBand): TenantBand | null {
 
 /** The plain-English rule, used in every notice, email and on the subscription page so a gym owner is never surprised by it. */
 export const BAND_RULE_TEXT =
-  "Your plan follows the most members you had at any point in your billing period, not the number on the day you pay. Removing members before the end of the period does not lower it. It only comes down when a whole period stayed lower.";
+  "Your plan follows the most members you had on two days in a row during your billing period, not the number on the day you pay. A single busy day does not move you up, but removing members before the end of the period does not lower it either. It only comes down when a whole period stayed lower.";
 
 /** A new period starts from the members the gym has right now (not from zero, and not from the old peak). */
 export function startNewPeriod(count: number, today: string): HighWater {
-  return { peak: Math.max(0, Math.floor(count)), since: today };
+  const n = Math.max(0, Math.floor(count));
+  return { peak: n, since: today, last: n, lastOn: today };
 }

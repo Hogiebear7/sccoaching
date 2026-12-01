@@ -21,6 +21,8 @@ export interface TenantAccess {
   graceEndsOn: string | null;
   /** Days of grace left, counting today (only in "grace"). */
   graceDaysLeft: number | null;
+  /** Why a gym is "locked": an unpaid subscription, or the first-week member check (it has more members than its plan covers and has not moved up). */
+  reason?: "payment" | "members";
 }
 
 const DAY_MS = 86_400_000;
@@ -57,6 +59,8 @@ export function tenantAccess(gym: Pick<GymRecord, "platformBilling"> | undefined
   }
   const paidThrough = billing.paidThrough;
   const today = isoDay(now);
+  // Paused by the first-week member check (lib/tenant-member-check.ts): locked until the gym moves up a plan, even though its payments are up to date.
+  if (billing.memberCheck?.status === "locked") return { state: "locked", paidThrough, graceEndsOn: null, graceDaysLeft: null, reason: "members" };
   if (today <= paidThrough) return { state: "active", paidThrough, graceEndsOn: null, graceDaysLeft: null };
 
   const graceDays = Math.max(0, Math.min(MAX_TENANT_GRACE_DAYS, Math.floor(billing.graceDays ?? DEFAULT_TENANT_GRACE_DAYS)));
@@ -64,5 +68,5 @@ export function tenantAccess(gym: Pick<GymRecord, "platformBilling"> | undefined
   if (today <= graceEndsOn) {
     return { state: "grace", paidThrough, graceEndsOn, graceDaysLeft: dayNumber(graceEndsOn) - dayNumber(today) + 1 };
   }
-  return { state: "locked", paidThrough, graceEndsOn, graceDaysLeft: null };
+  return { state: "locked", paidThrough, graceEndsOn, graceDaysLeft: null, reason: "payment" };
 }

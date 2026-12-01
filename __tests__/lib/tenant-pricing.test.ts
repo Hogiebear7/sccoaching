@@ -33,12 +33,15 @@ describe("keeping a gym on the right band", () => {
   it("the peak only goes up within a period", () => {
     let hw = recordMemberCount(undefined, 48, "2026-12-01");
     hw = recordMemberCount(hw, 55, "2026-12-10");
+    hw = recordMemberCount(hw, 55, "2026-12-11"); // held a second day, so it counts
     hw = recordMemberCount(hw, 30, "2026-12-29");
-    expect(hw).toEqual({ peak: 55, since: "2026-12-01" });
+    expect(hw.peak).toBe(55);
+    expect(hw.since).toBe("2026-12-01");
   });
 
   it("removing members just before renewal does not lower the next band", () => {
     let hw = recordMemberCount(undefined, 60, "2026-12-01"); // 60 members: band 51-100
+    hw = recordMemberCount(hw, 60, "2026-12-02");
     hw = recordMemberCount(hw, 45, "2026-12-30"); // trims to 45 on the last day
     expect(bandForNextPeriod(hw, 45)).toBe("b100"); // still billed as 51-100
   });
@@ -50,6 +53,25 @@ describe("keeping a gym on the right band", () => {
     expect(hw.peak).toBe(60); // the period started at 60, so that is its peak
     const fresh = startNewPeriod(44, "2027-02-01");
     expect(bandForNextPeriod(recordMemberCount(fresh, 40, "2027-02-20"), 40)).toBe("b50");
+  });
+
+  it("a single busy day does not count, but the same number on the next day does", () => {
+    let hw = recordMemberCount(startNewPeriod(40, "2026-12-01"), 40, "2026-12-02");
+    hw = recordMemberCount(hw, 70, "2026-12-10"); // one day at 70
+    hw = recordMemberCount(hw, 42, "2026-12-11"); // back down: only 42 held on both days, so the spike never counts as 70
+    expect(hw.peak).toBe(42);
+    expect(bandForNextPeriod(hw, 42)).toBe("b50");
+    hw = recordMemberCount(hw, 70, "2026-12-12");
+    hw = recordMemberCount(hw, 70, "2026-12-13"); // 70 two days running
+    expect(hw.peak).toBe(70);
+    expect(bandForNextPeriod(hw, 42)).toBe("b100");
+  });
+
+  it("running the daily job twice in one day cannot count one day as two", () => {
+    let hw = recordMemberCount(startNewPeriod(40, "2026-12-01"), 40, "2026-12-02");
+    hw = recordMemberCount(hw, 80, "2026-12-10");
+    hw = recordMemberCount(hw, 80, "2026-12-10");
+    expect(hw.peak).toBe(40);
   });
 
   it("the band goes up straight away when the live count is above the recorded peak", () => {

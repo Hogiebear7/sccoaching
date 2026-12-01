@@ -25,7 +25,28 @@ export interface GymPlatformBilling {
   /** Size-based pricing (lib/tenant-pricing.ts): the price band the gym pays for now, the billing interval, and the highest member count seen since the last renewal. */
   band?: "b50" | "b100" | "b150" | "b300" | "b500" | "b501";
   interval?: "month" | "year";
-  memberHighWater?: { peak: number; since: string };
+  memberHighWater?: { peak: number; since: string; last?: number; lastOn?: string };
+  /** How many members the gym said it had when it subscribed (lib/tenant-member-check.ts). Absent on gyms that subscribed before this question existed: they are never member-checked. */
+  declaredMembers?: number;
+  /** The one-off check a week after the first payment, and its outcome. */
+  memberCheck?: GymMemberCheck;
+}
+
+/** The first-week member-count check (lib/tenant-member-check.ts). "ok" and "resolved" are final; "warned" has a deadline (lockAt); "locked" pauses the gym until it moves up. */
+export interface GymMemberCheck {
+  /** "watching" is the first week in progress (the day-6 reading is kept); "ok" and "resolved" are quiet; "warned" has a deadline (lockAt); "locked" pauses the gym until it moves up. */
+  status: "watching" | "ok" | "warned" | "locked" | "resolved";
+  checkedAt: string;
+  count?: number;
+  requiredBand?: "b50" | "b100" | "b150" | "b300" | "b500" | "b501";
+  warnedAt?: string;
+  lockAt?: string;
+  /** First week: whether the gym was over the line on day 6 (it is warned if still over on day 7, or on day 8 when it was over on day 6). */
+  day6High?: boolean;
+  /** Where a warning came from: the first-week check or the monthly check of a yearly plan. */
+  source?: "first-week" | "yearly";
+  /** Yearly plans: the month (YYYY-MM) of the last monthly check, so each month is checked once. */
+  yearlyCheckedMonth?: string;
 }
 
 /** A tenant's own look. Both fields null = the S&C default (see lib/gym-branding.ts). */
@@ -125,6 +146,8 @@ export interface GymRecord {
   platformBilling?: GymPlatformBilling;
   /** A Stripe customer made when the gym started checkout but has not paid yet. A gym with only this is NOT billed (no paid-through date, so no free days): the first paid invoice turns it into platformBilling. */
   pendingStripeCustomerId?: string;
+  /** The member count the gym entered when it started checkout; becomes platformBilling.declaredMembers on the first paid invoice. */
+  pendingDeclaredMembers?: number;
   /** The gym's logo and accent colour. Absent = the S&C default. Set by the gym's own owner/admin only. */
   branding?: GymBranding;
   /** The gym's own email sending domain (every gym). Absent = emails are sent in the gym's name from the platform address. */
