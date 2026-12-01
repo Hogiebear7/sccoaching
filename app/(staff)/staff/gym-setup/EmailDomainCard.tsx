@@ -101,7 +101,7 @@ export function EmailDomainCard({ initial, gymName, contactEmail, sendingAddress
             </div>
           ) : (
             <div className="space-y-3">
-              <p className={`rounded-lg px-3 py-2 text-sm ${view.state === "verified" ? "bg-emerald-400/10 text-emerald-200" : view.state === "problem" ? "bg-amber-400/10 text-amber-100" : "bg-white/5 text-zinc-200"}`}>
+              <p className={`rounded-lg px-3 py-2 text-sm ${view.state === "verified" ? "bg-primary/10 text-foreground" : view.state === "problem" ? "bg-destructive/10 text-destructive" : "bg-white/5 text-zinc-200"}`}>
                 <strong>{view.domain.name}</strong>: {view.text}
               </p>
               {view.state !== "verified" ? (
@@ -144,8 +144,8 @@ export function EmailDomainCard({ initial, gymName, contactEmail, sendingAddress
         </>
       ) : null}
 
-      {error ? <p role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</p> : null}
-      {message ? <p className="rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-sm text-emerald-200">{message}</p> : null}
+      {error ? <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p> : null}
+      {message ? <p className="rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-sm text-foreground">{message}</p> : null}
     </div>
   );
 }

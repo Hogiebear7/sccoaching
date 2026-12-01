@@ -65,8 +65,8 @@ export function TopUpCard({ validUntilText, minEur }: { validUntilText: string; 
           </label>
         ) : null}
       </div>
-      {choice === "other" && other.trim() !== "" && !valid ? <p className="text-xs text-amber-300">Enter a whole number of euros from {minEur} to {TOPUP_MAX_EUR}.</p> : null}
-      {error ? <p className="text-xs text-red-300">{error}</p> : null}
+      {choice === "other" && other.trim() !== "" && !valid ? <p className="text-xs text-destructive">Enter a whole number of euros from {minEur} to {TOPUP_MAX_EUR}.</p> : null}
+      {error ? <p className="text-xs text-destructive">{error}</p> : null}
       <button
         type="button"
         onClick={pay}

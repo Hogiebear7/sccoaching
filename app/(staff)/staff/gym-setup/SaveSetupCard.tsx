@@ -39,10 +39,10 @@ export function SaveSetupCard({ expiresText, canExtend }: { expiresText: string;
           {busy ? "Saving…" : "Save my setup for 3 more days"}
         </button>
       ) : (
-        <p className="text-xs text-amber-100/80">You have used your extra days.</p>
+        <p className="text-xs text-muted-foreground">You have used your extra days.</p>
       )}
-      {message ? <p className="text-sm text-emerald-200">{message}</p> : null}
-      {error ? <p role="alert" className="text-sm text-red-300">{error}</p> : null}
+      {message ? <p className="text-sm text-foreground">{message}</p> : null}
+      {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
     </div>
   );
 }

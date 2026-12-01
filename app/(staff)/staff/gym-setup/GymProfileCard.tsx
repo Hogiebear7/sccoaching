@@ -99,7 +99,7 @@ export function GymProfileCard({ initial }: { initial: { tagline: string; descri
         {saving ? "Saving…" : "Save details"}
       </button>
       {message ? (
-        <p role="status" className={`text-xs ${message.ok ? "text-emerald-300" : "text-amber-200"}`}>
+        <p role="status" className={`rounded-lg border px-3 py-2 text-sm ${message.ok ? "border-primary/30 bg-primary/10 text-foreground" : "border-destructive/40 bg-destructive/10 text-destructive"}`}>
           {message.text}
         </p>
       ) : null}

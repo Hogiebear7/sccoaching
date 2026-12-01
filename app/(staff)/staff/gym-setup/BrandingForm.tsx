@@ -96,7 +96,7 @@ export function BrandingForm({ initialAccent, initialLogo, initialBackground, gy
           />
         </span>
       </label>
-      {tooDark ? <p role="alert" className="text-xs text-amber-300">Too dark to read on the app&apos;s dark background (contrast {ratio?.toFixed(1)}:1, needs {MIN_ACCENT_CONTRAST}:1). Pick a lighter shade.</p> : null}
+      {tooDark ? <p role="alert" className="text-xs text-destructive">Too dark to read on the app&apos;s dark background (contrast {ratio?.toFixed(1)}:1, needs {MIN_ACCENT_CONTRAST}:1). Pick a lighter shade.</p> : null}
 
       <div className="block text-xs text-zinc-400">
         Logo

@@ -82,9 +82,9 @@ export default async function StaffGymSetupPage({ searchParams }: { searchParams
       </header>
 
       {gymNotLive(gym) ? (
-        <section aria-labelledby="golive-heading" className="space-y-2 rounded-xl border border-sky-400/30 bg-sky-400/10 p-4">
-          <h2 id="golive-heading" className="text-base font-semibold text-sky-50">Go live when you are ready</h2>
-          <p className="text-sm text-sky-100">
+        <section aria-labelledby="golive-heading" className="space-y-2 rounded-xl border border-primary/30 bg-primary/10 p-4">
+          <h2 id="golive-heading" className="text-base font-semibold text-foreground">Go live when you are ready</h2>
+          <p className="text-sm text-foreground">
             Set up everything first: your logo, classes, prices and coaches. Nothing reaches your members until you go live, and there is no charge before that. When you subscribe below, your gym goes live
             straight away: it is listed in the directory and you can invite your members. {REFUND_WINDOWS_TEXT}
           </p>
@@ -155,7 +155,7 @@ export default async function StaffGymSetupPage({ searchParams }: { searchParams
                 Top-up credit: {aiUsage.credit.percentLeft}% left, included in the bar above. {aiUsage.credit.active.length === 1 ? "It is" : "The soonest is"} valid until {dayText(aiUsage.credit.active[0].expiresAt)}.
               </p>
             ) : null}
-            {topUpReturned === "success" ? <p className="text-xs text-emerald-300">Thank you. Your top-up is added as soon as the payment is confirmed, usually within a minute. Refresh this page to see it.</p> : null}
+            {topUpReturned === "success" ? <p className="text-xs text-foreground">Thank you. Your top-up is added as soon as the payment is confirmed, usually within a minute. Refresh this page to see it.</p> : null}
             {topUpReturned === "cancelled" ? <p className="text-xs text-zinc-400">No payment was taken.</p> : null}
             {topUpValidUntil ? <TopUpCard validUntilText={dayText(topUpValidUntil)} minEur={topUpMinEur()} /> : null}
           </div>
