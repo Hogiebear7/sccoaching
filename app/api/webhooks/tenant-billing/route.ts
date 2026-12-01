@@ -8,6 +8,7 @@ import { creditCentsFor, TOPUP_MAX_EUR, topUpExpiresAt, topUpMinEur } from "@/li
 import { addAiTopUp, findGymById, findGyms, findMembersInGym, hasPaymentEvent, recordPaymentEvent, saveGym } from "@/lib/db";
 import { verifyStripeSignatureWithSecret } from "@/lib/providers/stripe-webhook";
 import { isIsoDay } from "@/lib/tenant-billing";
+import { checkoutBand } from "@/lib/tenant-member-check";
 import { bandForCount, bandForNextPeriod, startNewPeriod, tenantPriceMap } from "@/lib/tenant-pricing";
 import { intervalFromPeriod, moveSubscriptionToBand } from "@/lib/tenant-subscription";
 
@@ -82,6 +83,9 @@ export async function POST(request: NextRequest) {
   const customer = typeof object.customer === "string" ? object.customer : null;
   const invoiceId = typeof object.id === "string" ? object.id : null;
   if (!customer) return ack("Ignored: no customer.", invoiceId);
+  // The invoice for moving up a plan in the middle of a period (upgradeSubscriptionToBand) pays only the price difference for days already running: it is not a renewal, so it must not
+  // move the paid-through date, restart the member count for the period, or change the plan again. The upgrade route records the new plan itself, once the charge has succeeded.
+  if (object.billing_reason === "subscription_update") return ack("Ignored: plan change invoice.", invoiceId);
 
   // The end of the period the invoice paid for: the latest period end across its lines.
   const lines = ((object.lines as { data?: unknown } | undefined)?.data ?? []) as Array<{ period?: { start?: unknown; end?: unknown } }>;
@@ -99,11 +103,11 @@ export async function POST(request: NextRequest) {
   // Never move the date backwards: an old invoice redelivered late must not shorten a gym that has since paid further ahead.
   if (!gym.platformBilling) {
     // The gym's first payment: it becomes a billed gym only now, so starting checkout and walking away never gave it any free time.
-    const { pendingStripeCustomerId: _pending, ...rest } = gym;
+    const { pendingStripeCustomerId: _pending, pendingDeclaredMembers: declaredMembers, ...rest } = gym;
     void _pending;
     const now = new Date().toISOString();
     // Paying is what takes a new gym live: a gym still waiting for listing approval is listed now, with no manual step (owner decision 2026-11-27). A suspended gym stays suspended.
-    saveGym({ ...rest, status: rest.status === "pending" ? "active" : rest.status, platformBilling: { paidThrough, stripeCustomerId: customer, firstPaidAt: now }, updatedAt: now });
+    saveGym({ ...rest, status: rest.status === "pending" ? "active" : rest.status, platformBilling: { paidThrough, stripeCustomerId: customer, firstPaidAt: now, ...(typeof declaredMembers === "number" ? { declaredMembers } : {}) }, updatedAt: now });
   } else if (paidThrough > gym.platformBilling.paidThrough) {
     saveGym({ ...gym, platformBilling: { ...gym.platformBilling, paidThrough }, updatedAt: new Date().toISOString() });
   }
@@ -116,7 +120,8 @@ export async function POST(request: NextRequest) {
     const live = findMembersInGym(gym.id).length;
     const before = findGymById(gym.id)?.platformBilling;
     const first = !before?.band;
-    const nextBand = first ? bandForCount(live) : bandForNextPeriod(before?.memberHighWater, live);
+    // On the first payment the plan is the size the gym said it had (or its real count, if more): the same size it was charged for at checkout.
+    const nextBand = first ? (typeof before?.declaredMembers === "number" ? checkoutBand(before.declaredMembers, live) : bandForCount(live)) : bandForNextPeriod(before?.memberHighWater, live);
     const band = first ? nextBand : await moveSubscriptionToBand(customer, interval, before?.band, nextBand);
     // The Stripe call above was awaited after the gym was read: apply the band to the gym as it is NOW.
     const fresh = findGymById(gym.id);

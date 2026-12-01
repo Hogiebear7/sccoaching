@@ -1,10 +1,11 @@
 import { resolveSubscriptionEntitlement } from "@/lib/membership-entitlement";
 import { AGE_BRACKETS, AGE_BRACKET_LABEL, ageBracketForAge, ageFromDateOfBirth } from "@/lib/finance-shared";
-import { sameGym } from "@/lib/gym-scope";
+import { sameGym, staffAuthorizedForCatalogPackage } from "@/lib/gym-scope";
 import { can } from "@/lib/permissions";
 import { requireStaffPage } from "@/lib/staff-auth";
 import {
   findMembersAndStaff,
+  findMembershipCategories,
   findMembershipPackageById,
   findStaffMemberStars,
   findMembershipPackages,
@@ -19,7 +20,9 @@ export default async function StaffMembersPage() {
   const staffUser = await requireStaffPage("members.view");
   const canManageBilling = can(staffUser.role, "members.billing");
   const canGrantTier = can(staffUser.role, "members.grantTier");
-  const packages = findMembershipPackages().filter((p) => p.visible);
+  // Only this gym's own plans (plus the platform-wide App Subscription): another gym's plans must never be offered to this gym's members.
+  const membershipCategories = findMembershipCategories();
+  const packages = findMembershipPackages().filter((p) => p.visible && staffAuthorizedForCatalogPackage(staffUser, p, membershipCategories.find((c) => c.id === p.categoryId)));
 
   // A staff account only ever sees members (and other staff) at their own
   // gym — see lib/gym-scope.ts. Every pre-existing account (staff and

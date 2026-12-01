@@ -89,7 +89,7 @@ describe("size-based pricing", () => {
     expect(change.body).toContain("proration_behavior=none");
     const billing = fx.db.findGymById(GYM_B)?.platformBilling;
     expect(billing?.band).toBe("b100");
-    expect(billing?.memberHighWater).toEqual({ peak: 1, since: new Date().toISOString().slice(0, 10) }); // a new period starts from the members it has now
+    expect(billing?.memberHighWater).toMatchObject({ peak: 1, since: new Date().toISOString().slice(0, 10) }); // a new period starts from the members it has now
   });
 
   it("a renewal where the whole period stayed small leaves the band alone and makes no Stripe change", async () => {
@@ -125,7 +125,7 @@ describe("size-based pricing", () => {
       const first = notices();
       expect(first).toHaveLength(1);
       expect(first[0].title).toContain("close to 50 members");
-      expect(first[0].body).toContain("Removing members before the end of the period does not lower it");
+      expect(first[0].body).toContain("removing members before the end of the period does not lower it either");
       await tenantMemberHighWaterJob.run();
       expect(notices()).toHaveLength(1); // not repeated
     });

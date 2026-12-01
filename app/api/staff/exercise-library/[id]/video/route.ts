@@ -3,6 +3,8 @@ import type { NextRequest } from "next/server";
 
 import { EXERCISE_MEDIA_BUCKET, getExerciseLibraryClient } from "@/lib/exercise-library/admin-client";
 import { checkOwnVideo, OWN_VIDEO_KIND, OWN_VIDEO_RESOLUTION, ownVideoStoragePath } from "@/lib/exercise-library/own-video";
+import { SHARED_LIBRARY_MESSAGE } from "@/lib/exercise-ownership";
+import { isPlatformLevelStaff } from "@/lib/gym-scope";
 import { authorizeStaffRequest } from "@/lib/staff-auth";
 
 // Upload (or replace) your own demonstration clip for an exercise, or remove it. Staff with the exercise library permission only.
@@ -10,6 +12,7 @@ import { authorizeStaffRequest } from "@/lib/staff-auth";
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = authorizeStaffRequest(request, "exercises.manage");
   if (!auth.ok) return auth.response;
+  if (!isPlatformLevelStaff(auth.user)) return NextResponse.json({ success: false, message: SHARED_LIBRARY_MESSAGE }, { status: 403 });
 
   const { id } = await params;
 
@@ -77,6 +80,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = authorizeStaffRequest(request, "exercises.manage");
   if (!auth.ok) return auth.response;
+  if (!isPlatformLevelStaff(auth.user)) return NextResponse.json({ success: false, message: SHARED_LIBRARY_MESSAGE }, { status: 403 });
 
   const { id } = await params;
   const client = getExerciseLibraryClient();

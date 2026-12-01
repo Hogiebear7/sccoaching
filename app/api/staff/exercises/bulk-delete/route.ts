@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { deleteExercise, findExercises, findUserById } from "@/lib/db";
+import { canEditExercise } from "@/lib/exercise-ownership";
 import { verifyRequestSession } from "@/lib/mobile-auth";
 import { can } from "@/lib/permissions";
 
@@ -37,12 +38,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, message: `Delete at most ${MAX_IDS_PER_REQUEST} at a time.` }, { status: 400 });
   }
 
-  const existingIds = new Set(findExercises().map((e) => e.id));
-  const toDelete = (ids as string[]).filter((id) => existingIds.has(id));
+  // Only the exercises this gym may change (its own; S&C can change any): the rest are skipped, not deleted.
+  const changeable = new Set(findExercises().filter((e) => canEditExercise(staffUser, e)).map((e) => e.id));
+  const toDelete = (ids as string[]).filter((id) => changeable.has(id));
 
   for (const id of toDelete) {
     deleteExercise(id);
   }
 
-  return NextResponse.json({ success: true, deletedCount: toDelete.length });
+  return NextResponse.json({ success: true, deletedCount: toDelete.length, skippedCount: ids.length - toDelete.length });
 }

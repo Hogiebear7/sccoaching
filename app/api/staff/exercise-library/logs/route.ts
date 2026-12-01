@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { getExerciseLibraryClient } from "@/lib/exercise-library/admin-client";
+import { SHARED_LIBRARY_MESSAGE } from "@/lib/exercise-ownership";
+import { isPlatformLevelStaff } from "@/lib/gym-scope";
 import { authorizeStaffRequest } from "@/lib/staff-auth";
 import type { ExerciseImportLogRecord } from "@/lib/exercise-library/types";
 
@@ -29,6 +31,7 @@ function mapLogRow(row: Record<string, unknown>): ExerciseImportLogRecord {
 export async function GET(request: NextRequest) {
   const auth = authorizeStaffRequest(request, "exercises.manage");
   if (!auth.ok) return auth.response;
+  if (!isPlatformLevelStaff(auth.user)) return NextResponse.json({ success: false, message: SHARED_LIBRARY_MESSAGE }, { status: 403 });
 
   const client = getExerciseLibraryClient();
   const { data, error } = await client

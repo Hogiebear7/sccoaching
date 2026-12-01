@@ -50,7 +50,9 @@ export function lockoutResponse(ctx: TenantContext, options: { allowWhenLocked?:
   const isStaff = isGymStaffRole(ctx.role);
   if (options.allowWhenLocked && isStaff) return null;
   const message = isStaff
-    ? "Your gym's platform subscription is overdue, so access is paused. Nothing has been deleted: it all comes back once the payment is made."
+    ? access.reason === "members"
+      ? "Your gym has more members than its plan covers, so access is paused. Nothing has been deleted: it all comes back as soon as you move up a plan on the Gym setup page."
+      : "Your gym's platform subscription is overdue, so access is paused. Nothing has been deleted: it all comes back once the payment is made."
     : "This gym is temporarily unavailable. Nothing has been lost.";
   return NextResponse.json({ success: false, code: TENANT_LOCKED_CODE, message }, { status: 423 });
 }
@@ -68,6 +70,8 @@ export interface TenantStatusForClient {
   graceDaysLeft: number | null;
   /** The gym's payment link, only for that gym's own staff and only while it is in grace or locked. */
   payUrl: string | null;
+  /** Why a locked gym is locked (lib/tenant-billing.ts). */
+  reason?: "payment" | "members";
 }
 
 /**
@@ -94,5 +98,5 @@ export function tenantStatusFor(user: Pick<StoredUser, "role" | "gymId">, now: D
     if (!graceWarningApplies(user.role, access.graceDaysLeft, total)) return none;
   }
   const staff = user.role === "coach" || user.role === "admin" || user.role === "admin_manager";
-  return { state: access.state, graceEndsOn: access.graceEndsOn, graceDaysLeft: access.graceDaysLeft, payUrl: staff ? gym?.platformBilling?.payUrl ?? null : null };
+  return { state: access.state, graceEndsOn: access.graceEndsOn, graceDaysLeft: access.graceDaysLeft, payUrl: staff ? gym?.platformBilling?.payUrl ?? null : null, ...(access.reason ? { reason: access.reason } : {}) };
 }
