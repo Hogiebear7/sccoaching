@@ -4,7 +4,7 @@ import type { NextRequest } from "next/server";
 import { getConfiguredTenantBillingWebhookSecret } from "@/lib/app-config";
 import { randomUUID } from "crypto";
 
-import { creditCentsFor, TOPUP_MAX_EUR, TOPUP_MIN_EUR, topUpExpiresAt } from "@/lib/ai-topup";
+import { creditCentsFor, TOPUP_MAX_EUR, topUpExpiresAt, topUpMinEur } from "@/lib/ai-topup";
 import { addAiTopUp, findGymById, findGyms, findMembersInGym, hasPaymentEvent, recordPaymentEvent, saveGym } from "@/lib/db";
 import { verifyStripeSignatureWithSecret } from "@/lib/providers/stripe-webhook";
 import { isIsoDay } from "@/lib/tenant-billing";
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
     if (object.mode !== "payment" || object.payment_status !== "paid" || object.currency !== "eur") return ack("Ignored: top-up not paid in euros.", sessionId);
     const topUpCustomer = typeof object.customer === "string" ? object.customer : null;
     const subtotal = typeof object.amount_subtotal === "number" ? object.amount_subtotal : NaN;
-    if (!topUpCustomer || !Number.isInteger(subtotal) || subtotal < TOPUP_MIN_EUR * 100 || subtotal > TOPUP_MAX_EUR * 100) return ack("Ignored: top-up amount out of range.", sessionId);
+    if (!topUpCustomer || !Number.isInteger(subtotal) || subtotal < topUpMinEur() * 100 || subtotal > TOPUP_MAX_EUR * 100) return ack("Ignored: top-up amount out of range.", sessionId);
     const topUpGym = findGyms().find((g) => g.platformBilling?.stripeCustomerId === topUpCustomer);
     if (!topUpGym?.platformBilling || (metadata.gym_id !== undefined && metadata.gym_id !== topUpGym.id)) {
       console.warn("[tenant billing webhook] top-up for a customer no live gym carries");
