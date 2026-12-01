@@ -74,6 +74,27 @@ describe("POST /api/staff/categories — creation stamps the creator's own gym",
   });
 });
 
+describe("POST /api/staff/categories — the same name in two gyms", () => {
+  it("lets a second gym have a class type another gym already uses, with a slug of its own, and says what was made", async () => {
+    mockFindClassCategoryBySlug.mockImplementation((slug: string) => (slug === "strength" ? GYM_A_CATEGORY : undefined));
+    const res = await call({ name: "Strength" }, ADMIN_B.id);
+    expect(res.status).toBe(200);
+    const saved = mockSaveClassCategory.mock.calls[0][0];
+    expect(saved).toMatchObject({ name: "Strength", gymId: "gym-b" });
+    expect(saved.slug).not.toBe("strength");
+    expect(saved.slug.startsWith("strength_")).toBe(true);
+    expect((await res.json()).data).toMatchObject({ slug: saved.slug, name: "Strength" });
+  });
+
+  it("still refuses a gym adding a class type it already has", async () => {
+    mockFindClassCategoryBySlug.mockImplementation((slug: string) => (slug === "strength" ? GYM_A_CATEGORY : undefined));
+    const res = await call({ name: "Strength" }, ADMIN_A.id);
+    expect(res.status).toBe(400);
+    expect((await res.json()).message).toMatch(/already have/);
+    expect(mockSaveClassCategory).not.toHaveBeenCalled();
+  });
+});
+
 describe("POST /api/staff/categories — editing an existing category", () => {
   it("allows the owning gym's staff member to rename it, preserving gymId", async () => {
     mockFindClassCategoryById.mockReturnValue(GYM_A_CATEGORY);

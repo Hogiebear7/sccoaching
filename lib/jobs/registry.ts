@@ -5,6 +5,7 @@ import { newsletterNudgeJob } from "./newsletter-nudge";
 import { monthlyReportEmailJob } from "./monthly-report-email";
 import { managerReportEmailJob } from "./manager-report-email";
 import { cleanupPastWaitlistsJob } from "./cleanup-past-waitlists";
+import { tenantMemberCheckJob } from "./tenant-member-check";
 import { tenantMemberHighWaterJob } from "./tenant-member-high-water";
 import { goLiveReminderJob } from "./go-live-reminder";
 import { unpaidGymCleanupJob } from "./unpaid-gym-cleanup";
@@ -70,6 +71,7 @@ export const ALL_JOBS: JobDefinition[] = [
   purgeOldRecoveryLogsJob,
   refreshBrandedFoodCacheJob,
   tenantMemberHighWaterJob,
+  tenantMemberCheckJob,
   tenantAiCapNoticeJob,
   gymEmailDomainCheckJob,
   goLiveReminderJob,

@@ -11,7 +11,8 @@ import { tenantAccess } from "@/lib/tenant-billing";
 import { canExtendDraft, draftCountdownText, draftExpiresAt, draftIdleHoursFromEnv } from "@/lib/gym-draft-expiry";
 import { gymIsLive, gymNotLive, REFUND_WINDOWS_TEXT } from "@/lib/tenant-live";
 import { SaveSetupCard } from "./SaveSetupCard";
-import { BAND_RULE_TEXT, bandLabel, tenantPriceMap } from "@/lib/tenant-pricing";
+import { bandRank, MEMBER_CHECK_CONTACT } from "@/lib/tenant-member-check";
+import { BAND_RULE_TEXT, bandForCount, bandLabel, tenantPriceMap } from "@/lib/tenant-pricing";
 import { tenantSubscriptionConfigured } from "@/lib/tenant-subscription";
 import { BrandingForm } from "./BrandingForm";
 import { gymSearchCode } from "@/lib/gym-search-code";
@@ -61,6 +62,11 @@ export default async function StaffGymSetupPage({ searchParams }: { searchParams
   const returned = params?.subscription;
   const topUpReturned = params?.topup;
   const band = gym.platformBilling?.band;
+  // A paying gym with more members (or a bigger busiest day this period) than its plan covers can move up now; the first-week check (lib/tenant-member-check.ts) warns and then pauses it.
+  const neededBand = band ? bandForCount(Math.max(gym.platformBilling?.memberHighWater?.peak ?? 0, memberCount)) : null;
+  const upgradeTo = tenantPriceMap() && band && neededBand && gym.platformBilling?.stripeCustomerId && bandRank(neededBand) > bandRank(band) ? neededBand : null;
+  const memberCheck = gym.platformBilling?.memberCheck;
+  const memberCheckOpen = memberCheck?.status === "warned" || memberCheck?.status === "locked";
   const planNote = tenantPriceMap()
     ? `${band ? `Your plan: ${bandLabel(band)}. You have ${memberCount} members now; the most this period is ${Math.max(gym.platformBilling?.memberHighWater?.peak ?? 0, memberCount)}. ` : "Your plan is set by your gym's size: up to 50 members, 51 to 100, 101 to 150, 151 to 300, 301 to 500, or more than 500. "}${BAND_RULE_TEXT} You are told by notification and email when you are close to the top of your plan and when you go over it.`
     : null;
@@ -132,12 +138,22 @@ export default async function StaffGymSetupPage({ searchParams }: { searchParams
 
       <section aria-labelledby="subscription-heading" className="scroll-mt-20 space-y-3">
         <h2 id="subscription-heading" className="text-base font-semibold text-zinc-50">Platform subscription</h2>
+        {memberCheckOpen && upgradeTo ? (
+          <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+            {memberCheck?.status === "locked"
+              ? "Your gym is paused because it has more members than its plan covers."
+              : `Your gym has more members than its plan covers. Please move up by ${memberCheck?.lockAt ? dayText(memberCheck.lockAt) : "the date we emailed you"}, or access will be paused.`}{" "}
+            Moving up costs only the difference for the rest of this billing month. If you think this is a mistake, contact {MEMBER_CHECK_CONTACT}.
+          </p>
+        ) : null}
         <SubscriptionCard
           enabled={tenantSubscriptionConfigured()}
           hasCustomer={Boolean(gym.platformBilling?.stripeCustomerId ?? gym.pendingStripeCustomerId)}
           statusLine={statusLine}
           planNote={planNote}
           justReturned={returned === "success" || returned === "cancelled" ? returned : null}
+          askMemberCount={Boolean(tenantPriceMap()) && !gym.platformBilling}
+          upgrade={upgradeTo ? { label: bandLabel(upgradeTo), urgent: memberCheckOpen } : null}
         />
       </section>
 

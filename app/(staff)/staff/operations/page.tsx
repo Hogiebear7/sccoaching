@@ -7,7 +7,7 @@ import {
   getReadinessAlertSettings,
   getTransactionalEmailSettings,
 } from "@/lib/db";
-import { sameGym } from "@/lib/gym-scope";
+import { isPlatformLevelStaff, sameGym } from "@/lib/gym-scope";
 import { requireStaffPage } from "@/lib/staff-auth";
 import { buildMemberOperationalSummaries, buildUpcomingClassPressureSummaries } from "@/lib/staff-operations";
 import { buildStaffDashboard } from "@/lib/staff-dashboard";
@@ -22,7 +22,9 @@ export default async function StaffOperationsPage() {
   // remain platform-global by current design.
   const members = buildMemberOperationalSummaries(staff);
   const classes = buildUpcomingClassPressureSummaries(staff);
-  const jobRuns = findRecentJobRuns(20);
+  // The background jobs and the email and readiness settings are platform-wide: a tenant gym's staff do not see them (lib/gym-scope.ts isPlatformLevelStaff).
+  const platformLevel = isPlatformLevelStaff(staff);
+  const jobRuns = platformLevel ? findRecentJobRuns(20) : [];
   const deletedLabels = findDeletedCategoryLabels();
 
   // Only the acting staff member's own gym's class types — this is the
@@ -48,11 +50,12 @@ export default async function StaffOperationsPage() {
       members={members}
       classes={classes}
       jobRuns={jobRuns}
-      categories={findClassCategories()}
+      categories={ownGymCategories}
       deletedLabels={deletedLabels}
       classTypes={classTypes}
       emailSettings={getTransactionalEmailSettings()}
       readinessAlertSettings={getReadinessAlertSettings()}
+      platformLevel={platformLevel}
       today={today}
       dashboard={dashboard}
     />

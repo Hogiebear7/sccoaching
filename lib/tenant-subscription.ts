@@ -190,3 +190,24 @@ export async function moveSubscriptionToBand(customerId: string, interval: Tenan
   const res = await stripePost(`/subscriptions/${encodeURIComponent(sub.id)}`, { "items[0][id]": itemId, "items[0][price]": price, proration_behavior: "none", "metadata[band]": nextBand }, `tenant-band:${sub.id}:${nextBand}:${new Date().toISOString().slice(0, 7)}`);
   return res.ok ? nextBand : (currentBand ?? nextBand);
 }
+
+/**
+ * Moves a paying gym up to a bigger plan in the middle of its billing period. Stripe charges only the price difference for the days left (the unused part of the old price is
+ * credited) and the billing date does not change: the renewal stays on the same day it always was. The charge is made at once and the whole change is refused if the card cannot pay
+ * it, so a gym is never moved up without paying.
+ */
+export async function upgradeSubscriptionToBand(customerId: string, interval: TenantInterval, toBand: TenantBand): Promise<Result<{ band: TenantBand }>> {
+  if (!tenantPriceMap()) return { ok: false, message: "Plans by size are not switched on." };
+  const price = priceIdFor(interval, toBand);
+  if (!price) return { ok: false, message: "That plan is not available yet." };
+  const subs = await stripeRequest("GET", `/subscriptions?customer=${encodeURIComponent(customerId)}&status=active&limit=1`);
+  if (!subs.ok) return subs;
+  const sub = ((subs.data.data ?? []) as Array<{ id?: string; items?: { data?: Array<{ id?: string }> } }>)[0];
+  const itemId = sub?.items?.data?.[0]?.id;
+  if (!sub?.id || !itemId) return { ok: false, message: "No active subscription was found to move up." };
+  const res = await stripePost(
+    `/subscriptions/${encodeURIComponent(sub.id)}`,
+    { "items[0][id]": itemId, "items[0][price]": price, proration_behavior: "always_invoice", payment_behavior: "error_if_incomplete", "metadata[band]": toBand }
+  );
+  return res.ok ? { ok: true, band: toBand } : { ok: false, message: "The payment could not be taken, so your plan has not changed. Check your card on the page that opens from Manage card, then try again." };
+}

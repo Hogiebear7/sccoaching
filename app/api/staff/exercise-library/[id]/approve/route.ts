@@ -2,11 +2,14 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { getExerciseLibraryClient } from "@/lib/exercise-library/admin-client";
+import { SHARED_LIBRARY_MESSAGE } from "@/lib/exercise-ownership";
+import { isPlatformLevelStaff } from "@/lib/gym-scope";
 import { authorizeStaffRequest } from "@/lib/staff-auth";
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = authorizeStaffRequest(request, "exercises.manage");
   if (!auth.ok) return auth.response;
+  if (!isPlatformLevelStaff(auth.user)) return NextResponse.json({ success: false, message: SHARED_LIBRARY_MESSAGE }, { status: 403 });
 
   const { id } = await params;
 

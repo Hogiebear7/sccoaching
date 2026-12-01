@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { getReadinessAlertSettings, saveReadinessAlertSettings } from "@/lib/db";
+import { isPlatformLevelStaff, PLATFORM_ONLY_MESSAGE } from "@/lib/gym-scope";
 import { authorizeStaffRequest } from "@/lib/staff-auth";
 
 // Saves the coach-alert threshold shown on Staff Operations. When enabled,
@@ -10,6 +11,8 @@ import { authorizeStaffRequest } from "@/lib/staff-auth";
 export async function POST(request: NextRequest) {
   const auth = authorizeStaffRequest(request, "operations.view");
   if (!auth.ok) return auth.response;
+  // The threshold applies to every gym on the platform, so only S&C's own staff and the platform operator may change it.
+  if (!isPlatformLevelStaff(auth.user)) return NextResponse.json({ success: false, message: PLATFORM_ONLY_MESSAGE }, { status: 403 });
 
   let body: unknown;
   try {
