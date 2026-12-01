@@ -12,6 +12,7 @@ import {
   TOPUP_MIN_EUR,
   topUpExpiresAt,
   validTopUpEur,
+  topUpMinEur,
   type AiTopUp,
   type AiTopUpDraw,
 } from "@/lib/ai-topup";
@@ -33,6 +34,13 @@ describe("the rules", () => {
     for (const ok of [5, 10, 20, 50, 100, 500]) expect(validTopUpEur(ok)).toBe(true);
     for (const bad of [4, 501, 0, -10, 10.5, NaN, Infinity, "20", null, undefined]) expect(validTopUpEur(bad)).toBe(false);
     expect([TOPUP_MIN_EUR, TOPUP_MAX_EUR]).toEqual([5, 500]);
+  });
+
+  it("the minimum can be lowered to 1 to 4 for a small real test, but never raised or set to nonsense", () => {
+    expect(topUpMinEur({})).toBe(5);
+    expect(topUpMinEur({ TENANT_AI_TOPUP_MIN_EUR: "1" })).toBe(1);
+    expect(topUpMinEur({ TENANT_AI_TOPUP_MIN_EUR: "3" })).toBe(3);
+    for (const bad of ["0", "-1", "6", "100", "abc", "1.5", ""]) expect(topUpMinEur({ TENANT_AI_TOPUP_MIN_EUR: bad })).toBe(5);
   });
 
   it("turns 75% of what was paid into credit, never rounding up", () => {

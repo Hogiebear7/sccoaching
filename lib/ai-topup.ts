@@ -24,9 +24,15 @@ export function aiTopUpEnabled(): boolean {
   return process.env.TENANT_AI_TOPUP_ENABLED === "true";
 }
 
+/** The smallest top-up in whole euros: EUR 5, unless the server setting TENANT_AI_TOPUP_MIN_EUR lowers it (a whole number from 1 to 5, for testing with a small real payment). It can never go above 5 or below 1. */
+export function topUpMinEur(env: Record<string, string | undefined> = process.env): number {
+  const n = Number(env.TENANT_AI_TOPUP_MIN_EUR);
+  return Number.isInteger(n) && n >= 1 && n <= TOPUP_MIN_EUR ? n : TOPUP_MIN_EUR;
+}
+
 /** A top-up amount the gym may choose: a whole number of euros from the minimum to the maximum. */
 export function validTopUpEur(value: unknown): value is number {
-  return typeof value === "number" && Number.isInteger(value) && value >= TOPUP_MIN_EUR && value <= TOPUP_MAX_EUR;
+  return typeof value === "number" && Number.isInteger(value) && value >= topUpMinEur() && value <= TOPUP_MAX_EUR;
 }
 
 /** The credit, in euro cents, that a payment (in euro cents, before any VAT) buys. Rounded down to the cent so S&C never gives a fraction of a cent more than 75%. */

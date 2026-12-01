@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { aiTopUpEnabled, validTopUpEur } from "@/lib/ai-topup";
+import { aiTopUpEnabled, topUpMinEur, validTopUpEur } from "@/lib/ai-topup";
 import { findGymById } from "@/lib/db";
 import { gymIsLive } from "@/lib/tenant-live";
 import { resolveStaffTenantRequest } from "@/lib/tenant-request";
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ success: false, message: "Invalid JSON body." }, { status: 400 });
   }
-  if (!validTopUpEur(amountEur)) return NextResponse.json({ success: false, message: "Choose a whole number of euros from 5 to 500." }, { status: 400 });
+  if (!validTopUpEur(amountEur)) return NextResponse.json({ success: false, message: `Choose a whole number of euros from ${topUpMinEur()} to 500.` }, { status: 400 });
 
   const result = await createAiTopUpCheckout(gym, customerId, amountEur);
   if (!result.ok) return NextResponse.json({ success: false, message: result.message }, { status: 502 });

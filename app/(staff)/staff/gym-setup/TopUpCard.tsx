@@ -2,18 +2,18 @@
 
 import { useState } from "react";
 
-import { TOPUP_MAX_EUR, TOPUP_MIN_EUR, TOPUP_PRESETS_EUR } from "@/lib/ai-topup";
+import { TOPUP_MAX_EUR, TOPUP_PRESETS_EUR } from "@/lib/ai-topup";
 
 // Buy extra AI allowance (lib/ai-topup.ts). Choose EUR 10, 20 or 50, or type another whole amount from 5 to 500, then go to Stripe to pay. Nothing is added here: the credit
 // appears on this page once Stripe has confirmed the payment. The gym is told, before paying, that credit expires and top-ups are not refunded.
-export function TopUpCard({ validUntilText }: { validUntilText: string }) {
+export function TopUpCard({ validUntilText, minEur }: { validUntilText: string; minEur: number }) {
   const [choice, setChoice] = useState<number | "other">(TOPUP_PRESETS_EUR[1]);
   const [other, setOther] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const amount = choice === "other" ? (/^\d+$/.test(other.trim()) ? Number(other.trim()) : NaN) : choice;
-  const valid = Number.isInteger(amount) && amount >= TOPUP_MIN_EUR && amount <= TOPUP_MAX_EUR;
+  const valid = Number.isInteger(amount) && amount >= minEur && amount <= TOPUP_MAX_EUR;
 
   async function pay() {
     if (!valid || busy) return;
@@ -59,13 +59,13 @@ export function TopUpCard({ validUntilText }: { validUntilText: string }) {
               inputMode="numeric"
               value={other}
               onChange={(e) => setOther(e.target.value)}
-              placeholder={`${TOPUP_MIN_EUR} to ${TOPUP_MAX_EUR}`}
+              placeholder={`${minEur} to ${TOPUP_MAX_EUR}`}
               className="h-11 w-28 rounded-lg border border-white/20 bg-transparent px-3 text-zinc-100 placeholder:text-zinc-500"
             />
           </label>
         ) : null}
       </div>
-      {choice === "other" && other.trim() !== "" && !valid ? <p className="text-xs text-amber-300">Enter a whole number of euros from {TOPUP_MIN_EUR} to {TOPUP_MAX_EUR}.</p> : null}
+      {choice === "other" && other.trim() !== "" && !valid ? <p className="text-xs text-amber-300">Enter a whole number of euros from {minEur} to {TOPUP_MAX_EUR}.</p> : null}
       {error ? <p className="text-xs text-red-300">{error}</p> : null}
       <button
         type="button"

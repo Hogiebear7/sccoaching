@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { gymAiUsage } from "@/lib/ai-gym-cap";
-import { aiTopUpEnabled, topUpExpiresAt } from "@/lib/ai-topup";
+import { aiTopUpEnabled, topUpExpiresAt, topUpMinEur } from "@/lib/ai-topup";
 import { findClasses, findGymById, findMembersInGym, findStaffUsers } from "@/lib/db";
 import { resolveBranding } from "@/lib/gym-branding";
 import { getConfiguredEmailFrom } from "@/lib/app-config";
@@ -156,7 +156,7 @@ export default async function StaffGymSetupPage({ searchParams }: { searchParams
             ) : null}
             {topUpReturned === "success" ? <p className="text-xs text-emerald-300">Thank you. Your top-up is added as soon as the payment is confirmed, usually within a minute. Refresh this page to see it.</p> : null}
             {topUpReturned === "cancelled" ? <p className="text-xs text-zinc-400">No payment was taken.</p> : null}
-            {topUpValidUntil ? <TopUpCard validUntilText={dayText(topUpValidUntil)} /> : null}
+            {topUpValidUntil ? <TopUpCard validUntilText={dayText(topUpValidUntil)} minEur={topUpMinEur()} /> : null}
           </div>
         </section>
       ) : null}
