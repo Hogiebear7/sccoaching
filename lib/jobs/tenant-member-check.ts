@@ -8,7 +8,7 @@ import type { JobDefinition } from "./types";
 
 // Once a day: the one-off first-week member-count check for gyms on size-based pricing (rules and wording in lib/tenant-member-check.ts). Seven days after a gym's first payment its real
 // member numbers are compared with what it told us. A gym far above what it said, and in a higher price band, is warned and given 7 days to move up a plan; after that its access is paused
-// (when the lockout switch is on) until it does. The count used is the bigger of the members it has now and the most it has had this billing period, so removing members does not clear a warning.
+// (when the lockout switch is on) until it does. The count is the members the gym has on the day, so moving members out to fall back under the line clears the warning.
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 export const tenantMemberCheckJob: JobDefinition = {
@@ -24,7 +24,9 @@ export const tenantMemberCheckJob: JobDefinition = {
     for (const gym of findGyms()) {
       const billing = gym.platformBilling;
       if (!billing) continue;
-      const count = Math.max(billing.memberHighWater?.peak ?? 0, findMembersInGym(gym.id).length);
+      // The first-week check looks at the members the gym has on the day (not the period's busiest day): the gym has just started and may still be importing. The busiest-day rule is for
+      // the monthly plan (lib/tenant-pricing.ts) and takes over from the first renewal.
+      const count = findMembersInGym(gym.id).length;
       const outcome = memberCheckOutcome(billing, count, now);
       if (outcome.kind !== "set") continue;
 

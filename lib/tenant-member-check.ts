@@ -55,8 +55,7 @@ export type MemberCheckOutcome =
   | { kind: "set"; check: GymMemberCheck; notify: "warned" | "locked" | null };
 
 /**
- * What to do for one gym today. `count` is the bigger of its members now and the most it has had this billing period, so taking members off does not clear a warning (the same rule as
- * the renewal band, lib/tenant-pricing.ts).
+ * What to do for one gym today. `count` is the members the gym has today (the first week is judged on the day, not on the busiest day; the monthly renewal rule is in lib/tenant-pricing.ts).
  *  - First check (7 days after the first payment): fine -> recorded "ok" and never checked again; over -> "warned", with 7 days to fix.
  *  - Warned: fixed (the paid band now covers the count) -> "resolved"; deadline passed -> "locked" (the gym's access is paused until it moves up).
  *  - Locked: fixed -> "resolved".

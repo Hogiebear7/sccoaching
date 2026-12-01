@@ -208,9 +208,15 @@ describe("moving up a plan in the middle of a period", () => {
 });
 
 describe("the daily check", () => {
+  // The fixture gym has one member; this adds more so the real count on the day is what the check sees.
+  function addMembers(n: number) {
+    for (let i = 0; i < n; i += 1) fx.db.createUserWithRole(`extra${i}@example.test`, "x", "member", GYM_B);
+  }
+
   it("warns a gym once, then pauses it when the week is up and it has not moved", async () => {
     const eightDaysAgo = new Date(Date.now() - 8 * DAY_MS).toISOString();
     gymB({ paidThrough: "2099-01-01", stripeCustomerId: "cus_member1", band: "b50", interval: "month", firstPaidAt: eightDaysAgo, declaredMembers: 50, memberHighWater: { peak: 70, since: "2026-12-01" } });
+    addMembers(69); // 70 members on the day
     const { tenantMemberCheckJob } = await import("@/lib/jobs/tenant-member-check");
 
     expect(await tenantMemberCheckJob.run()).toMatch(/Warned 1 gym/);
@@ -236,6 +242,7 @@ describe("the daily check", () => {
   it("leaves a gym alone when it is within 25% of what it said", async () => {
     const eightDaysAgo = new Date(Date.now() - 8 * DAY_MS).toISOString();
     gymB({ paidThrough: "2099-01-01", stripeCustomerId: "cus_member1", band: "b50", interval: "month", firstPaidAt: eightDaysAgo, declaredMembers: 50, memberHighWater: { peak: 55, since: "2026-12-01" } });
+    addMembers(54); // 55 members on the day
     const { tenantMemberCheckJob } = await import("@/lib/jobs/tenant-member-check");
     await tenantMemberCheckJob.run();
     expect(fx.db.findGymById(GYM_B)?.platformBilling?.memberCheck?.status).toBe("ok");

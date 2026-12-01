@@ -25,7 +25,7 @@ export interface GymPlatformBilling {
   /** Size-based pricing (lib/tenant-pricing.ts): the price band the gym pays for now, the billing interval, and the highest member count seen since the last renewal. */
   band?: "b50" | "b100" | "b150" | "b300" | "b500" | "b501";
   interval?: "month" | "year";
-  memberHighWater?: { peak: number; since: string };
+  memberHighWater?: { peak: number; since: string; last?: number; lastOn?: string };
   /** How many members the gym said it had when it subscribed (lib/tenant-member-check.ts). Absent on gyms that subscribed before this question existed: they are never member-checked. */
   declaredMembers?: number;
   /** The one-off check a week after the first payment, and its outcome. */
