@@ -6367,6 +6367,40 @@ export function deleteUnpaidGymSetup(gymId: string): Record<string, number> | nu
   return summary;
 }
 
+// Removes a whole gym's setup in one write (or only counts it, with dryRun): classes with their workouts, repeating classes, class types, membership categories with their packages and billing
+// options, invites its staff sent, its AI top-up credit and usage records, and the gym record. NOT the accounts (the caller removes those with deleteUserAndOwnedRecords afterwards) and not
+// the exercises the gym added (they are shared and may sit in members' histories). Used only by the platform operator's "Remove this gym" (lib/gym-removal.ts), which does all the safety checks.
+export function removeGymSetup(gymId: string, options: { dryRun?: boolean } = {}): Record<string, number> | null {
+  const db = readDb();
+  if (!db.gyms.some((g) => g.id === gymId)) return null;
+  const gymUsers = db.users.filter((u) => u.gymId === gymId);
+  const staffIds = gymUsers.map((u) => u.id);
+
+  const summary: Record<string, number> = {};
+  const count = <T>(before: T[], after: T[], key: string) => {
+    if (before.length !== after.length) summary[key] = before.length - after.length;
+    return after;
+  };
+  const classIds = new Set(db.classes.filter((c) => c.gymId === gymId).map((c) => c.id));
+  db.classes = count(db.classes, db.classes.filter((c) => c.gymId !== gymId), "classes");
+  db.classWorkouts = count(db.classWorkouts, db.classWorkouts.filter((w) => !classIds.has(w.classId)), "classWorkouts");
+  db.classSeries = count(db.classSeries, db.classSeries.filter((s) => s.gymId !== gymId), "classSeries");
+  db.classCategories = count(db.classCategories, db.classCategories.filter((c) => c.gymId !== gymId), "classTypes");
+  const catIds = new Set(db.membershipCategories.filter((c) => c.gymId === gymId).map((c) => c.id));
+  const pkgIds = new Set(db.membershipPackages.filter((p) => catIds.has(p.categoryId)).map((p) => p.id));
+  db.membershipBillingOptions = count(db.membershipBillingOptions, db.membershipBillingOptions.filter((o) => !pkgIds.has(o.packageId)), "billingOptions");
+  db.membershipPackages = count(db.membershipPackages, db.membershipPackages.filter((p) => !catIds.has(p.categoryId)), "packages");
+  db.membershipCategories = count(db.membershipCategories, db.membershipCategories.filter((c) => c.gymId !== gymId), "membershipCategories");
+  db.invites = count(db.invites, db.invites.filter((i) => !staffIds.includes(i.invitedByStaffId)), "invites");
+  db.aiTopUps = count(db.aiTopUps, db.aiTopUps.filter((t) => t.gymId !== gymId), "aiTopUps");
+  db.aiTopUpDraws = count(db.aiTopUpDraws, db.aiTopUpDraws.filter((d) => d.gymId !== gymId), "aiTopUpDraws");
+  db.gyms = count(db.gyms, db.gyms.filter((g) => g.id !== gymId), "gyms");
+  summary.staffAccounts = gymUsers.filter((u) => u.role !== "member").length;
+  summary.memberAccounts = gymUsers.filter((u) => u.role === "member").length;
+  if (!options.dryRun) writeDb(db);
+  return summary;
+}
+
 export function deleteMembershipBillingOption(id: string) {
   const db = readDb();
   db.membershipBillingOptions = db.membershipBillingOptions.filter((o) => o.id !== id);
