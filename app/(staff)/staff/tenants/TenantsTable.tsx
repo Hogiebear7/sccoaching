@@ -21,6 +21,64 @@ export interface TenantRow {
 
 const STATE_LABEL: Record<TenantRow["state"], string> = { active: "Active", grace: "In grace", locked: "Locked" };
 
+// Remove a test gym completely: press the button for a preview of what would be deleted (nothing changes), then type the gym's exact name to confirm. Stripe is never touched.
+function RemoveGym({ row }: { row: TenantRow }) {
+  const router = useRouter();
+  const [preview, setPreview] = useState<{ summary: Record<string, number>; stripeCustomerId: string | null } | null>(null);
+  const [typed, setTyped] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+
+  async function call(confirmName?: string) {
+    setBusy(true);
+    setNote(null);
+    try {
+      const res = await fetch(`/api/staff/gyms/${encodeURIComponent(row.id)}/remove`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(confirmName === undefined ? {} : { confirmName }) });
+      const json = (await res.json().catch(() => null)) as { message?: string; data?: { preview?: boolean; summary?: Record<string, number>; stripeCustomerId?: string | null } } | null;
+      if (!res.ok) return setNote(json?.message ?? "Could not do that.");
+      if (json?.data?.preview) return setPreview({ summary: json.data.summary ?? {}, stripeCustomerId: json.data.stripeCustomerId ?? null });
+      setNote(json?.message ?? "Removed.");
+      setPreview(null);
+      router.refresh();
+    } catch {
+      setNote("Could not reach the server.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mt-4 border-t border-white/10 pt-3">
+      {!preview ? (
+        <button type="button" disabled={busy} onClick={() => void call()} className="text-sm text-red-400 underline underline-offset-4">
+          Remove this test gym…
+        </button>
+      ) : (
+        <div className="space-y-2 rounded-md border border-red-400/40 bg-red-400/5 p-3 text-sm text-zinc-200">
+          <p className="font-medium">This would permanently delete:</p>
+          <ul className="list-disc pl-5 text-zinc-300">
+            {Object.entries(preview.summary).map(([k, v]) => (
+              <li key={k}>{v} {k}</li>
+            ))}
+          </ul>
+          <p className="text-zinc-400">It does not touch Stripe. {preview.stripeCustomerId ? `Cancel the subscription for ${preview.stripeCustomerId} in Stripe yourself.` : ""}</p>
+          <label className="block text-xs text-zinc-300">
+            Type the gym&apos;s exact name ({row.name}) to confirm
+            <input type="text" value={typed} onChange={(e) => setTyped(e.target.value)} className="mt-1 block w-full rounded-md border border-white/10 bg-transparent px-2 py-1.5 text-sm text-zinc-100" />
+          </label>
+          <div className="flex gap-3">
+            <button type="button" disabled={busy || typed !== row.name} onClick={() => void call(typed)} className="rounded-md bg-red-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-40">
+              {busy ? "Removing…" : "Remove for good"}
+            </button>
+            <button type="button" onClick={() => { setPreview(null); setTyped(""); }} className="text-sm text-zinc-400 underline underline-offset-4">Cancel</button>
+          </div>
+        </div>
+      )}
+      {note ? <p className="mt-2 text-sm text-zinc-300">{note}</p> : null}
+    </div>
+  );
+}
+
 function Row({ row }: { row: TenantRow }) {
   const router = useRouter();
   const [paidThrough, setPaidThrough] = useState(row.paidThrough);
@@ -117,6 +175,7 @@ function Row({ row }: { row: TenantRow }) {
         ) : null}
         {message ? <p className="text-sm text-zinc-300">{message}</p> : null}
       </div>
+      {row.slug !== "sc-performance-coaching" ? <RemoveGym row={row} /> : null}
     </li>
   );
 }
