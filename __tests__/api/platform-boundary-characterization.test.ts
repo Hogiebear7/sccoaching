@@ -64,6 +64,7 @@ vi.mock("@/lib/db", () => ({
     store.gyms.push(gym);
   },
   findGymBySlug: (slug: string) => store.gyms.find((g) => g.slug === slug),
+  findGyms: () => store.gyms,
   findGymById: (id: string) => store.gyms.find((g) => g.id === id),
   saveGym: (gym: AnyRec) => {
     const i = store.gyms.findIndex((g) => g.id === gym.id);

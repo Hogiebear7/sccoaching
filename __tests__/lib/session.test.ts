@@ -33,6 +33,7 @@ const h = vi.hoisted(() => ({
   createGym: vi.fn(),
   createUserWithRole: vi.fn(),
   findGymBySlug: vi.fn(),
+  findGyms: vi.fn(() => []),
   setUserGymId: vi.fn(),
 }));
 vi.mock("@/lib/db", () => h);
