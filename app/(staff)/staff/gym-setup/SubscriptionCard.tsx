@@ -50,8 +50,8 @@ export function SubscriptionCard({ enabled, hasCustomer, statusLine, planNote, j
         </label>
       ) : null}
       {enabled && upgrade ? (
-        <div className={`space-y-2 rounded-lg border p-3 ${upgrade.urgent ? "border-amber-400/40 bg-amber-400/10" : "border-white/10 bg-white/5"}`}>
-          <p className="text-sm text-zinc-100">Your gym has more members than your plan covers. Move up to the {upgrade.label.toLowerCase()} plan: you pay only the difference for the rest of this billing month, and your renewal date does not change.</p>
+        <div className={`space-y-2 rounded-lg border p-3 ${upgrade.urgent ? "border-destructive/40 bg-destructive/10" : "border-white/10 bg-white/5"}`}>
+          <p className="text-sm text-foreground">Your gym has more members than your plan covers. Move up to the {upgrade.label.toLowerCase()} plan: you pay only the difference for the rest of this billing month, and your renewal date does not change.</p>
           <button type="button" disabled={busy} onClick={() => void go("upgrade")} className="min-h-10 rounded-md bg-white px-4 text-sm font-semibold text-black disabled:opacity-50">
             {busy ? "Moving up…" : `Move up to ${upgrade.label.toLowerCase()}`}
           </button>

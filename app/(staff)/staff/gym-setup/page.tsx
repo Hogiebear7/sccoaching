@@ -138,7 +138,7 @@ export default async function StaffGymSetupPage({ searchParams }: { searchParams
       <section aria-labelledby="subscription-heading" className="scroll-mt-20 space-y-3">
         <h2 id="subscription-heading" className="text-base font-semibold text-zinc-50">Platform subscription</h2>
         {memberCheckOpen && upgradeTo ? (
-          <p role="alert" className="rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-amber-100">
+          <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
             {memberCheck?.status === "locked"
               ? "Your gym is paused because it has more members than its plan covers."
               : `Your gym has more members than its plan covers. Please move up by ${memberCheck?.lockAt ? dayText(memberCheck.lockAt) : "the date we emailed you"}, or access will be paused.`}{" "}
