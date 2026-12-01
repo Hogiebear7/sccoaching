@@ -6,7 +6,7 @@ import Link from "next/link";
 import { findGymById, findGymBySlug, findProfileByUserId, findUserById } from "@/lib/db";
 import { isPlatformLevelStaff } from "@/lib/gym-scope";
 import { gymSearchCode } from "@/lib/gym-search-code";
-import { PRIMARY_GYM_SLUG } from "@/lib/primary-gym";
+import { PRIMARY_GYM_FALLBACK, PRIMARY_GYM_SLUG } from "@/lib/primary-gym";
 import { can, NAV_CAPABILITY, STAFF_ROLE_LABEL, type Capability, type StaffRole } from "@/lib/permissions";
 import { verifySession } from "@/lib/session";
 import { StaffShell } from "@/components/staff/admin/StaffShell";
@@ -137,7 +137,7 @@ export default async function StaffLayout({ children }: { children: ReactNode })
       .join("")
       .toUpperCase() || "S";
   // Everyone on a gym's staff sees that gym's code (the primary gym's own record for S&C staff).
-  const ownGym = user.gymId ? findGymById(user.gymId) : findGymBySlug(PRIMARY_GYM_SLUG);
+  const ownGym = user.gymId ? findGymById(user.gymId) : (findGymBySlug(PRIMARY_GYM_SLUG) ?? PRIMARY_GYM_FALLBACK);
   const gymCode = ownGym ? gymSearchCode(ownGym) : undefined;
   const role = STAFF_ROLE_LABEL[user.role as StaffRole] ?? (user.role === "staff" ? STAFF_ROLE_LABEL.admin_manager : "Staff");
 
