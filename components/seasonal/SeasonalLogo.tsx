@@ -1,5 +1,9 @@
 "use client";
 
+import { useState } from "react";
+
+import { ART_VERSION } from "@/lib/seasons";
+
 import { useSeason } from "./useSeason";
 
 // The site logo, with a small seasonal accessory on it: a Santa hat at Christmas, a witch hat at Halloween, and bunny ears at Easter. Plain logo otherwise
@@ -28,13 +32,24 @@ function Accessory({ season }: { season: string }) {
   return null;
 }
 
+// At Christmas the logo is the owner's Canva picture with the Santa hat already on it (public/seasonal/logo-christmas.png), the same picture the phone app shows, so the hat sits the same
+// way on both. The plain logo with a drawn hat is the fallback if the picture cannot be loaded.
+const CHRISTMAS_LOGO = { src: `/seasonal/logo-christmas.png?v=${ART_VERSION}`, ratio: 328 / 640 };
+
 export function SeasonalLogo({ src = "/brand/website-logo-v2.png", width = 160, height = 74, className }: { src?: string; width?: number; height?: number; className?: string }) {
   const { season } = useSeason();
+  const [artFailed, setArtFailed] = useState(false);
+  const christmasArt = season?.key === "christmas" && src === "/brand/website-logo-v2.png" && !artFailed;
   return (
     <span className="relative inline-block leading-none">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt="" width={width} height={height} className={className} />
-      {season ? <Accessory season={season.key} /> : null}
+      {christmasArt ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={CHRISTMAS_LOGO.src} alt="" width={width} height={Math.round(width * CHRISTMAS_LOGO.ratio)} className={className} onError={() => setArtFailed(true)} />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt="" width={width} height={height} className={className} />
+      )}
+      {season && !christmasArt ? <Accessory season={season.key} /> : null}
     </span>
   );
 }
