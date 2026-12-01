@@ -9,6 +9,7 @@ import {
   type TransactionalEmailType,
 } from "@/lib/db";
 import { verifyRequestSession } from "@/lib/mobile-auth";
+import { isPlatformLevelStaff, PLATFORM_ONLY_MESSAGE } from "@/lib/gym-scope";
 import { can } from "@/lib/permissions";
 
 // Staff toggle for a single optional transactional email type. Guarded by the
@@ -24,6 +25,9 @@ export async function POST(request: NextRequest) {
       { status: user ? 403 : 401 }
     );
   }
+
+  // These settings apply to every gym on the platform, so only S&C's own staff and the platform operator may change them.
+  if (!isPlatformLevelStaff(user)) return NextResponse.json({ success: false, message: PLATFORM_ONLY_MESSAGE }, { status: 403 });
 
   let body: unknown;
   try {

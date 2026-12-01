@@ -14,7 +14,7 @@ import {
   findUserById,
 } from "@/lib/db";
 import { buildMembersSheet } from "@/lib/exports";
-import { sameGym } from "@/lib/gym-scope";
+import { isPlatformLevelStaff, sameGym } from "@/lib/gym-scope";
 import { can } from "@/lib/permissions";
 
 export interface DashboardPoint {
@@ -166,7 +166,7 @@ export function buildStaffDashboard(staff: Staff, atRiskCount: number, now: Date
     tasks.push({ key: "atRisk", label: "Members gone quiet", count: atRiskCount, href: "/staff/attendance" });
     tasks.push({ key: "renewals", label: "Renewals in 30 days", count: renewals.length, href: "/staff/members" });
   }
-  if (can(staff.role, "foodCatalog.manage")) {
+  if (can(staff.role, "foodCatalog.manage") && isPlatformLevelStaff(staff)) {
     const pending = findAllFoodSubmissions().filter((s) => s.status === "pending_review").length;
     tasks.push({ key: "foodReviews", label: "Foods to review", count: pending, href: "/staff/nutrition-submissions" });
   }
