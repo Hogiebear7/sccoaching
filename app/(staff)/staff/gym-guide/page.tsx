@@ -1,17 +1,18 @@
 import Link from "next/link";
 
+import { aiTopUpEnabled } from "@/lib/ai-topup";
 import { requireStaffPage } from "@/lib/staff-auth";
 
 // The instruction manual for a gym running on the platform. Plain, in the order a new gym owner needs it. It describes only what the platform does today.
 export const metadata = { title: "Gym guide" };
 
-const SECTIONS: { id: string; title: string; body: string[] }[] = [
+const BASE_SECTIONS: { id: string; title: string; body: string[] }[] = [
   {
     id: "start",
     title: "Getting started",
     body: [
       "When you sign up, your gym is created in a waiting state and you are signed in as its owner. You can set everything up straight away. Your gym appears in the directory members search only after the platform team approves it.",
-      "Open Gym setup in the Admin menu. It shows a checklist worked out from your real data, so a tick means the step is actually done.",
+      "Open Gym setup in the Admin menu. It shows a checklist worked out from your real data, so a tick means the step is actually done. Every step is a button: press it and you go straight to the place where that step is done (a section further down the same page, or the page for classes, staff or members). A step that is already done says Edit, so you can change it later. The one step you cannot press is approval for the directory, because the platform team does that.",
     ],
   },
   {
@@ -21,6 +22,15 @@ const SECTIONS: { id: string; title: string; body: string[] }[] = [
       "In Gym setup, upload your logo (a .png, .jpg or .webp picture up to 1 MB) or paste a link to one that is already online, and pick one accent colour. Your members see both on the member website and in the S&C app the next time they open it.",
       "In the app, your colour replaces the S&C gold for your members: the tab bar, links, progress bars, badges and small highlights. On the app's light theme the colour is darkened a little if needed so it stays readable. The colour has to be readable on the dark background, so very dark colours are refused with a message. If you set nothing, members see the S&C look.",
       "Replace or remove your logo any time from the same place. The preview shows how it will look before you save.",
+    ],
+  },
+  {
+    id: "details",
+    title: "Your gym's details",
+    body: [
+      "In Gym setup, under Your gym's details, write your tagline (one short line) and a description of who you train and what a first visit is like. These are shown in the gym directory once you are approved.",
+      "Enter your gym's address and press Save details. We find it on the map for you, so members nearby can find you. If it says the address was not found, add the town or county and save again.",
+      "Send member replies to is the email address that receives replies from your members. It starts as the email you signed up with, and you can change it to any address you like, including a free one such as Gmail. You can change it again at any time.",
     ],
   },
   {
@@ -34,6 +44,16 @@ const SECTIONS: { id: string; title: string; body: string[] }[] = [
     body: [
       "Staff, in the Admin menu, is where you add coaches and choose each one's role. A coach sees the members they coach; an admin sees more. Give people the lowest role that lets them do their job.",
       "Invite members from the Members page, under Invite by email. Choose Many people to paste a list of emails or upload a file (a spreadsheet saved as CSV works), up to 100 at a time: you see what will happen to each address before anything is sent. They get a link, create their account and land in your gym. Your members can never see another gym's members, classes or messages, and other gyms can never see yours.",
+    ],
+  },
+  {
+    id: "emails",
+    title: "Emails to your members",
+    body: [
+      "The platform sends your members emails for you: invites, booking confirmations and reminders. They arrive in your gym's name, so a member sees \"Your Gym Name\" as the sender, not S&C. Gym setup shows an example of exactly what a member sees: who it is from, who it is to, where a reply goes and a sample message.",
+      "When a member replies, the reply goes to the address in Send member replies to (see Your gym's details). The member sends that reply from their own email straight to your inbox, so any address works, Gmail included.",
+      "Emails are sent from one shared sending address, with your gym's name on it. A free address such as Gmail cannot be used to send from. When an email arrives, the receiving mail service checks that the sender's domain approved whoever sent it. Gmail only approves Google's own computers, so an email sent as you@gmail.com by our system would be rejected or land in spam. That is a different thing from replies, which are not checked.",
+      "If you own a website domain (for example yourgym.ie) you can have emails sent from your own address, such as hello@yourgym.ie. In Gym setup, type your domain and the part before the @, then add the few records shown to your domain where you bought it (copy and paste each value; send the page to whoever manages your website if you are not sure). We check them by ourselves and switch over once they are found, which can take up to a day.",
     ],
   },
   {
@@ -53,6 +73,7 @@ const SECTIONS: { id: string; title: string; body: string[] }[] = [
     body: [
       "Your gym pays S&C a subscription to use the platform. In Gym setup, open Your subscription, choose Monthly or Yearly and press Subscribe. You pay on a secure payment page; your card details never touch the platform. After that, Pay or renew starts a renewal, and Manage card, invoices or cancel opens a page where you can update your card, download invoices and cancel. A yearly plan costs eleven months of the monthly price, so you get about one month free.",
       "Your price depends on your gym's size: up to 50 members, 51 to 100, 101 to 150, 151 to 300, 301 to 500, or more than 500 (members who have not been archived). Your plan follows the most members you had at any point in your billing period, not the number on the day you pay, so removing members before the end of the period does not lower it. It only comes down when a whole period stayed lower. You are told by notification and email when you reach about 90% of the top of your plan and when you go over it, so a change is never a surprise.",
+      "Your renewal date is the day you first pay. If you pay on the 1st, you renew on the 1st of every month (on a yearly plan, once a year on that date).",
       "Money-back guarantee: if the platform is not right for you, ask the platform team within 14 days of your first payment and your latest payment is refunded and your subscription ended. After 14 days you can still cancel at any time and keep access to the end of the period you paid for.",
       "If a payment is overdue you get a grace period of 14 days first. During grace, your admins see a banner with a Pay link for the whole period, and your coaches see it too in the second half. Members notice nothing. If it is still unpaid after the grace period, access is paused: members see that the gym is temporarily unavailable and staff see a Pay now button.",
       "Nothing is ever deleted. The moment the payment is made, everything comes back exactly as it was.",
@@ -90,8 +111,17 @@ const SECTIONS: { id: string; title: string; body: string[] }[] = [
   },
 ];
 
+// Shown in the AI section only when top-ups are switched on for the platform (TENANT_AI_TOPUP_ENABLED), so the guide never describes something a gym cannot use yet.
+const TOPUP_PARAGRAPHS = [
+  "Top up your gym's AI allowance: once your gym is live and paid, Gym setup has a Want to top up your usage? card. Choose 10, 20 or 50 euros, or type another whole amount from 5 to 500 euros, and pay on a secure payment page. Your usage bar fills back up as soon as the payment is confirmed, usually within a minute.",
+  "Gym setup shows your top-up credit as a percentage left, with the date it is valid until. Credit is only used once your normal monthly allowance has run out, and the credit that expires soonest is used first.",
+  "A top-up is valid until the end of the following 30-day cycle: the cycles are counted in 30-day blocks from the day your gym first paid. So credit bought part-way through a cycle lasts the rest of that cycle and the whole of the next one. Anything left after that is lost, so top up for what you expect to use. Top-ups are not refunded. You are told this before you pay.",
+  "You also get a Want to top up your usage? link in the emails and notifications that tell you your gym has used 80% of its allowance, or all of it.",
+];
+
 export default async function StaffGymGuidePage() {
   await requireStaffPage("staff.access");
+  const SECTIONS = BASE_SECTIONS.map((section) => (section.id === "ai" && aiTopUpEnabled() ? { ...section, body: [...section.body, ...TOPUP_PARAGRAPHS] } : section));
   return (
     <article className="max-w-2xl space-y-8">
       <header>
