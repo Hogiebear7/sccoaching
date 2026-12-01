@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { listAvailablePacks, resolvePackDir, runExerciseImport } from "@/lib/exercise-library/import";
+import { SHARED_LIBRARY_MESSAGE } from "@/lib/exercise-ownership";
+import { isPlatformLevelStaff } from "@/lib/gym-scope";
 import { authorizeStaffRequest } from "@/lib/staff-auth";
 
 // GET: which packs are available to import from (populates the admin UI's
@@ -9,6 +11,7 @@ import { authorizeStaffRequest } from "@/lib/staff-auth";
 export async function GET(request: NextRequest) {
   const auth = authorizeStaffRequest(request, "exercises.manage");
   if (!auth.ok) return auth.response;
+  if (!isPlatformLevelStaff(auth.user)) return NextResponse.json({ success: false, message: SHARED_LIBRARY_MESSAGE }, { status: 403 });
 
   return NextResponse.json({ success: true, packs: listAvailablePacks() });
 }
@@ -20,6 +23,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const auth = authorizeStaffRequest(request, "exercises.manage");
   if (!auth.ok) return auth.response;
+  if (!isPlatformLevelStaff(auth.user)) return NextResponse.json({ success: false, message: SHARED_LIBRARY_MESSAGE }, { status: 403 });
 
   let body: unknown;
   try {

@@ -105,6 +105,8 @@ export interface ExerciseRecord {
   description?: string | null;
   /** Coaching cues, one thought per line — shown in the member library. */
   cues?: string | null;
+  /** The gym that added it. Absent or null = S&C's own (every exercise from before gyms could add their own). Everyone can see and use every exercise; only the gym that added one, and S&C, can change it (lib/exercise-ownership.ts). */
+  gymId?: string | null;
   createdAt: string;
   updatedAt: string;
 }
