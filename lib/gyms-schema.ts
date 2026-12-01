@@ -98,6 +98,9 @@ export interface GymRecord {
   ownerUserId: string;
   contactEmail: string;
   contactPhone: string | null;
+  /** Hide the email or the phone number in the public gym search (never both: lib/gym-profile.ts). Absent = shown. */
+  hideContactEmail?: boolean;
+  hideContactPhone?: boolean;
   /** Free-text — was CONTACT_INFO.location in lib/content.ts. Not used for
       search/distance; latitude/longitude are. */
   addressLine: string;

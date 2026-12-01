@@ -164,7 +164,7 @@ export default async function StaffGymSetupPage({ searchParams }: { searchParams
       <section id="profile-heading" aria-labelledby="profile-title" className="scroll-mt-20 space-y-2">
         <h2 id="profile-title" className="text-base font-semibold text-zinc-50">Your gym&apos;s details</h2>
         <GymProfileCard
-          initial={{ tagline: gym.tagline ?? "", description: gym.description ?? "", contactEmail: gym.contactEmail, addressLine: gym.addressLine, located: gym.latitude !== null && gym.longitude !== null }}
+          initial={{ tagline: gym.tagline ?? "", description: gym.description ?? "", contactEmail: gym.contactEmail, addressLine: gym.addressLine, located: gym.latitude !== null && gym.longitude !== null, contactPhone: gym.contactPhone ?? "", hideContactEmail: gym.hideContactEmail === true, hideContactPhone: gym.hideContactPhone === true }}
         />
       </section>
 
