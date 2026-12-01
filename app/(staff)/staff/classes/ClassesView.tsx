@@ -124,6 +124,32 @@ export function ClassesView({
   coaches: { userId: string; label: string }[];
 }) {
   const router = useRouter();
+  const [addingType, setAddingType] = useState(false);
+  const [newTypeName, setNewTypeName] = useState("");
+  const [typeBusy, setTypeBusy] = useState(false);
+  const [typeError, setTypeError] = useState<string | null>(null);
+  async function addClassType() {
+    const name = newTypeName.trim();
+    if (!name || typeBusy) return;
+    setTypeBusy(true);
+    setTypeError(null);
+    try {
+      const res = await fetch("/api/staff/categories", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) });
+      const json = (await res.json().catch(() => null)) as { message?: string; data?: { slug?: string } } | null;
+      if (!res.ok || !json?.data?.slug) {
+        setTypeError(json?.message ?? "Could not add that class type. Try again.");
+        return;
+      }
+      setValues((prev) => ({ ...prev, category: json.data!.slug as ClassCategory }));
+      setNewTypeName("");
+      setAddingType(false);
+      router.refresh();
+    } catch {
+      setTypeError("Could not reach the server. Try again.");
+    } finally {
+      setTypeBusy(false);
+    }
+  }
   const formRef = useRef<HTMLFormElement>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [values, setValues] = useState<ClassFormValues>(() =>
@@ -646,7 +672,7 @@ export function ClassesView({
               className={inputClass(errors.category)}
             >
               {categories.length === 0 ? (
-                <option value="">No class types — add one in Operations</option>
+                <option value="">No class types yet. Add one below.</option>
               ) : (
                 categories.map((cat) => (
                   <option key={cat.slug} value={cat.slug}>
@@ -655,6 +681,35 @@ export function ClassesView({
                 ))
               )}
             </select>
+            {addingType ? (
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <input
+                  value={newTypeName}
+                  onChange={(e) => setNewTypeName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      void addClassType();
+                    }
+                  }}
+                  maxLength={60}
+                  placeholder="For example Strength or Over 50s"
+                  aria-label="New class type name"
+                  className={`${inputClass(undefined)} min-w-0 flex-1`}
+                />
+                <button type="button" disabled={typeBusy || !newTypeName.trim()} onClick={() => void addClassType()} className="rounded-lg border border-border px-3 py-2 text-sm font-semibold disabled:opacity-60">
+                  {typeBusy ? "Adding…" : "Add"}
+                </button>
+                <button type="button" onClick={() => { setAddingType(false); setTypeError(null); }} className="text-sm text-muted-foreground underline underline-offset-2">
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button type="button" onClick={() => setAddingType(true)} className="mt-2 text-sm font-medium text-primary underline underline-offset-2">
+                + Add a new class type
+              </button>
+            )}
+            {typeError ? <p role="alert" className="mt-1 text-xs text-destructive">{typeError}</p> : null}
           </FormField>
 
           <FormField label="Date" error={errors.date}>

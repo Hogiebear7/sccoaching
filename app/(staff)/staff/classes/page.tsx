@@ -21,7 +21,8 @@ export default async function StaffClassesPage() {
   // (idempotent) — the cron job is the backstop, this is the fast path.
   ensureSeriesOccurrences();
 
-  const categories = findClassCategories();
+  // Only this gym's own class types (the category list is shared storage; a new gym must never see another gym's)
+  const categories = findClassCategories().filter((c) => sameGym(staff, c));
   const deletedLabels = findDeletedCategoryLabels();
   // Everything on this page is scoped to the acting staff member's own gym
   // (the session user from requireStaffPage; no client value can broaden it).
