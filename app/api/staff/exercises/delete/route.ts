@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { deleteExercise, findExerciseById, findUserById } from "@/lib/db";
+import { canEditExercise, EXERCISE_NOT_YOURS_MESSAGE } from "@/lib/exercise-ownership";
 import { verifyRequestSession } from "@/lib/mobile-auth";
 import { can } from "@/lib/permissions";
 
@@ -51,6 +52,10 @@ export async function POST(request: NextRequest) {
       { success: false, message: "Exercise not found." },
       { status: 404 }
     );
+  }
+
+  if (!canEditExercise(staffUser, exercise)) {
+    return NextResponse.json({ success: false, message: EXERCISE_NOT_YOURS_MESSAGE }, { status: 403 });
   }
 
   deleteExercise(id);

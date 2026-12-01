@@ -24,7 +24,9 @@ function emptyForm(): FormValues {
   return { name: "", section: "upper_push", description: "", cues: "" };
 }
 
-export function ExercisesView({ exercises }: { exercises: ExerciseRecord[] }) {
+export type ListedExercise = ExerciseRecord & { editable: boolean; owner: "S&C" | "Your gym" | "Another gym" };
+
+export function ExercisesView({ exercises }: { exercises: ListedExercise[] }) {
   const router = useRouter();
 
   const [addValues, setAddValues] = useState<FormValues>(emptyForm);
@@ -612,15 +614,22 @@ export function ExercisesView({ exercises }: { exercises: ExerciseRecord[] }) {
                     key={exercise.id}
                     className="flex items-center justify-between gap-3 well px-4 py-3"
                   >
-                    <input
-                      type="checkbox"
-                      aria-label={`Select ${exercise.name}`}
-                      checked={selectedIds.has(exercise.id)}
-                      onChange={() => toggleSelect(exercise.id)}
-                      className="h-4 w-4 shrink-0 rounded border-border"
-                    />
+                    {exercise.editable ? (
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${exercise.name}`}
+                        checked={selectedIds.has(exercise.id)}
+                        onChange={() => toggleSelect(exercise.id)}
+                        className="h-4 w-4 shrink-0 rounded border-border"
+                      />
+                    ) : (
+                      <span className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    )}
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm">{exercise.name}</p>
+                      <p className="text-sm">
+                        {exercise.name}
+                        <span className="ml-2 rounded-full border border-border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{exercise.owner}</span>
+                      </p>
                       {exercise.description || exercise.cues ? (
                         <p className="mt-0.5 truncate text-xs text-muted-foreground">
                           {exercise.description ?? exercise.cues}
@@ -629,6 +638,7 @@ export function ExercisesView({ exercises }: { exercises: ExerciseRecord[] }) {
                         <p className="mt-0.5 text-xs text-muted-foreground/50">No guide yet</p>
                       )}
                     </div>
+                    {exercise.editable ? (
                     <div className="flex gap-2">
                       <button
                         type="button"
@@ -645,6 +655,7 @@ export function ExercisesView({ exercises }: { exercises: ExerciseRecord[] }) {
                         Delete
                       </button>
                     </div>
+                    ) : null}
                   </div>
                 )
               )}

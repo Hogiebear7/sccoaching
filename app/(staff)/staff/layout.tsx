@@ -59,7 +59,7 @@ const navSections: StaffNavSection[] = [
       { label: "Workouts",   href: "/staff/workouts",   capability: NAV_CAPABILITY["/staff/workouts"], icon: "workouts", hint: "Workout templates" },
       // The standalone "Exercises" destination (hand-curated section list) still exists at /staff/exercises for staff who already know it's there, but it's no longer a first-class
       // nav item: Exercise Library is the one exercise-related destination the sidebar surfaces.
-      { label: "Exercise Library", href: "/staff/exercise-library", capability: NAV_CAPABILITY["/staff/exercise-library"], icon: "library", hint: "Exercises, demos and cues" },
+      { label: "Exercise Library", href: "/staff/exercise-library", capability: NAV_CAPABILITY["/staff/exercise-library"], icon: "library", hint: "Exercises, demos and cues", platformOnly: true },
     ],
   },
   {
