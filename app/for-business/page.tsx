@@ -46,7 +46,7 @@ const FEATURES: readonly BusinessFeature[] = [
     icon: "sparkles",
     wide: true,
     tags: ["Nutrition Coach", "Ask the app", "Adaptive targets", "Full programmes"],
-    body: "The Nutrition Coach, Ask the app, adaptive targets and full programmes, built into the app your members already use. You set and watch the monthly allowance, and you are told before it runs out.",
+    body: "The Nutrition Coach, Ask the app, adaptive targets and full programmes, built into the app your members already use. You watch the monthly allowance, you are told before it runs out, and you can top it up whenever you need more.",
   },
   {
     title: "Memberships and pricing",
@@ -66,6 +66,11 @@ const FEATURES: readonly BusinessFeature[] = [
     body: "Send new members to your mailing list, log every booking in a spreadsheet, or alert your team when a class is cancelled. It works with Zapier, Make and n8n, with no code.",
   },
   {
+    title: "Found by members near you",
+    icon: "target",
+    body: "Members find your gym on the map in the app, or type your own gym code (like 1a2b-3c4d) to find you straight away. Put the code on your posters and social media. You choose whether your email, your phone number or either one is shown.",
+  },
+  {
     title: "Your branding",
     icon: "palette",
     body: "Your gym's logo and name appear in the app and on your member pages, so it feels like your gym, not someone else's.",
@@ -73,18 +78,18 @@ const FEATURES: readonly BusinessFeature[] = [
   {
     title: "Fast to get going",
     icon: "bolt",
-    body: "A setup checklist walks you through it. Invite your whole membership at once by pasting a list or uploading a file. A built-in guide answers how to run each part.",
+    body: "A setup checklist walks you through it, and every step is a button that takes you straight there. Invite your whole membership at once by pasting a list or uploading a file. A built-in guide answers how to run each part.",
   },
   {
     title: "Your data stays yours",
     icon: "shield",
-    body: "Each gym's members, classes and records are kept separate from every other gym. Nothing is ever deleted if a payment is late, and everything comes straight back when it is paid.",
+    body: "Each gym's members, classes, class types and records are kept separate from every other gym. Everyone shares one exercise library, and you change only the exercises you add. Nothing is ever deleted if a payment is late, and everything comes straight back when it is paid.",
   },
 ];
 
 const STEPS = [
   { title: "Create your gym", body: "Fill in a short form on this website. It takes a few minutes." },
-  { title: "Set it up", body: "Add your logo, your classes and your prices. The checklist shows what is left." },
+  { title: "Set it up", body: "Add your logo, your details and address, your classes and your prices. The checklist shows what is left." },
   { title: "Invite your members", body: "Paste a list of emails or upload a file. They download the app and join your gym." },
   { title: "Run it day to day", body: "Bookings, check-ins, payments, reports and the community, all in one place." },
 ] as const;
@@ -93,7 +98,7 @@ const WHY = [
   { title: "One app, not five", body: "Booking, training, nutrition, recovery and community in one place, instead of separate tools that do not talk to each other." },
   { title: "Coaching built in", body: "Your members get a real coaching app, not just a booking calendar. That is what keeps them training with you." },
   { title: "No developer needed", body: "No custom build and no technical set-up. If you can use a phone, you can run it." },
-  { title: "Priced for your size", body: "A simple monthly or yearly price based on how many members you have, with a 14-day money-back guarantee." },
+  { title: "Priced for your size", body: "A simple monthly or yearly price based on how many members you have, with a 14-day money-back guarantee. Grow into the next size and you pay only the difference, with your renewal date unchanged." },
 ] as const;
 
 // /for-business — the pitch for gyms and coaches who want to run their own business on the platform.
