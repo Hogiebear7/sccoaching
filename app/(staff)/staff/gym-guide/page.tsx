@@ -29,7 +29,8 @@ const BASE_SECTIONS: { id: string; title: string; body: string[] }[] = [
     title: "Your gym's details",
     body: [
       "In Gym setup, under Your gym's details, write your tagline (one short line) and a description of who you train and what a first visit is like. These are shown in the gym directory once you are approved.",
-      "Enter your gym's address and press Save details. We find it on the map for you, so members nearby can find you. If it says the address was not found, add the town or county and save again.",
+      "Enter your gym's address and press Save details. We find it on the map for you, so members nearby can find you. If it says the address was not found, add the town or county and save again. You can also add your Eircode, which helps place your gym exactly.",
+      "Your gym code is shown in the same section: eight characters like 1a2b-3c4d. Anyone can type it into the app (Find a gym) to find your gym straight away, so put it on your posters and social media. It is yours for good and never changes.",
       "Send member replies to is the email address that receives replies from your members. It starts as the email you signed up with, and you can change it to any address you like, including a free one such as Gmail. You can change it again at any time.",
       "Your email and phone number are shown to members in the gym search so they can get in touch. You can hide one of them, either your email or your phone number, but not both, because members always need a way to reach you. Hiding your email does not change where replies go.",
     ],

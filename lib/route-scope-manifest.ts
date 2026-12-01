@@ -143,6 +143,7 @@ export const ROUTE_SCOPE_MANIFEST: readonly RouteScopeEntry[] = [
   { route: "mobile/gym-profiles/update", scope: "self", lockoutEnforced: true },
   { route: "mobile/gyms/geocode", scope: "self", lockoutExempt: "Address lookup for finding a gym; no gym or member data." },
   { route: "mobile/gyms/my-gym/visibility", scope: "own-tenant", capabilities: ["gym.manageAvailability"], evidence: ["gymId"], note: "Acts only on the acting staff member's own gym, resolved from their account.", lockoutExempt: "A locked gym's own staff may still change whether the gym is listed." },
+  { route: "mobile/gyms/by-code", scope: "self", lockoutExempt: "Finding a gym to join from its code; shows a listing, not the member's own gym data." },
   { route: "mobile/gyms/nearby", scope: "self", lockoutExempt: "Finding a gym to join; shows listings, not the member's own gym data." },
   { route: "mobile/app-preferences", scope: "self", lockoutEnforced: true },
   { route: "mobile/hydration", scope: "self", lockoutEnforced: true },

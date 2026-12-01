@@ -81,6 +81,7 @@ export async function GET(request: NextRequest) {
       // Only what the gym has chosen to show (at least one of the two always is): lib/gym-profile.ts publicContact.
       ...publicContact(g),
       addressLine: g.addressLine,
+      eircode: g.eircode ?? null,
       distanceKm: haversineKm(lat, lng, g.latitude!, g.longitude!),
       recommended: false,
     }))

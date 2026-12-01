@@ -27,7 +27,7 @@ Status: **built end to end and tested; switched off.** Nothing is ever locked un
 
 **In grace** (before the lockout) the gym's staff see a banner: "Your gym's platform payment is overdue. Access pauses in N days unless it is paid", with a Pay link, on the website staff area and in the app's staff screens. Members never see it. The session check (`GET /api/mobile/auth/me`) reports `tenant: { state, graceEndsOn, graceDaysLeft, payUrl }` (payUrl only for the gym's staff).
 
-**Routes deliberately still reachable while locked** (each has a written reason in `lib/route-scope-manifest.ts`): `account/delete` (a member can always delete their own account), `mobile/auth/me` (the app needs it to learn the state), `profile/ai-consent`, `profile/email-preferences`, `push/subscribe`, `mobile/push` (a member can always withdraw consent and switch notifications off), `mobile/equipment-catalog`, `mobile/gyms/geocode`, `mobile/gyms/nearby` (no gym data), `mobile/gyms/my-gym/visibility`.
+**Routes deliberately still reachable while locked** (each has a written reason in `lib/route-scope-manifest.ts`): `account/delete` (a member can always delete their own account), `mobile/auth/me` (the app needs it to learn the state), `profile/ai-consent`, `profile/email-preferences`, `push/subscribe`, `mobile/push` (a member can always withdraw consent and switch notifications off), `mobile/equipment-catalog`, `mobile/gyms/geocode`, `mobile/gyms/nearby` and `mobile/gyms/by-code` (listings, no member data), `mobile/gyms/my-gym/visibility`.
 
 ## How a tenant pays and is switched back on
 

@@ -8,6 +8,15 @@ export const ADDRESS_MAX = 200;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const PHONE_MAX = 30;
+// An Eircode: a routing key (a letter and two digits, or D6W) then four more letters and digits, written like A65 F4E2. Only the letters Eircode uses are allowed.
+const EIRCODE_RE = /^(?:[ACDEFHKNPRTVWXY][0-9]{2}|D6W)\s?[0-9ACDEFHKNPRTVWXY]{4}$/i;
+/** An Eircode tidied to "A65 F4E2", or null when it is not one. */
+export function readEircode(input: string): string | null {
+  const t = input.trim();
+  if (!EIRCODE_RE.test(t)) return null;
+  const compact = t.replace(/\s+/g, "").toUpperCase();
+  return `${compact.slice(0, 3)} ${compact.slice(3)}`;
+}
 const PHONE_RE = /^[0-9+()\-.\s]{6,30}$/;
 
 export type GymProfileInput = {
@@ -15,6 +24,7 @@ export type GymProfileInput = {
   description: string | null;
   contactEmail: string;
   addressLine: string;
+  eircode: string | null;
   contactPhone: string | null;
   hideContactEmail: boolean;
   hideContactPhone: boolean;
@@ -32,6 +42,7 @@ export function readGymProfile(body: unknown): { ok: true; profile: GymProfileIn
   const contactEmail = text(b.contactEmail) ?? "";
   const addressLine = text(b.addressLine) ?? "";
   const contactPhone = text(b.contactPhone) ?? "";
+  const eircodeRaw = text(b.eircode) ?? "";
   const hideContactEmail = b.hideContactEmail === true;
   const hideContactPhone = b.hideContactPhone === true;
   if (tagline.length > TAGLINE_MAX) return { ok: false, message: `Keep the tagline to ${TAGLINE_MAX} characters or fewer.` };
@@ -39,12 +50,14 @@ export function readGymProfile(body: unknown): { ok: true; profile: GymProfileIn
   if (!EMAIL_RE.test(contactEmail)) return { ok: false, message: "Enter the email address where member replies should go, for example you@gmail.com." };
   if (!addressLine) return { ok: false, message: "Enter your gym's address so members nearby can find you." };
   if (addressLine.length > ADDRESS_MAX) return { ok: false, message: `Keep the address to ${ADDRESS_MAX} characters or fewer.` };
+  const eircode = eircodeRaw ? readEircode(eircodeRaw) : null;
+  if (eircodeRaw && !eircode) return { ok: false, message: "That does not look like an Eircode. It is 7 characters, like A65 F4E2." };
   if (contactPhone && !PHONE_RE.test(contactPhone)) return { ok: false, message: "Enter a phone number using digits, spaces and + ( ) - only, for example +353 87 123 4567." };
   // The gym may hide its email or its phone number in the public gym search, but not both: members must always have a way to reach it.
   if (hideContactEmail && hideContactPhone) return { ok: false, message: "Keep either your email or your phone number showing in the gym search. You can hide one, not both." };
   if (hideContactEmail && !contactPhone) return { ok: false, message: "Add a phone number before hiding your email, so members still have a way to reach you." };
-  if (hideContactPhone && !contactPhone) return { ok: true, profile: { tagline: tagline || null, description: description || null, contactEmail, addressLine, contactPhone: null, hideContactEmail, hideContactPhone: false } };
-  return { ok: true, profile: { tagline: tagline || null, description: description || null, contactEmail, addressLine, contactPhone: contactPhone || null, hideContactEmail, hideContactPhone } };
+  if (hideContactPhone && !contactPhone) return { ok: true, profile: { tagline: tagline || null, description: description || null, contactEmail, addressLine, eircode, contactPhone: null, hideContactEmail, hideContactPhone: false } };
+  return { ok: true, profile: { tagline: tagline || null, description: description || null, contactEmail, addressLine, eircode, contactPhone: contactPhone || null, hideContactEmail, hideContactPhone } };
 }
 
 /**

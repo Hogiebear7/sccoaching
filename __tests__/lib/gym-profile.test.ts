@@ -7,7 +7,7 @@ const good = { tagline: "Strength in Navan", description: "Small groups.", conta
 describe("readGymProfile", () => {
   it("accepts a free Gmail address as the reply email", () => {
     const r = readGymProfile(good);
-    expect(r).toEqual({ ok: true, profile: { ...good, contactPhone: null, hideContactEmail: false, hideContactPhone: false } });
+    expect(r).toEqual({ ok: true, profile: { ...good, eircode: null, contactPhone: null, hideContactEmail: false, hideContactPhone: false } });
   });
 
   it("treats a blank tagline or description as not written yet", () => {

@@ -19,6 +19,7 @@ vi.mock("@/lib/db", () => ({
   createGym: mockCreateGym,
   createUserWithRole: mockCreateUserWithRole,
   findGymBySlug: mockFindGymBySlug,
+  findGyms: () => [],
   findUserByEmail: mockFindUserByEmail,
   setUserGymId: mockSetUserGymId,
 }));

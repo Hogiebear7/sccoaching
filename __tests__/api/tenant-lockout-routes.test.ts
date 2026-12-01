@@ -46,6 +46,7 @@ describe("the lockout flags tell the truth", () => {
         "mobile/equipment-catalog",
         "mobile/gyms/geocode",
         "mobile/gyms/my-gym/visibility",
+        "mobile/gyms/by-code",
         "mobile/gyms/nearby",
         "mobile/push",
         "profile/ai-consent",

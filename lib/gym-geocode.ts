@@ -4,9 +4,9 @@
 const NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
 const USER_AGENT = "SCPerformanceCoachingApp/1.0 (+https://sandccoaching.com)";
 
-export async function geocodeAddress(address: string): Promise<{ latitude: number; longitude: number } | null> {
+async function lookup(query: string): Promise<{ latitude: number; longitude: number } | null> {
   try {
-    const res = await fetch(`${NOMINATIM_URL}?q=${encodeURIComponent(address)}&format=json&limit=1`, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(6000) });
+    const res = await fetch(`${NOMINATIM_URL}?q=${encodeURIComponent(query)}&format=json&limit=1`, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(6000) });
     if (!res.ok) return null;
     const results = (await res.json()) as { lat?: string; lon?: string }[];
     const first = results[0];
@@ -16,4 +16,13 @@ export async function geocodeAddress(address: string): Promise<{ latitude: numbe
   } catch {
     return null;
   }
+}
+
+/** Tries the address with the Eircode first (when there is one), then the address on its own. */
+export async function geocodeAddress(address: string, eircode?: string | null): Promise<{ latitude: number; longitude: number } | null> {
+  if (eircode) {
+    const exact = await lookup(`${address}, ${eircode}`);
+    if (exact) return exact;
+  }
+  return lookup(address);
 }
