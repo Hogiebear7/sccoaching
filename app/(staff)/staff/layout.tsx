@@ -139,7 +139,7 @@ export default async function StaffLayout({ children }: { children: ReactNode })
   return (
     <StaffShell sections={visibleNavSections} user={{ name, email: user.email, role, initials }}>
       {notLive ? (
-        <div role="status" className="mx-auto mb-4 max-w-5xl rounded-lg border border-sky-400/30 bg-sky-400/10 px-4 py-3 text-sm text-sky-100">
+        <div role="status" className="mx-auto mb-4 max-w-5xl rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-foreground">
           Your gym is not live yet. You can set everything up now. Your members can sign in, and you can invite them, once you go live.{" "}
           <Link href="/staff/gym-setup" className="font-semibold underline underline-offset-4">
             Go live
@@ -147,7 +147,7 @@ export default async function StaffLayout({ children }: { children: ReactNode })
         </div>
       ) : null}
       {tenant.state === "grace" ? (
-        <div role="alert" className="mx-auto mb-4 max-w-5xl rounded-lg border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
+        <div role="alert" className="mx-auto mb-4 max-w-5xl rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           Your gym&apos;s platform payment is overdue. Access pauses {tenant.graceDaysLeft === null ? "soon" : tenant.graceDaysLeft <= 1 ? "tomorrow" : `in ${tenant.graceDaysLeft} days`} unless it is paid.
           {tenant.payUrl ? (
             <>

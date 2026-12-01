@@ -29,11 +29,13 @@ export async function PUT(request: NextRequest) {
   let latitude = gym.latitude;
   let longitude = gym.longitude;
   let located = latitude !== null && longitude !== null;
+  let approximate = false;
   if (p.addressLine !== gym.addressLine || (p.eircode ?? null) !== (gym.eircode ?? null) || !located) {
     const found = await geocodeAddress(p.addressLine, p.eircode);
     latitude = found?.latitude ?? null;
     longitude = found?.longitude ?? null;
     located = found !== null;
+    approximate = found !== null && !found.exact;
   }
 
   // The gym may have changed while the map lookup ran: apply the details to the gym as it is now.
@@ -41,7 +43,11 @@ export async function PUT(request: NextRequest) {
   saveGym({ ...fresh, tagline: p.tagline, description: p.description, contactEmail: p.contactEmail, contactPhone: p.contactPhone, hideContactEmail: p.hideContactEmail, hideContactPhone: p.hideContactPhone, addressLine: p.addressLine, eircode: p.eircode, latitude, longitude, updatedAt: new Date().toISOString() });
   return NextResponse.json({
     success: true,
-    message: located ? "Saved." : "Saved, but we could not find that address on the map. Add the town or county, then save again.",
+    message: !located
+      ? "Saved, but we could not find that address on the map. Add the town or county, then save again."
+      : approximate
+        ? "Saved. We could not find your exact house, so we placed your gym on your street or in your town. That is enough for members nearby to find you. Add your Eircode for an exact spot."
+        : "Saved.",
     data: { located },
   });
 }
