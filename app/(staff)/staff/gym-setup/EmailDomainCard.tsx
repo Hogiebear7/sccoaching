@@ -12,7 +12,7 @@ type DomainView = {
 
 // Where a gym's emails come from. Everyone gets their gym's name as the sender and replies to their contact email. Larger plans can also send from their own domain:
 // they type it, add the shown records where they bought the domain, and we switch over by ourselves once the records are found.
-export function EmailDomainCard({ initial, gymName, contactEmail }: { initial: DomainView; gymName: string; contactEmail: string }) {
+export function EmailDomainCard({ initial, gymName, contactEmail, sendingAddress }: { initial: DomainView; gymName: string; contactEmail: string; sendingAddress: string }) {
   const [view, setView] = useState<DomainView>(initial);
   const [domain, setDomain] = useState("");
   const [fromName, setFromName] = useState("hello");
@@ -54,6 +54,29 @@ export function EmailDomainCard({ initial, gymName, contactEmail }: { initial: D
         Your emails (bookings, reminders, invites) are sent in your gym&apos;s name, <strong>{gymName}</strong>. When a member replies, it goes to <strong>{contactEmail || "your contact email"}</strong>. To change where replies go, edit it under <a href="#profile-heading" className="underline underline-offset-2 hover:text-zinc-100">Your gym&apos;s details</a>; any address works, Gmail included.
       </p>
 
+      <div className="overflow-hidden rounded-lg border border-white/10 bg-white/[0.04] text-xs">
+        <p className="border-b border-white/10 px-3 py-1.5 font-medium text-zinc-400">What a member sees (example)</p>
+        <dl className="space-y-0.5 px-3 pt-2 text-zinc-300">
+          <div className="flex gap-2"><dt className="w-24 shrink-0 text-zinc-500">From</dt><dd className="min-w-0 break-all"><strong>{gymName}</strong> &lt;{view.state === "verified" && view.domain ? `${view.domain.fromLocal}@${view.domain.name}` : sendingAddress}&gt;</dd></div>
+          <div className="flex gap-2"><dt className="w-24 shrink-0 text-zinc-500">To</dt><dd>Alex (a member)</dd></div>
+          <div className="flex gap-2"><dt className="w-24 shrink-0 text-zinc-500">Reply goes to</dt><dd className="min-w-0 break-all">{contactEmail || "your contact email"}</dd></div>
+          <div className="flex gap-2"><dt className="w-24 shrink-0 text-zinc-500">Subject</dt><dd>Your class is booked: Tuesday at 18:00</dd></div>
+        </dl>
+        <p className="px-3 pb-3 pt-2 leading-relaxed text-zinc-300">Hi Alex, you are booked into Tuesday&apos;s 18:00 class at {gymName}. If you need to change it, just reply to this email.</p>
+      </div>
+
+      <details className="text-xs leading-relaxed text-zinc-400">
+        <summary className="cursor-pointer font-medium text-zinc-300">Why can&apos;t I send from a Gmail address, but members can reply to one?</summary>
+        <p className="mt-2">
+          When an email arrives, the receiving mail service checks that the sender&apos;s domain has approved whoever sent it. Gmail only approves Google&apos;s own computers, and it tells other mail services to reject or
+          junk anything else that claims to be from gmail.com. Our system is not Google, so an email sent as you@gmail.com would be rejected or land in spam. A domain you own (like yourgym.ie) is different: you can
+          approve us by adding the records shown below.
+        </p>
+        <p className="mt-2">
+          Replies are different. &quot;Reply goes to&quot; only tells the member&apos;s own email app which address to write to. The member sends that message from their own account straight to your inbox, and nothing
+          is checked on our side. So any address works for replies, Gmail included.
+        </p>
+      </details>
 
       {view.allowed || view.domain ? (
         <>

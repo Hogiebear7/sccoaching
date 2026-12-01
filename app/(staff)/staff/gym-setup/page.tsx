@@ -4,7 +4,8 @@ import { gymAiUsage } from "@/lib/ai-gym-cap";
 import { aiTopUpEnabled, topUpExpiresAt } from "@/lib/ai-topup";
 import { findClasses, findGymById, findMembersInGym, findStaffUsers } from "@/lib/db";
 import { resolveBranding } from "@/lib/gym-branding";
-import { domainStateText, gymMayUseCustomEmailDomain } from "@/lib/gym-email-domain";
+import { getConfiguredEmailFrom } from "@/lib/app-config";
+import { bareAddress, domainStateText, gymMayUseCustomEmailDomain } from "@/lib/gym-email-domain";
 import { requireStaffPage } from "@/lib/staff-auth";
 import { tenantAccess } from "@/lib/tenant-billing";
 import { canExtendDraft, draftCountdownText, draftExpiresAt, draftIdleHoursFromEnv } from "@/lib/gym-draft-expiry";
@@ -172,6 +173,7 @@ export default async function StaffGymSetupPage({ searchParams }: { searchParams
         <EmailDomainCard
           gymName={gym.name}
           contactEmail={gym.contactEmail}
+          sendingAddress={bareAddress(getConfiguredEmailFrom() || "onboarding@resend.dev")}
           initial={{ allowed: gymMayUseCustomEmailDomain(gym), domain: gym.emailDomain ?? null, ...domainStateText(gym.emailDomain) }}
         />
       </section>
