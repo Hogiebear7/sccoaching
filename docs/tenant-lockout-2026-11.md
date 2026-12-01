@@ -88,3 +88,13 @@ Choosing the numbers: use the allowance per member and the real cost per member 
 
 ## AI allowance notice (2026-11-26)
 Each tenant gym has its own AI allowance (AI_TENANT_GYM_CAPS_EUR, by size band, rolling 30 days, everyone in the gym together). The daily job `tenant-ai-cap-notice` tells the gym's admins, by notification (type `tenant_ai_cap_notice`) and email, when the gym reaches 80% and again at 100%, each at most once per calendar month. Gym setup shows "AI allowance: X% used" with a bar. S&C's own gym and gyms with no allowance set are never told. The text says what happens (AI pauses for members, the rest of the app works, a bigger plan has a bigger allowance) and never shows euro amounts.
+
+## First-week member-count check and mid-period plan change (2026-12-01)
+
+Owner decisions: a gym is asked how many members it has when it subscribes, and is priced on the bigger of that and its real member count (`lib/tenant-member-check.ts`, `checkoutBand`). Seven days after its first payment the daily job `tenant-member-check` compares its real numbers (the bigger of the members now and the most it has had this billing period, so removing members does not clear it) with what it said, once.
+
+- **Triggers only when** the count is more than 25% above what the gym said AND falls in a higher price band than the one it paid for. Ordinary growth, or a difference that stays inside the paid band, never triggers.
+- **Warn first, then pause:** the gym's admins are told by notification and email (with the contact line info@sandccoaching.com for mistakes) and have 7 days. After that the gym is paused (`memberCheck.status = "locked"`, `tenantAccess` reports `reason: "members"`). Like every lockout, the pause only takes effect while `TENANT_LOCKOUT_ENABLED` is on. A paused gym can still reach the Gym setup page and the unavailable page to move up.
+- **Moving up** (`POST /api/staff/gym/subscription { action: "upgrade" }`) changes the Stripe subscription to the plan the members need with `proration_behavior=always_invoice` and `payment_behavior=error_if_incomplete`: the difference for the rest of the period is charged at once, the billing date does not change, and nothing changes if the card cannot pay. The resulting invoice (`billing_reason = subscription_update`) is ignored by the tenant-billing webhook, so it does not move the paid-through date or restart the period's member count.
+- **Not checked:** a gym that subscribed before this question existed (no `declaredMembers`).
+- **Stored:** `GymRecord.pendingDeclaredMembers` (until the first payment), then `platformBilling.declaredMembers` and `platformBilling.memberCheck`. All optional.
