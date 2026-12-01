@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 
-import { findGymById, findUserById } from "@/lib/db";
+import { findGymById, findMembersInGym, findUserById } from "@/lib/db";
 import { verifySession } from "@/lib/session";
 import { tenantStatusFor } from "@/lib/tenant-lockout";
+import { MEMBER_CHECK_CONTACT } from "@/lib/tenant-member-check";
+import { bandForCount, bandLabel } from "@/lib/tenant-pricing";
 import { tenantSubscriptionConfigured } from "@/lib/tenant-subscription";
 import { SubscriptionCard } from "@/app/(staff)/staff/gym-setup/SubscriptionCard";
 
@@ -22,6 +24,10 @@ export default async function GymUnavailablePage() {
   const isStaff = !!user && (user.role === "coach" || user.role === "admin" || user.role === "admin_manager");
   const isGymAdmin = !!user && (user.role === "admin" || user.role === "admin_manager");
   const canPayOnline = locked && isGymAdmin && tenantSubscriptionConfigured();
+  // Paused by the first-week member check: the gym is paid up but has more members than its plan covers, so the way back is to move up a plan, not to pay.
+  const membersPause = locked && status?.reason === "members";
+  const pausedGym = user?.gymId ? findGymById(user.gymId) : undefined;
+  const neededLabel = membersPause && pausedGym ? bandLabel(bandForCount(Math.max(pausedGym.platformBilling?.memberHighWater?.peak ?? 0, findMembersInGym(pausedGym.id).length))) : null;
 
   return (
     <main data-theme="navy" data-palette="gold" className="flex min-h-screen flex-col items-center justify-center px-6 py-16 text-center text-zinc-100">
@@ -30,6 +36,8 @@ export default async function GymUnavailablePage() {
       <p className="mt-3 max-w-md text-sm leading-relaxed text-zinc-400">
         {!locked
           ? "Your gym is available. Head back to continue."
+          : isStaff && membersPause
+            ? `Your gym has more members than its plan covers, so access is paused. Nothing has been deleted: everything comes back as soon as you move up a plan. If you think this is a mistake, contact ${MEMBER_CHECK_CONTACT}.`
           : isStaff
             ? "Your gym's platform subscription is overdue, so access is paused. Nothing has been deleted: everything comes back as soon as the payment is made."
             : "Nothing has been lost. Your gym will be back soon. Please speak to your gym if you need anything in the meantime."}
@@ -41,7 +49,7 @@ export default async function GymUnavailablePage() {
       ) : null}
       {canPayOnline ? (
         <div className="mt-8 w-full max-w-md text-left">
-          <SubscriptionCard enabled hasCustomer={Boolean(user?.gymId && findGymById(user.gymId)?.platformBilling?.stripeCustomerId)} statusLine="Pay your platform subscription to restore access." justReturned={null} />
+          <SubscriptionCard enabled hasCustomer={Boolean(user?.gymId && findGymById(user.gymId)?.platformBilling?.stripeCustomerId)} statusLine={membersPause ? "Move up a plan to restore access." : "Pay your platform subscription to restore access."} justReturned={null} upgrade={membersPause && neededLabel ? { label: neededLabel, urgent: true } : null} />
         </div>
       ) : null}
       {locked && isStaff && !status?.payUrl && !canPayOnline ? <p className="mt-6 max-w-md text-sm text-zinc-400">Contact S&amp;C Performance Coaching to arrange payment and restore access.</p> : null}

@@ -1,9 +1,14 @@
 import { findAllFoodSubmissions, findFoodById, findProfileByUserId, findUserById } from "@/lib/db";
+import { notFound } from "next/navigation";
+
+import { isPlatformLevelStaff } from "@/lib/gym-scope";
 import { requireStaffPage } from "@/lib/staff-auth";
 import { NutritionSubmissionsView } from "./NutritionSubmissionsView";
 
 export default async function StaffNutritionSubmissionsPage() {
-  await requireStaffPage("foodCatalog.manage");
+  const staff = await requireStaffPage("foodCatalog.manage");
+  // The shared food catalog is moderated by S&C's own staff and the platform operator, not by a tenant gym.
+  if (!isPlatformLevelStaff(staff)) notFound();
 
   const submissions = findAllFoodSubmissions().map((s) => {
     const food = findFoodById("custom", s.customFoodId);

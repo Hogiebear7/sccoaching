@@ -3,6 +3,8 @@ import type { NextRequest } from "next/server";
 
 import { getExerciseLibraryClient } from "@/lib/exercise-library/admin-client";
 import { mapExerciseRow } from "@/lib/exercise-library/mappers";
+import { SHARED_LIBRARY_MESSAGE } from "@/lib/exercise-ownership";
+import { isPlatformLevelStaff } from "@/lib/gym-scope";
 import { authorizeStaffRequest } from "@/lib/staff-auth";
 
 const DEFAULT_PAGE_SIZE = 50;
@@ -15,6 +17,7 @@ const MAX_PAGE_SIZE = 200;
 export async function GET(request: NextRequest) {
   const auth = authorizeStaffRequest(request, "exercises.manage");
   if (!auth.ok) return auth.response;
+  if (!isPlatformLevelStaff(auth.user)) return NextResponse.json({ success: false, message: SHARED_LIBRARY_MESSAGE }, { status: 403 });
 
   const { searchParams } = new URL(request.url);
   const q = searchParams.get("q")?.trim();

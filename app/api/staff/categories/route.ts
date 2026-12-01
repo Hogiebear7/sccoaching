@@ -93,13 +93,18 @@ export async function POST(request: NextRequest) {
   // new records. Editing a category's display name never changes its slug,
   // so we must not reject a rename whose derived slug collides with a different
   // category's slug.
+  // Slugs are shared across every gym (a class stores its category's slug), but two gyms may both have a "Strength" class type. A name this gym already has is refused; a name only another
+  // gym has gets a short gym-specific ending so the slug stays unique and the gym still sees just the name it typed.
+  let finalSlug = existing?.slug ?? slug;
   if (!existing) {
     const slugConflict = findClassCategoryBySlug(slug);
     if (slugConflict) {
-      return NextResponse.json(
-        { success: false, message: `A category with the slug "${slug}" already exists.` },
-        { status: 400 }
-      );
+      if (sameGym(staffUser, slugConflict)) {
+        return NextResponse.json({ success: false, message: `You already have a class type called "${slugConflict.name}".` }, { status: 400 });
+      }
+      const ending = (staffUser.gymId ?? "primary").replace(/[^a-z0-9]/gi, "").slice(0, 6).toLowerCase();
+      finalSlug = `${slug}_${ending}`;
+      if (findClassCategoryBySlug(finalSlug)) finalSlug = `${finalSlug}_${randomUUID().slice(0, 4)}`;
     }
   }
 
@@ -108,7 +113,7 @@ export async function POST(request: NextRequest) {
   const category: ClassCategoryRecord = {
     id: existing?.id ?? randomUUID(),
     name: name.trim(),
-    slug: existing?.slug ?? slug,
+    slug: finalSlug,
     // Immutable after creation — an edit never changes who manages this
     // category, and a client-supplied gymId is never read at all. A fresh
     // category is always stamped from the CREATING staff member's own gym.
@@ -120,7 +125,7 @@ export async function POST(request: NextRequest) {
   saveClassCategory(category);
 
   return NextResponse.json(
-    { success: true, message: existing ? "Category updated." : "Category created." },
+    { success: true, message: existing ? "Category updated." : "Category created.", data: { id: category.id, slug: category.slug, name: category.name } },
     { status: 200 }
   );
 }

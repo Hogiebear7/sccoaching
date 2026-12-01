@@ -11,6 +11,7 @@ import {
   type ExerciseSection,
 } from "@/lib/db";
 import { verifyRequestSession } from "@/lib/mobile-auth";
+import { canEditExercise, EXERCISE_NOT_YOURS_MESSAGE } from "@/lib/exercise-ownership";
 import { can } from "@/lib/permissions";
 
 const VALID_SECTIONS: ExerciseSection[] = ["upper_push", "upper_pull", "lower_push", "lower_pull", "core", "cardio"];
@@ -78,6 +79,10 @@ export async function POST(request: NextRequest) {
 
   const cleanName = name.trim();
   const existing = typeof id === "string" && id.trim() ? findExerciseById(id) : undefined;
+  // Everyone can see every exercise, but a gym can change only the ones it added (S&C can change any).
+  if (existing && !canEditExercise(staffUser, existing)) {
+    return NextResponse.json({ success: false, message: EXERCISE_NOT_YOURS_MESSAGE }, { status: 403 });
+  }
 
   // Prevent duplicate names within the same section (ignoring case).
   const duplicate = findExercises().find(
@@ -102,6 +107,8 @@ export async function POST(request: NextRequest) {
     description:
       typeof description === "string" && description.trim() ? description.trim() : null,
     cues: typeof cues === "string" && cues.trim() ? cues.trim() : null,
+    // Added by the gym of the staff member who creates it; an edit never changes who owns it.
+    gymId: existing ? existing.gymId ?? null : staffUser.gymId ?? null,
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
   };

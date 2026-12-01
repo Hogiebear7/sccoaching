@@ -75,7 +75,7 @@ function PhoneFrame({ screen, theme, onOpen, compact = false }: { screen: AppScr
     // peeks in, which is what shows the row can be swiped. A fixed 220px at
     // sm: and up, matching the row widths set in AppScreensGrid (3 per row at
     // tablet width, 4 from lg:).
-    <div className={compact ? "w-full sm:w-[220px] sm:max-w-[220px] sm:flex-none" : "w-[72%] max-w-[280px] flex-none snap-center sm:w-[220px] sm:max-w-[220px]"}>
+    <div className="w-full sm:w-[220px] sm:max-w-[220px] sm:flex-none">
       <button
         type="button"
         onClick={onOpen}
@@ -181,7 +181,7 @@ function AppScreensGrid({ screens = APP_SCREENS, theme, compact = false }: { scr
           and runs to the screen edges (-mx-6 cancels the section's px-6; px-6 puts the first and last screens back on the gutter). */}
       <div className={`${compact ? "grid grid-cols-2 gap-3 sm:flex" : "-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-6 pb-2 [scrollbar-width:none] sm:mx-auto sm:max-w-[708px] sm:snap-none sm:flex-wrap sm:justify-center sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:max-w-[952px] [&::-webkit-scrollbar]:hidden"} sm:mx-auto sm:max-w-[708px] sm:flex-wrap sm:justify-center sm:gap-6 lg:max-w-[952px]`}>
         {screens.map((screen, i) => (
-          <div key={screen.label} className={compact && !HOME_PREVIEW.includes(screen.label) ? "max-sm:hidden" : undefined}>
+          <div key={screen.label} className={compact ? (HOME_PREVIEW.includes(screen.label) ? undefined : "max-sm:hidden") : "w-[72%] max-w-[280px] flex-none snap-center sm:w-auto sm:max-w-none"}>
             <PhoneFrame screen={screen} theme={theme} onOpen={() => setOpenIndex(i)} compact={compact} />
           </div>
         ))}

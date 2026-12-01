@@ -46,7 +46,19 @@ export function FaqExplorer({ groups }: { groups: readonly FaqGroup[] }) {
   const group = groups[active];
 
   return (
-    <section className="relative mx-auto grid max-w-6xl gap-10 px-6 pb-24 lg:grid-cols-[0.55fr_1.45fr] lg:gap-20 lg:pb-32">
+    <>
+    {/* Phone and tablet: every topic stacked under its own heading, nothing to switch between. */}
+    <section className="relative mx-auto max-w-6xl space-y-12 px-6 pb-24 lg:hidden">
+      {groups.map((g) => (
+        <div key={g.id} id={g.id} className="scroll-mt-20">
+          <h3 className="text-headline text-[28px] text-gold">{g.title}</h3>
+          <div className="mt-4">
+            <Accordion items={g.items} idPrefix={`faq-m-${g.id}`} />
+          </div>
+        </div>
+      ))}
+    </section>
+    <section className="relative mx-auto hidden max-w-6xl gap-10 px-6 pb-24 lg:grid lg:grid-cols-[0.55fr_1.45fr] lg:gap-20 lg:pb-32">
       <div role="tablist" aria-label="FAQ topics" aria-orientation="vertical" className="flex flex-wrap gap-2 lg:sticky lg:top-28 lg:grid lg:gap-1 lg:self-start">
         {groups.map((g, i) => {
           const isActive = i === active;
@@ -85,5 +97,6 @@ export function FaqExplorer({ groups }: { groups: readonly FaqGroup[] }) {
         </div>
       </div>
     </section>
+    </>
   );
 }

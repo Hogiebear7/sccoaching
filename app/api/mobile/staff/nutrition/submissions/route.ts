@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 
 import { findAllFoodSubmissions, findUserById } from "@/lib/db";
 import { verifyRequestSession } from "@/lib/mobile-auth";
+import { isPlatformLevelStaff, PLATFORM_ONLY_MESSAGE } from "@/lib/gym-scope";
 import { can } from "@/lib/permissions";
 
 export async function GET(request: NextRequest) {
@@ -15,6 +16,8 @@ export async function GET(request: NextRequest) {
   if (!can(staffUser.role, "foodCatalog.manage")) {
     return NextResponse.json({ success: false, message: "Staff access required." }, { status: 403 });
   }
+  // The shared food catalog is moderated by S&C's own staff and the platform operator, not by a tenant gym.
+  if (!isPlatformLevelStaff(staffUser)) return NextResponse.json({ success: false, message: PLATFORM_ONLY_MESSAGE }, { status: 403 });
 
   return NextResponse.json({ success: true, data: findAllFoodSubmissions() });
 }

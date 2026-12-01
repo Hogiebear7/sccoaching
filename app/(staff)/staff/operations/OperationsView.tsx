@@ -56,6 +56,7 @@ export function OperationsView({
   members,
   classes,
   jobRuns,
+  platformLevel,
   categories,
   deletedLabels,
   classTypes,
@@ -67,6 +68,8 @@ export function OperationsView({
   members: MemberOperationalSummary[];
   classes: ClassPressureSummary[];
   jobRuns: JobRunRecord[];
+  /** S&C's own staff and the platform operator: the only ones who see the platform-wide jobs and settings. */
+  platformLevel: boolean;
   categories: ClassCategoryRecord[];
   deletedLabels: Record<string, string>;
   classTypes: ClassTypeRow[];
@@ -185,7 +188,8 @@ export function OperationsView({
 
       {tab === "settings" ? (
         <div role="tabpanel" id="overview-panel-settings" aria-labelledby="overview-tab-settings" className="space-y-6">
-        {/* Background jobs */}
+        {/* Background jobs: platform-wide, so S&C's own staff and the platform operator only */}
+        {platformLevel ? (
         <div className="panel p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h3 className="text-lg font-semibold">Background jobs</h3>
@@ -246,15 +250,14 @@ export function OperationsView({
             </div>
           )}
         </div>
+        ) : null}
 
         {/* Class types */}
         <ClassTypesManager classTypes={classTypes} />
 
-        {/* Transactional email toggles */}
-        <EmailSettingsManager settings={emailSettings} />
-
-        {/* Readiness alert threshold */}
-        <ReadinessAlertSettingsManager settings={readinessAlertSettings} />
+        {/* Transactional email toggles and the readiness alert threshold apply to every gym: S&C's own staff and the platform operator only */}
+        {platformLevel ? <EmailSettingsManager settings={emailSettings} /> : null}
+        {platformLevel ? <ReadinessAlertSettingsManager settings={readinessAlertSettings} /> : null}
         </div>
       ) : null}
     </div>

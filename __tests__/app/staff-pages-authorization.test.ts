@@ -49,6 +49,7 @@ const h = vi.hoisted(() => ({
   findProfileByUserId: vi.fn(),
   findMembersAndStaff: vi.fn(),
   findMembershipPackages: vi.fn(),
+  findMembershipCategories: vi.fn(() => []),
   findSubscriptionByUserId: vi.fn(),
   findMembers: vi.fn(),
   findAttendanceWatchlist: vi.fn(),

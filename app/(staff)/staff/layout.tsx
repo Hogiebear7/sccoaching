@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import Link from "next/link";
 import { findGymById, findGymBySlug, findProfileByUserId, findUserById } from "@/lib/db";
+import { isPlatformLevelStaff } from "@/lib/gym-scope";
 import { gymSearchCode } from "@/lib/gym-search-code";
 import { PRIMARY_GYM_SLUG } from "@/lib/primary-gym";
 import { can, NAV_CAPABILITY, STAFF_ROLE_LABEL, type Capability, type StaffRole } from "@/lib/permissions";
@@ -32,6 +33,8 @@ interface StaffNavItem {
   capability: Capability;
   icon: AdminIconName;
   hint: string;
+  /** Shown only to S&C's own staff and the platform operator (platform-wide things). */
+  platformOnly?: boolean;
 }
 
 interface StaffNavSection {
@@ -58,7 +61,7 @@ const navSections: StaffNavSection[] = [
       { label: "Workouts",   href: "/staff/workouts",   capability: NAV_CAPABILITY["/staff/workouts"], icon: "workouts", hint: "Workout templates" },
       // The standalone "Exercises" destination (hand-curated section list) still exists at /staff/exercises for staff who already know it's there, but it's no longer a first-class
       // nav item: Exercise Library is the one exercise-related destination the sidebar surfaces.
-      { label: "Exercise Library", href: "/staff/exercise-library", capability: NAV_CAPABILITY["/staff/exercise-library"], icon: "library", hint: "Exercises, demos and cues" },
+      { label: "Exercise Library", href: "/staff/exercise-library", capability: NAV_CAPABILITY["/staff/exercise-library"], icon: "library", hint: "Exercises, demos and cues", platformOnly: true },
     ],
   },
   {
@@ -89,7 +92,7 @@ const navSections: StaffNavSection[] = [
   {
     title: "To review",
     items: [
-      { label: "Food Reviews", href: "/staff/nutrition-submissions", capability: NAV_CAPABILITY["/staff/nutrition-submissions"], icon: "food", hint: "Foods members submitted" },
+      { label: "Food Reviews", href: "/staff/nutrition-submissions", capability: NAV_CAPABILITY["/staff/nutrition-submissions"], icon: "food", hint: "Foods members submitted", platformOnly: true },
       { label: "Community reports", href: "/staff/community-reports", capability: NAV_CAPABILITY["/staff/community-reports"], icon: "flag", hint: "Reported comments and posts" },
       { label: "Gym community", href: "/staff/gym-community", capability: NAV_CAPABILITY["/staff/gym-community"], icon: "flag", hint: "Reports in your gym's community and groups" },
       // TRIAL-ONLY — see docs/bug-reports.md.
@@ -119,7 +122,7 @@ export default async function StaffLayout({ children }: { children: ReactNode })
     .map((section) => ({
       title: section.title,
       items: section.items
-        .filter((item) => can(user.role, item.capability))
+        .filter((item) => can(user.role, item.capability) && (!item.platformOnly || isPlatformLevelStaff(user)))
         .map(({ label, href, icon, hint }) => ({ label, href, icon, hint })),
     }))
     .filter((section) => section.items.length > 0);
