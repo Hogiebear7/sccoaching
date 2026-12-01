@@ -21,6 +21,7 @@ import { resetRateLimits } from "@/lib/rate-limit";
 const h = vi.hoisted(() => ({
   findUserByEmail: vi.fn(),
   findGymBySlug: vi.fn(),
+  findGyms: vi.fn(() => []),
   createUserWithRole: vi.fn(),
   createGym: vi.fn(),
   setUserGymId: vi.fn(),

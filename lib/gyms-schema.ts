@@ -125,6 +125,8 @@ export interface GymRecord {
   /** Free-text — was CONTACT_INFO.location in lib/content.ts. Not used for
       search/distance; latitude/longitude are. */
   addressLine: string;
+  /** The Irish postcode, written like "A65 F4E2" (optional). Helps place the gym on the map and is shown with the address. */
+  eircode?: string | null;
   /** Null until geocoded (self-serve signup) or hand-entered (the seed
       script, for gym #1) — see the nearby-search route for how a gym with
       no coordinates yet is simply excluded rather than erroring. */

@@ -1,4 +1,3 @@
-import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 
 import {
@@ -7,8 +6,10 @@ import {
   findGymBySlug,
   findUserByEmail,
   setUserGymId,
+  findGyms,
 } from "@/lib/db";
 import { checkClientRateLimit } from "@/lib/client-ip";
+import { newGymId } from "@/lib/gym-search-code";
 import type { GymRecord } from "@/lib/gyms-schema";
 import { hashPassword, validatePasswordStrength } from "@/lib/password";
 import { STAFF_SESSION_LIFETIME_MS, signSession } from "@/lib/session";
@@ -105,7 +106,7 @@ export async function POST(request: Request) {
 
   const now = new Date().toISOString();
   const gym: GymRecord = {
-    id: randomUUID(),
+    id: newGymId(findGyms()),
     slug,
     name: gymName.trim(),
     tagline: null,
