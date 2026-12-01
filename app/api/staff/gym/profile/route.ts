@@ -6,7 +6,7 @@ import { geocodeAddress } from "@/lib/gym-geocode";
 import { readGymProfile } from "@/lib/gym-profile";
 import { resolveStaffTenantRequest } from "@/lib/tenant-request";
 
-// PUT /api/staff/gym/profile { tagline, description, contactEmail, addressLine } — a gym's own owner or admin sets its public details and where member replies go (any email
+// PUT /api/staff/gym/profile { tagline, description, contactEmail, contactPhone, hideContactEmail, hideContactPhone, addressLine } — a gym's own owner or admin sets its public details and where member replies go (any email
 // address, Gmail included). The gym is always the acting staff member's own (from their account, never the request). A new address is looked up on the map; if it cannot be
 // found the gym is kept without coordinates and told to add the town, rather than keeping coordinates that no longer match.
 export async function PUT(request: NextRequest) {
@@ -38,7 +38,7 @@ export async function PUT(request: NextRequest) {
 
   // The gym may have changed while the map lookup ran: apply the details to the gym as it is now.
   const fresh = findGymById(gym.id) ?? gym;
-  saveGym({ ...fresh, tagline: p.tagline, description: p.description, contactEmail: p.contactEmail, addressLine: p.addressLine, latitude, longitude, updatedAt: new Date().toISOString() });
+  saveGym({ ...fresh, tagline: p.tagline, description: p.description, contactEmail: p.contactEmail, contactPhone: p.contactPhone, hideContactEmail: p.hideContactEmail, hideContactPhone: p.hideContactPhone, addressLine: p.addressLine, latitude, longitude, updatedAt: new Date().toISOString() });
   return NextResponse.json({
     success: true,
     message: located ? "Saved." : "Saved, but we could not find that address on the map. Add the town or county, then save again.",

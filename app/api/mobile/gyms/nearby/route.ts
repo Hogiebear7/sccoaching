@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { findGyms } from "@/lib/db";
+import { publicContact } from "@/lib/gym-profile";
 import { verifyRequestSession } from "@/lib/mobile-auth";
 import { PRIMARY_GYM_SLUG } from "@/lib/primary-gym";
 
@@ -77,8 +78,8 @@ export async function GET(request: NextRequest) {
       slug: g.slug,
       name: g.name,
       tagline: g.tagline,
-      contactEmail: g.contactEmail,
-      contactPhone: g.contactPhone,
+      // Only what the gym has chosen to show (at least one of the two always is): lib/gym-profile.ts publicContact.
+      ...publicContact(g),
       addressLine: g.addressLine,
       distanceKm: haversineKm(lat, lng, g.latitude!, g.longitude!),
       recommended: false,
