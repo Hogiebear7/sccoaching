@@ -29,6 +29,8 @@ export interface StaffShellUser {
   email: string;
   role: string;
   initials: string;
+  /** The gym's code (like 1a2b-3c4d) that people type into the app to find the gym. Every staff member of the gym sees it. */
+  gymCode?: string;
 }
 
 function isCurrent(pathname: string, href: string) {
@@ -84,6 +86,27 @@ function Brand() {
   );
 }
 
+// The gym's code, with a button that copies it, so any staff member can share it without opening Gym setup.
+function GymCodeButton({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        void navigator.clipboard?.writeText(code).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }).catch(() => undefined);
+      }}
+      className="mt-2 flex w-full items-center justify-between gap-2 rounded-lg border border-white/[0.1] px-3 py-2 text-left hover:bg-white/[0.05]"
+      aria-label={`Gym code ${code}. Copy it.`}
+    >
+      <span className="min-w-0">
+        <span className="block text-[11px] uppercase tracking-[0.12em] text-white/50">Gym code</span>
+        <span className="block font-mono text-[14px] font-semibold tracking-wider text-white">{code}</span>
+      </span>
+      <span className="shrink-0 text-[12px] font-medium text-[#c6a15b]">{copied ? "Copied" : "Copy"}</span>
+    </button>
+  );
+}
+
 function UserCard({ user }: { user: StaffShellUser }) {
   return (
     <div className="border-t border-white/[0.08] p-3">
@@ -96,6 +119,7 @@ function UserCard({ user }: { user: StaffShellUser }) {
           <p className="truncate text-[12px] text-white/55">{user.role}</p>
         </div>
       </div>
+      {user.gymCode ? <GymCodeButton code={user.gymCode} /> : null}
     </div>
   );
 }
