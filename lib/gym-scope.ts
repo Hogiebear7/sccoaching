@@ -100,3 +100,11 @@ export function catalogScopesMatch(a: MoneyRecordOwnerGym, b: MoneyRecordOwnerGy
   if (a.scope === "gym" && b.scope === "gym") return (a.gymId ?? null) === (b.gymId ?? null);
   return true;
 }
+
+// Platform-wide things (the background jobs, the email and readiness-alert settings that apply to everyone, and moderation of the shared food catalog) belong to S&C's own staff and
+// the platform operator. A tenant gym's staff never see them and cannot change them, whatever their role (owner decision 2026-12-01: a new gym is completely separate from S&C).
+export function isPlatformLevelStaff(user: { role?: string | null; gymId?: string | null }): boolean {
+  return user.role === "platform_operator" || !user.gymId;
+}
+
+export const PLATFORM_ONLY_MESSAGE = "That setting belongs to the platform team. Your gym's own settings are on the Gym setup page.";
