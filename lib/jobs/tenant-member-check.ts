@@ -27,7 +27,7 @@ export const tenantMemberCheckJob: JobDefinition = {
       // The first-week check looks at the members the gym has on the day (not the period's busiest day): the gym has just started and may still be importing. The busiest-day rule is for
       // the monthly plan (lib/tenant-pricing.ts) and takes over from the first renewal.
       const count = findMembersInGym(gym.id).length;
-      const outcome = memberCheckOutcome(billing, count, now);
+      const outcome = memberCheckOutcome(billing, { live: count, peak: Math.max(billing.memberHighWater?.peak ?? 0, 0) }, now);
       if (outcome.kind !== "set") continue;
 
       const fresh = findGymById(gym.id);
@@ -41,13 +41,14 @@ export const tenantMemberCheckJob: JobDefinition = {
       const { title, body } = memberCheckMessage(outcome.notify, {
         declared: billing.declaredMembers,
         count: outcome.check.count ?? count,
+        source: outcome.check.source,
         paidMax: paidMax !== null && Number.isFinite(paidMax) ? paidMax : null,
         requiredLabel: bandLabel(outcome.check.requiredBand),
         lockAt: outcome.check.lockAt,
       });
       const admins = findStaffUsers().filter((u) => !u.archivedAt && (u.role === "admin" || u.role === "admin_manager") && u.gymId === gym.id);
       for (const admin of admins) {
-        const key = `tenant-member-check:${gym.id}:${outcome.notify}`;
+        const key = `tenant-member-check:${gym.id}:${outcome.notify}:${outcome.check.warnedAt ?? now.toISOString().slice(0, 7)}`;
         if (findNotificationByDedupeKey(admin.id, key)) continue;
         createNotification({ id: randomUUID(), userId: admin.id, type: "tenant_plan_notice", title, body, readAt: null, linkHref: "/staff/gym-setup#subscription-heading", dedupeKey: key, createdAt: now.toISOString() });
         await sendEmail({

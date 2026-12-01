@@ -34,12 +34,19 @@ export interface GymPlatformBilling {
 
 /** The first-week member-count check (lib/tenant-member-check.ts). "ok" and "resolved" are final; "warned" has a deadline (lockAt); "locked" pauses the gym until it moves up. */
 export interface GymMemberCheck {
-  status: "ok" | "warned" | "locked" | "resolved";
+  /** "watching" is the first week in progress (the day-6 reading is kept); "ok" and "resolved" are quiet; "warned" has a deadline (lockAt); "locked" pauses the gym until it moves up. */
+  status: "watching" | "ok" | "warned" | "locked" | "resolved";
   checkedAt: string;
   count?: number;
   requiredBand?: "b50" | "b100" | "b150" | "b300" | "b500" | "b501";
   warnedAt?: string;
   lockAt?: string;
+  /** First week: whether the gym was over the line on day 6 (it is warned if still over on day 7, or on day 8 when it was over on day 6). */
+  day6High?: boolean;
+  /** Where a warning came from: the first-week check or the monthly check of a yearly plan. */
+  source?: "first-week" | "yearly";
+  /** Yearly plans: the month (YYYY-MM) of the last monthly check, so each month is checked once. */
+  yearlyCheckedMonth?: string;
 }
 
 /** A tenant's own look. Both fields null = the S&C default (see lib/gym-branding.ts). */

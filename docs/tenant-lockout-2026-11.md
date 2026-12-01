@@ -100,3 +100,7 @@ Owner decisions: a gym is asked how many members it has when it subscribes, and 
 - **Stored:** `GymRecord.pendingDeclaredMembers` (until the first payment), then `platformBilling.declaredMembers` and `platformBilling.memberCheck`. All optional.
 
 **Monthly rule (owner decision 2026-12-01):** the period's peak (`memberHighWater.peak`) is the highest count that held on two days in a row (the smaller of today's and yesterday's daily count), so a one-day spike does not move a gym up a band. The first-week check above is different: it uses the members the gym has on the day. A second record on the same day is ignored.
+
+**First week, refined (owner decision 2026-12-01):** the first-week check reads the real count on day 6, 7 and 8 after the first payment. Over the line on day 7 -> warned. Over on day 6 but not day 7 -> read again on day 8: still over -> warned, otherwise carries on as normal. Not over on day 6 or 7 -> fine. A gym not read on day 6 is judged on the first day it is read from day 7.
+
+**Yearly plans:** once a month, on the day of the month the gym first paid (from the second month), the year's peak (highest count that held two days in a row) is compared with the band it pays for. In a higher band -> the same warning (7 days, then paused); moving up charges the prorated difference for the rest of the year and the renewal date does not change. Taking members off does not clear it. `memberCheck.source` records which check raised a warning; `yearlyCheckedMonth` limits the check to once a month.

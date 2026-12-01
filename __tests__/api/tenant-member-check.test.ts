@@ -83,16 +83,47 @@ describe("the rules", () => {
     for (const bad of [-1, 1.5, 100001, "170", null, undefined, NaN]) expect(validDeclaredMembers(bad)).toBe(false);
   });
 
-  it("checks once after 7 days, never before", () => {
+  describe("the first week: readings on day 6, 7 and 8", () => {
     const first = "2026-12-01T10:00:00.000Z";
-    const billing: GymPlatformBilling = { paidThrough: "2099-01-01", firstPaidAt: first, band: "b50", declaredMembers: 50 };
-    expect(memberCheckOutcome(billing, 200, new Date("2026-12-07T10:00:00.000Z")).kind).toBe("none");
-    const warned = memberCheckOutcome(billing, 120, new Date("2026-12-08T10:00:01.000Z"));
-    expect(warned.kind === "set" && warned.check.status).toBe("warned");
-    expect(warned.kind === "set" && warned.check.requiredBand).toBe("b150");
-    expect(warned.kind === "set" && new Date(warned.check.lockAt!).getTime() - new Date(warned.check.warnedAt!).getTime()).toBe(7 * DAY_MS);
-    const fine = memberCheckOutcome(billing, 55, new Date("2026-12-08T10:00:01.000Z"));
-    expect(fine.kind === "set" && fine.check.status).toBe("ok");
+    const at = (day: number) => new Date(new Date(first).getTime() + day * DAY_MS + 60_000);
+    const base: GymPlatformBilling = { paidThrough: "2099-01-01", firstPaidAt: first, band: "b50", declaredMembers: 50 };
+    const run = (billing: GymPlatformBilling, live: number, day: number) => memberCheckOutcome(billing, { live, peak: live }, at(day));
+    const withState = (check: NonNullable<GymPlatformBilling["memberCheck"]>): GymPlatformBilling => ({ ...base, memberCheck: check });
+
+    it("does nothing before day 6", () => {
+      for (const day of [0, 3, 5]) expect(run(base, 200, day).kind).toBe("none");
+    });
+
+    it("notes the day-6 reading and does not warn on it", () => {
+      const high = run(base, 120, 6);
+      expect(high).toMatchObject({ kind: "set", check: { status: "watching", day6High: true }, notify: null });
+      const low = run(base, 55, 6);
+      expect(low).toMatchObject({ kind: "set", check: { status: "watching", day6High: false }, notify: null });
+    });
+
+    it("warns on day 7 whenever the gym is over the line, whatever day 6 said", () => {
+      const afterHigh = run(withState({ status: "watching", checkedAt: first, day6High: true }), 120, 7);
+      expect(afterHigh).toMatchObject({ kind: "set", check: { status: "warned", requiredBand: "b150", source: "first-week" }, notify: "warned" });
+      const afterLow = run(withState({ status: "watching", checkedAt: first, day6High: false }), 120, 7);
+      expect(afterLow).toMatchObject({ kind: "set", check: { status: "warned" }, notify: "warned" });
+    });
+
+    it("high on day 6 but not on day 7: waits and reads once more on day 8", () => {
+      const watching = withState({ status: "watching", checkedAt: first, day6High: true });
+      expect(run(watching, 55, 7).kind).toBe("none"); // not high on day 7: nothing yet
+      expect(run(watching, 120, 8)).toMatchObject({ kind: "set", check: { status: "warned" }, notify: "warned" }); // high again on day 8
+      expect(run(watching, 55, 8)).toMatchObject({ kind: "set", check: { status: "ok" }, notify: null }); // not high on day 7 or 8: carries on as normal
+    });
+
+    it("not high on day 6 or day 7: fine straight away", () => {
+      const watching = withState({ status: "watching", checkedAt: first, day6High: false });
+      expect(run(watching, 55, 7)).toMatchObject({ kind: "set", check: { status: "ok" }, notify: null });
+    });
+
+    it("a gym that was not read on day 6 (a missed day) is judged on the day it is first read from day 7", () => {
+      expect(run(base, 120, 9)).toMatchObject({ kind: "set", check: { status: "warned" } });
+      expect(run(base, 55, 9)).toMatchObject({ kind: "set", check: { status: "ok" } });
+    });
   });
 
   it("a gym that never said how many members it has is never checked", () => {
@@ -117,6 +148,38 @@ describe("the rules", () => {
     expect(moved).toMatchObject({ kind: "set", check: { status: "resolved" } });
     // Taking members off does not clear it: the count is the busiest day of the period, which the job passes in.
     expect(memberCheckOutcome(lockedBilling, 120, new Date("2026-12-17T10:00:00.000Z"))).toMatchObject({ kind: "set", check: { status: "locked" } });
+  });
+});
+
+describe("yearly plans: a monthly check on the day of the month the gym first paid", () => {
+  const first = "2026-12-01T10:00:00.000Z";
+  const yearly: GymPlatformBilling = { paidThrough: "2027-12-01", firstPaidAt: first, band: "b50", interval: "year", declaredMembers: 50, memberCheck: { status: "ok", checkedAt: first } };
+
+  it("warns when the year's busiest two-days-in-a-row count is in a bigger band, and moving up resolves it", () => {
+    const march = new Date("2027-03-01T12:00:00.000Z");
+    const out = memberCheckOutcome(yearly, { live: 40, peak: 120 }, march);
+    expect(out).toMatchObject({ kind: "set", check: { status: "warned", requiredBand: "b150", source: "yearly", count: 120 }, notify: "warned" });
+    const warned = (out as { check: NonNullable<GymPlatformBilling["memberCheck"]> }).check;
+    // Taking members off does not clear a yearly warning: it is the year's peak.
+    expect(memberCheckOutcome({ ...yearly, memberCheck: warned }, { live: 40, peak: 120 }, new Date("2027-03-02T12:00:00.000Z"))).toMatchObject({ kind: "set", check: { status: "warned" } });
+    // Moving up fixes it.
+    expect(memberCheckOutcome({ ...yearly, band: "b150", memberCheck: warned }, { live: 40, peak: 120 }, new Date("2027-03-02T12:00:00.000Z"))).toMatchObject({ kind: "set", check: { status: "resolved" } });
+    // And it is paused if the 7 days pass.
+    expect(memberCheckOutcome({ ...yearly, memberCheck: warned }, { live: 40, peak: 120 }, new Date("2027-03-09T12:00:00.000Z"))).toMatchObject({ kind: "set", check: { status: "locked" }, notify: "locked" });
+  });
+
+  it("checks once a month, only from the day of the month it first paid, and not in the first month", () => {
+    expect(memberCheckOutcome(yearly, { live: 40, peak: 120 }, new Date("2026-12-20T12:00:00.000Z")).kind).toBe("none"); // first month
+    expect(memberCheckOutcome({ ...yearly, firstPaidAt: "2026-12-15T10:00:00.000Z" }, { live: 40, peak: 120 }, new Date("2027-03-10T12:00:00.000Z")).kind).toBe("none"); // before the 15th
+    const quiet = memberCheckOutcome(yearly, { live: 40, peak: 45 }, new Date("2027-03-01T12:00:00.000Z"));
+    expect(quiet).toMatchObject({ kind: "set", check: { status: "ok", yearlyCheckedMonth: "2027-03" }, notify: null });
+    const done = (quiet as { check: NonNullable<GymPlatformBilling["memberCheck"]> }).check;
+    expect(memberCheckOutcome({ ...yearly, memberCheck: done }, { live: 40, peak: 120 }, new Date("2027-03-20T12:00:00.000Z")).kind).toBe("none"); // already checked this month
+    expect(memberCheckOutcome({ ...yearly, memberCheck: done }, { live: 40, peak: 120 }, new Date("2027-04-01T12:00:00.000Z"))).toMatchObject({ kind: "set", check: { status: "warned" } });
+  });
+
+  it("does not apply to monthly plans", () => {
+    expect(memberCheckOutcome({ ...yearly, interval: "month" }, { live: 40, peak: 120 }, new Date("2027-03-01T12:00:00.000Z")).kind).toBe("none");
   });
 });
 
@@ -223,7 +286,7 @@ describe("the daily check", () => {
     let check = fx.db.findGymById(GYM_B)?.platformBilling?.memberCheck;
     expect(check?.status).toBe("warned");
     expect(check?.requiredBand).toBe("b100");
-    const note = fx.db.findNotificationByDedupeKey(fx.adminB.id, `tenant-member-check:${GYM_B}:warned`);
+    const note = fx.db.findNotificationByDedupeKey(fx.adminB.id, `tenant-member-check:${GYM_B}:warned:${check?.warnedAt}`);
     expect(note?.body).toContain("info@sandccoaching.com");
     expect(note?.body).toMatch(/renewal date does not change/);
 
