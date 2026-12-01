@@ -36,7 +36,7 @@ export function readDomainInput(input: unknown): { domain: string; error: null }
   value = value.replace(/^www\./, "").replace(/\.$/, "");
   if (!value) return { domain: null, error: "Type the domain you own, for example theirgym.ie." };
   if (FREE_MAIL_DOMAINS.has(value)) {
-    return { domain: null, error: `${value} is a free email service, so we cannot send from it. Use a domain you own (like theirgym.ie), or keep the standard setup, where emails are sent in your gym's name and replies come to your contact email.` };
+    return { domain: null, error: `${value} is a free email service, so we cannot send from it. Use a domain you own (like theirgym.ie), or keep the standard setup, where emails are sent in your gym's name and replies come to the email address you choose under Your gym's details (a Gmail address is fine for that).` };
   }
   if (!DOMAIN_RE.test(value)) return { domain: null, error: "That does not look like a domain. Use something like theirgym.ie." };
   return { domain: value, error: null };

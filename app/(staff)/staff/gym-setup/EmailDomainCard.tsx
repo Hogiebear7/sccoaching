@@ -51,7 +51,7 @@ export function EmailDomainCard({ initial, gymName, contactEmail }: { initial: D
   return (
     <div className={box}>
       <p className="text-sm text-zinc-300">
-        Your emails (bookings, reminders, invites) are sent in your gym&apos;s name, <strong>{gymName}</strong>. When a member replies, it goes to <strong>{contactEmail || "your contact email"}</strong>.
+        Your emails (bookings, reminders, invites) are sent in your gym&apos;s name, <strong>{gymName}</strong>. When a member replies, it goes to <strong>{contactEmail || "your contact email"}</strong>. To change where replies go, edit it under <a href="#profile-heading" className="underline underline-offset-2 hover:text-zinc-100">Your gym&apos;s details</a>; any address works, Gmail included.
       </p>
 
 
@@ -60,7 +60,7 @@ export function EmailDomainCard({ initial, gymName, contactEmail }: { initial: D
           {!view.domain ? (
             <div className="space-y-3">
               <p className="text-xs leading-relaxed text-zinc-400">
-                Want emails to come from your own address? Type the domain you own (for example yourgym.ie). You need to be able to add a few records where you bought it. A free address such as Gmail cannot be used.
+                Want emails to be sent from your own address, like hello@yourgym.ie? Type the website domain you own (for example yourgym.ie). You need to be able to add a few records where you bought it. A free address such as Gmail cannot be used to send from, but it works fine for replies (see above).
               </p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="text-xs font-medium text-zinc-300">
