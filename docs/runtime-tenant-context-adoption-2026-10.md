@@ -1,6 +1,6 @@
 # Runtime tenant context: adoption status (2026-10-07)
 
-**Status:** partially adopted. **This is not a full migration.** Twenty-eight routes derive their tenant through
+**Status:** partially adopted. **This is not a full migration.** Twenty-nine routes derive their tenant through
 `lib/tenant-request.ts` at runtime. The other 221 routes still rely on the existing `sameGym` family of checks, which are
 tested route by route but are not funnelled through one boundary.
 
@@ -37,6 +37,7 @@ route's one 404 never confirms that a guessed id exists elsewhere.
 | `staff/members/bulk-tier` | tenant-staff | session, then `loadTenantUser` for every target |
 | `staff/members/[userId]/subscription` | tenant-staff | session, then `loadTenantUser` for the target |
 | `staff/gym/branding` | own-tenant | session and capability; the gym is always the caller's own, never a client id (added 2026-11-25) |
+| `staff/gym/profile` | own-tenant | session and capability; the gym is the caller's own, never a client id; blocked while locked (added 2026-12-01) |
 | `staff/gym/subscription` | own-tenant | session and capability; the gym is the caller's own; allowed while locked so a gym can pay to unlock (added 2026-11-25) |
 | `staff/gym/ai-topup` | own-tenant | session and capability; the gym is the caller's own; blocked while locked (added 2026-11-30, off unless TENANT_AI_TOPUP_ENABLED) |
 | `staff/members/[userId]/ai-pause` | tenant-staff | session, then `loadTenantUser` for the target (added 2026-10-27) |

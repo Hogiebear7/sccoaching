@@ -4,7 +4,8 @@ import { gymAiUsage } from "@/lib/ai-gym-cap";
 import { aiTopUpEnabled, topUpExpiresAt } from "@/lib/ai-topup";
 import { findClasses, findGymById, findMembersInGym, findStaffUsers } from "@/lib/db";
 import { resolveBranding } from "@/lib/gym-branding";
-import { domainStateText, gymMayUseCustomEmailDomain } from "@/lib/gym-email-domain";
+import { getConfiguredEmailFrom } from "@/lib/app-config";
+import { bareAddress, domainStateText, gymMayUseCustomEmailDomain } from "@/lib/gym-email-domain";
 import { requireStaffPage } from "@/lib/staff-auth";
 import { tenantAccess } from "@/lib/tenant-billing";
 import { canExtendDraft, draftCountdownText, draftExpiresAt, draftIdleHoursFromEnv } from "@/lib/gym-draft-expiry";
@@ -13,6 +14,7 @@ import { SaveSetupCard } from "./SaveSetupCard";
 import { BAND_RULE_TEXT, bandLabel, tenantPriceMap } from "@/lib/tenant-pricing";
 import { tenantSubscriptionConfigured } from "@/lib/tenant-subscription";
 import { BrandingForm } from "./BrandingForm";
+import { GymProfileCard } from "./GymProfileCard";
 import { EmailDomainCard } from "./EmailDomainCard";
 import { SubscriptionCard } from "./SubscriptionCard";
 import { TopUpCard } from "./TopUpCard";
@@ -42,15 +44,16 @@ export default async function StaffGymSetupPage({ searchParams }: { searchParams
   const topUpValidUntil = aiTopUpEnabled() && gymIsLive(gym) && gym.platformBilling?.stripeCustomerId ? topUpExpiresAt(gym.platformBilling.firstPaidAt ?? gym.createdAt, new Date().getTime()) : null;
   const dayText = (iso: string) => new Date(iso).toLocaleDateString("en-IE", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Dublin" });
 
-  const steps: { done: boolean; title: string; detail: string }[] = [
-    { done: resolved.custom, title: "Add your logo and accent colour", detail: "Your members see these in the app and on the website. Until you set them, they see the S&C look." },
-    { done: Boolean(gym.tagline && gym.description), title: "Write your gym's tagline and description", detail: "Shown in the gym directory once you are approved." },
-    { done: gym.latitude !== null && gym.longitude !== null, title: "Confirm your address on the map", detail: "Needed so members nearby can find you. Contact the platform team if your address does not locate." },
+  // Each step links to where it is done: a section further down this page, or the staff page for it. The approval step is the platform team's, so it has no link.
+  const steps: { done: boolean; title: string; detail: string; href?: string; cta?: string }[] = [
+    { done: resolved.custom, title: "Add your logo and accent colour", detail: "Your members see these in the app and on the website. Until you set them, they see the S&C look.", href: "#branding-heading", cta: "Add logo and colour" },
+    { done: Boolean(gym.tagline && gym.description), title: "Write your gym's tagline and description", detail: "Shown in the gym directory once you are approved.", href: "#profile-heading", cta: "Write them" },
+    { done: gym.latitude !== null && gym.longitude !== null, title: "Confirm your address on the map", detail: "Needed so members nearby can find you. Enter it below and we place it on the map.", href: "#profile-heading", cta: "Enter address" },
     { done: gym.status === "active", title: "Get approved for the directory", detail: gym.status === "pending" ? "Your gym is waiting for approval. You can set everything up in the meantime." : gym.status === "suspended" ? "Your listing is paused. Contact the platform team." : "You are listed." },
-    { done: classCount > 0, title: "Create your first class", detail: "Staff area, Classes." },
-    { done: staffCount > 1, title: "Invite your coaches", detail: "Staff area, Staff. Give each coach the role that fits what they should see." },
-    { done: memberCount > 0, title: "Invite your first members", detail: "Staff area, Invites, or share your gym's invite link." },
-    { done: billing.state === "active" && Boolean(gym.platformBilling), title: "Platform subscription paid", detail: gym.platformBilling ? "Your S&C platform subscription is up to date." : "Subscribe below (or use the payment link the platform team sends you)." },
+    { done: classCount > 0, title: "Create your first class", detail: "Add a class members can book.", href: "/staff/classes", cta: "Open classes" },
+    { done: staffCount > 1, title: "Invite your coaches", detail: "Give each coach the role that fits what they should see.", href: "/staff/staff-users", cta: "Open staff" },
+    { done: memberCount > 0, title: "Invite your first members", detail: "Send invites by email, or share your gym's invite link.", href: "/staff/members", cta: "Open members" },
+    { done: billing.state === "active" && Boolean(gym.platformBilling), title: "Platform subscription paid", detail: gym.platformBilling ? "Your S&C platform subscription is up to date." : "Subscribe below (or use the payment link the platform team sends you).", href: "#subscription-heading", cta: gym.platformBilling ? "View subscription" : "Subscribe" },
   ];
   const doneCount = steps.filter((s) => s.done).length;
   const params = await searchParams;
@@ -92,23 +95,41 @@ export default async function StaffGymSetupPage({ searchParams }: { searchParams
       ) : null}
 
       <ol className="space-y-2" aria-label="Setup checklist">
-        {steps.map((s) => (
-          <li key={s.title} className="flex gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
-            <span aria-hidden="true" className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${s.done ? "bg-emerald-400 text-emerald-950" : "border border-white/25 text-transparent"}`}>
-              ✓
-            </span>
-            <span>
-              <span className="block text-sm font-medium text-zinc-100">
-                {s.title}
-                <span className="sr-only">{s.done ? " (done)" : " (not done yet)"}</span>
+        {steps.map((s) => {
+          const body = (
+            <>
+              <span aria-hidden="true" className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${s.done ? "bg-emerald-400 text-emerald-950" : "border border-white/25 text-transparent"}`}>
+                ✓
               </span>
-              <span className="block text-xs text-zinc-400">{s.detail}</span>
-            </span>
-          </li>
-        ))}
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium text-zinc-100">
+                  {s.title}
+                  <span className="sr-only">{s.done ? " (done)" : " (not done yet)"}</span>
+                </span>
+                <span className="block text-xs text-zinc-400">{s.detail}</span>
+              </span>
+              {s.href ? (
+                <span aria-hidden="true" className="ml-auto shrink-0 self-center text-xs font-semibold text-gold">
+                  {s.done ? "Edit" : s.cta ?? "Open"} →
+                </span>
+              ) : null}
+            </>
+          );
+          return (
+            <li key={s.title}>
+              {s.href ? (
+                <Link href={s.href} className="flex gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 transition-colors hover:border-white/25 hover:bg-white/[0.06]">
+                  {body}
+                </Link>
+              ) : (
+                <div className="flex gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">{body}</div>
+              )}
+            </li>
+          );
+        })}
       </ol>
 
-      <section aria-labelledby="subscription-heading" className="space-y-3">
+      <section aria-labelledby="subscription-heading" className="scroll-mt-20 space-y-3">
         <h2 id="subscription-heading" className="text-base font-semibold text-zinc-50">Platform subscription</h2>
         <SubscriptionCard
           enabled={tenantSubscriptionConfigured()}
@@ -140,16 +161,24 @@ export default async function StaffGymSetupPage({ searchParams }: { searchParams
         </section>
       ) : null}
 
+      <section id="profile-heading" aria-labelledby="profile-title" className="scroll-mt-20 space-y-2">
+        <h2 id="profile-title" className="text-base font-semibold text-zinc-50">Your gym&apos;s details</h2>
+        <GymProfileCard
+          initial={{ tagline: gym.tagline ?? "", description: gym.description ?? "", contactEmail: gym.contactEmail, addressLine: gym.addressLine, located: gym.latitude !== null && gym.longitude !== null }}
+        />
+      </section>
+
       <section aria-labelledby="email-heading" className="space-y-2">
         <h2 id="email-heading" className="text-base font-semibold text-zinc-50">Where your emails come from</h2>
         <EmailDomainCard
           gymName={gym.name}
           contactEmail={gym.contactEmail}
+          sendingAddress={bareAddress(getConfiguredEmailFrom() || "onboarding@resend.dev")}
           initial={{ allowed: gymMayUseCustomEmailDomain(gym), domain: gym.emailDomain ?? null, ...domainStateText(gym.emailDomain) }}
         />
       </section>
 
-      <section aria-labelledby="branding-heading" className="space-y-3">
+      <section aria-labelledby="branding-heading" className="scroll-mt-20 space-y-3">
         <h2 id="branding-heading" className="text-base font-semibold text-zinc-50">Logo and accent colour</h2>
         <BrandingForm initialAccent={gym.branding?.accentColor ?? ""} initialLogo={gym.branding?.logoUrl ?? ""} initialBackground={gym.branding?.logoBackground ?? "dark"} gymName={gym.name} />
       </section>
