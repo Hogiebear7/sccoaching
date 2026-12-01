@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { findGyms } from "@/lib/db";
+import { withPrimaryGym } from "@/lib/primary-gym";
 import { publicContact } from "@/lib/gym-profile";
 import { findGymBySearchCode, readSearchCode } from "@/lib/gym-search-code";
 import { verifyRequestSession } from "@/lib/mobile-auth";
@@ -22,7 +23,7 @@ export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   if (!readSearchCode(code)) return NextResponse.json({ success: false, message: "A gym code has 8 characters, like 1a2b-3c4d." }, { status: 400 });
 
-  const gym = findGymBySearchCode(findGyms().filter((g) => g.status === "active" && g.acceptingNewEnquiries !== false), code);
+  const gym = findGymBySearchCode(withPrimaryGym(findGyms()).filter((g) => g.status === "active" && g.acceptingNewEnquiries !== false), code);
   if (!gym) return NextResponse.json({ success: false, message: "No gym matches that code. Check it and try again." }, { status: 404 });
 
   return NextResponse.json({

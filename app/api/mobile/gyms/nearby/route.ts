@@ -4,7 +4,7 @@ import type { NextRequest } from "next/server";
 import { findGyms } from "@/lib/db";
 import { publicContact } from "@/lib/gym-profile";
 import { verifyRequestSession } from "@/lib/mobile-auth";
-import { PRIMARY_GYM_SLUG } from "@/lib/primary-gym";
+import { PRIMARY_GYM_SLUG, withPrimaryGym } from "@/lib/primary-gym";
 
 // Members always exist behind the app's own auth — no reason to expose gym
 // search to the open internet while there's no public gym-discovery surface
@@ -65,7 +65,7 @@ export async function GET(request: NextRequest) {
   // the gym's own voluntary availability (lib/gyms-schema.ts) — deliberately
   // separate from `status` (S&C's admin moderation of the listing itself);
   // undefined/absent reads as visible, only an explicit `false` excludes.
-  const results = findGyms()
+  const results = withPrimaryGym(findGyms())
     .filter(
       (g) =>
         g.status === "active" &&
