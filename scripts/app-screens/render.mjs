@@ -1,4 +1,4 @@
-// Renders scripts/app-screens/screens.html into the website's app pictures: public/marketing/app/2026-11/{dark,light}/<screen>.jpg (862 x 1874).
+// Renders scripts/app-screens/screens.html into the website's app pictures: public/marketing/app/2026-12/{dark,light}/<screen>.jpg (862 x 1874).
 // Uses Playwright driving the installed Microsoft Edge (no browser download) and Python with Pillow for the PNG to JPG step.
 // Run from the repo root: node scripts/app-screens/render.mjs [screen] [theme]
 import { execFileSync } from "node:child_process";
@@ -11,7 +11,7 @@ import { chromium } from "playwright";
 
 const SCREENS = ["home", "schedule", "train", "nutrition", "recovery", "community", "cycle"];
 const THEMES = ["dark", "light"];
-const OUT = path.resolve("public/marketing/app/2026-11");
+const OUT = path.resolve("public/marketing/app/2026-12");
 const HTML = pathToFileURL(path.resolve("scripts/app-screens/screens.html")).href;
 
 const onlyScreen = process.argv[2];
