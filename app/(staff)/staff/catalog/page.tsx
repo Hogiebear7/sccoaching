@@ -46,6 +46,7 @@ export default async function StaffCatalogPage() {
       packages={visiblePackages}
       billingOptions={visibleBillingOptions}
       classCategories={findClassCategories().filter((c) => sameGym(me, c))}
+      ownPublicSite={!me.gymId}
     />
   );
 }

@@ -51,7 +51,7 @@ const FEATURES: readonly BusinessFeature[] = [
   {
     title: "Memberships and pricing",
     icon: "tag",
-    body: "Add an offer in one form: monthly plans, class packs, one-off trial passes. Duplicate a package to make the next one in seconds.",
+    body: "Add a package and its price in one form: monthly plans, class packs, one-off trial passes. Copy a package to make the next one in seconds, and preview what members will see.",
   },
   {
     title: "Payments that go straight to you",

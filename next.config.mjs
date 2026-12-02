@@ -21,9 +21,19 @@ const nextConfig = {
         // these two out of a real clickjacking risk (auth, dashboard,
         // staff/admin, payment) means excluding them from the matcher here
         // rather than trying to override the header's value afterwards.
-        source: "/:path((?!privacy|terms).*)",
+        source: "/:path((?!privacy|terms|catalog-preview).*)",
         headers: [
           { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+      {
+        // The "What members see" box on Memberships & Pricing frames this staff-only page from the same site; nobody else may frame it.
+        source: "/catalog-preview",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },

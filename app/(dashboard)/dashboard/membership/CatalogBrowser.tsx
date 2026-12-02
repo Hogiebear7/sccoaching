@@ -74,6 +74,9 @@ export function CatalogBrowser({
   billingOptions,
   currentPackageId,
   currentBillingOptionId,
+  preview = false,
+  initialCategoryId = null,
+  initialPackageId = null,
 }: {
   categories: MembershipCategoryRecord[];
   packages: MembershipPackageRecord[];
@@ -83,9 +86,13 @@ export function CatalogBrowser({
       in which case nothing is marked "Your plan". */
   currentPackageId: string | null;
   currentBillingOptionId: string | null;
+  /** The staff "What members see" box: looks and clicks like the real thing, but never starts a payment. */
+  preview?: boolean;
+  initialCategoryId?: string | null;
+  initialPackageId?: string | null;
 }) {
-  const [categoryId, setCategoryId] = useState<string | null>(null);
-  const [packageId, setPackageId] = useState<string | null>(null);
+  const [categoryId, setCategoryId] = useState<string | null>(initialCategoryId);
+  const [packageId, setPackageId] = useState<string | null>(initialPackageId);
   const [checkingOut, setCheckingOut] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -93,6 +100,10 @@ export function CatalogBrowser({
   const pkg = packages.find((p) => p.id === packageId) ?? null;
 
   async function checkout(optionId: string) {
+    if (preview) {
+      setError("This is only a preview. Members are taken to the payment page here.");
+      return;
+    }
     setCheckingOut(optionId);
     setError(null);
     try {
