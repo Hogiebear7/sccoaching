@@ -4,6 +4,7 @@ import {
   findMembershipCategories,
   findMembershipPackages,
 } from "@/lib/db";
+import { isPlatformGym } from "@/lib/gym-payments";
 import { sameGym, staffAuthorizedForCatalogPackage } from "@/lib/gym-scope";
 import { requireStaffPage } from "@/lib/staff-auth";
 import { CatalogView } from "./CatalogView";
@@ -47,6 +48,7 @@ export default async function StaffCatalogPage() {
       billingOptions={visibleBillingOptions}
       classCategories={findClassCategories().filter((c) => sameGym(me, c))}
       ownPublicSite={!me.gymId}
+      paidDirect={!isPlatformGym(me.gymId)}
     />
   );
 }

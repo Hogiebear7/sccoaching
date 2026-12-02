@@ -25,14 +25,12 @@ import {
   type WaitlistEntryRecord,
 } from "@/lib/db";
 import { sameGym, sameGymAsStaff } from "@/lib/gym-scope";
-import { hasActiveMembership, membershipIsRequired } from "@/lib/membership";
-import { resolveSubscriptionEntitlement } from "@/lib/membership-entitlement";
+import { bookingCover, staffBookingRefusal } from "@/lib/booking-cover";
 import { verifyRequestSession } from "@/lib/mobile-auth";
-import { consumePurchasedPass, purchasedPassBalance } from "@/lib/payments";
+import { consumePurchasedPass } from "@/lib/payments";
 import { can } from "@/lib/permissions";
 import { sendPush } from "@/lib/push";
 import { issueWaitlistOffer } from "@/lib/scheduling";
-import { isClassEligibleForPlan, remainingSessions } from "@/lib/scheduling-status";
 import { syncBookingToWeeklyTraining } from "@/lib/weekly-training-sync";
 import { requireTenantAccess } from "@/lib/tenant-request";
 import { classData, memberData } from "@/lib/gym-webhook-data";
@@ -105,13 +103,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, message: "This class has already finished." }, { status: 409 });
   }
 
-  if (membershipIsRequired() && !hasActiveMembership(member.id)) {
-    return NextResponse.json(
-      { success: false, message: "This member needs an active membership to be booked into classes." },
-      { status: 403 }
-    );
-  }
-
   const memberProfile = findProfileByUserId(member.id);
   if (!memberProfile?.emergencyContactName || !memberProfile?.emergencyContactPhone) {
     return NextResponse.json(
@@ -124,30 +115,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, message: "This member is already booked into this class." }, { status: 409 });
   }
 
+  const cover = bookingCover(member, classRecord.category);
+  if (!cover.ok) {
+    return NextResponse.json({ success: false, message: staffBookingRefusal(cover) }, { status: 403 });
+  }
   const subscription = findSubscriptionByUserId(member.id);
-  const plan = resolveSubscriptionEntitlement(subscription);
-  let coverWithPurchasedPass = false;
-
-  if (subscription && plan && !isClassEligibleForPlan(classRecord.category, plan)) {
-    return NextResponse.json(
-      { success: false, message: `This member's plan (${plan.name}) doesn't include access to this class type.` },
-      { status: 403 }
-    );
-  }
-
-  if (subscription && plan) {
-    const remaining = remainingSessions(plan, subscription);
-    if (remaining !== null && remaining <= 0) {
-      if (purchasedPassBalance(member.id) > 0) {
-        coverWithPurchasedPass = true;
-      } else {
-        return NextResponse.json(
-          { success: false, message: "This member has used all of their sessions for this billing period and has no pass packs left." },
-          { status: 403 }
-        );
-      }
-    }
-  }
 
   const currentBookings = findBookingsByClassId(classId).length;
   const activeWaitlist = findWaitlistEntriesByClassId(classId);
@@ -218,16 +190,14 @@ export async function POST(request: NextRequest) {
     // Non-critical; the booking has already succeeded.
   }
 
-  if (subscription) {
-    if (coverWithPurchasedPass) {
-      consumePurchasedPass({ userId: member.id, bookingId: booking.id });
-    } else {
-      saveSubscription({
-        ...subscription,
-        sessionsUsedThisPeriod: subscription.sessionsUsedThisPeriod + 1,
-        updatedAt: new Date().toISOString(),
-      });
-    }
+  if (cover.source === "pass") {
+    consumePurchasedPass({ userId: member.id, bookingId: booking.id, classType: classRecord.category });
+  } else if (subscription) {
+    saveSubscription({
+      ...subscription,
+      sessionsUsedThisPeriod: subscription.sessionsUsedThisPeriod + 1,
+      updatedAt: new Date().toISOString(),
+    });
   }
 
   // A booking supersedes any waitlist entry for this class, and a held offer cascades to the next person.

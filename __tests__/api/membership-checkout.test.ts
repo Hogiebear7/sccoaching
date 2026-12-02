@@ -29,6 +29,8 @@ const {
 
 vi.mock("@/lib/db", () => ({
   appendIapEvent: vi.fn(),
+  // Any gym id used below stands for S&C's own gym record, the one gym this checkout serves (other gyms: payments-gym-money.test.ts).
+  findGymById: vi.fn(() => ({ slug: "sc-performance-coaching" })),
   findMembershipBillingOptionById: mockFindOption,
   findMembershipCategoryById: mockFindCategory,
   findMembershipPackageById: mockFindPackage,

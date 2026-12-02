@@ -964,6 +964,7 @@ export type StaffActionType =
   | "membership_resumed"
   | "membership_status_set"
   | "extra_sessions_granted"
+  | "payment_recorded"
   | "member_archived"
   | "member_restored"
   | "member_deleted";
@@ -1251,6 +1252,9 @@ export interface MembershipBillingOptionRecord {
   /** Stripe Price id. When set, checkout uses it; else it falls back to
       inline price_data derived from this record (see lib/billing.ts). */
   stripePriceId: string | null;
+  /** A gym's OWN payment page for this price (Stripe, Revolut, SumUp...). Only for gyms other than S&C, which are paid directly:
+      see lib/gym-payments.ts. Absent or null = members are told to pay at the gym. */
+  paymentLinkUrl?: string | null;
   /** Google Play Console subscription product id (set up in Monetize >
       Subscriptions) this option maps to — null for options not sold through
       Play. See lib/providers/google-play.ts. */

@@ -52,6 +52,7 @@ export function pricePayload(opt: MembershipBillingOptionRecord, overrides: Reco
     visible: opt.visible,
     sortOrder: opt.sortOrder,
     stripePriceId: opt.stripePriceId,
+    paymentLinkUrl: opt.paymentLinkUrl ?? null,
     ...overrides,
   };
 }

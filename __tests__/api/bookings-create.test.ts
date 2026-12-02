@@ -54,6 +54,10 @@ vi.mock("@/lib/db", () => ({
   findBookingsByClassId: mockFindBookingsByClassId,
   createBooking: mockCreateBooking,
   findMembershipPackages: mockFindMembershipPackages,
+  // The gating packages below belong to S&C (no gym id).
+  findMembershipCategoryById: vi.fn(() => ({ id: "cat-1", gymId: null })),
+  findPurchaseById: vi.fn(),
+  findMembershipPackageById: vi.fn(),
   findSubscriptionByUserId: mockFindSubscriptionByUserId,
   saveSubscription: mockSaveSubscription,
   findWaitlistEntryByClassAndUser: mockFindWaitlistEntryByClassAndUser,
@@ -362,6 +366,8 @@ describe("POST /api/bookings/create", () => {
     mockFindMembershipPackages.mockReturnValue([
       { id: "pkg-1", visible: true, packageType: "membership" },
     ]);
+    mockFindClassById.mockReturnValue(SOME_CLASS);
+    mockFindBookingsByUserId.mockReturnValue([]);
     mockFindSubscriptionByUserId.mockReturnValue({ status: "inactive" });
     const cookie = signSession({ userId: MEMBER_USER.id }, MEMBER_SESSION_LIFETIME_MS);
 

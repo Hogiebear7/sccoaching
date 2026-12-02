@@ -34,6 +34,7 @@ const {
 }));
 
 vi.mock("@/lib/db", () => ({
+  findPassLedgerByUserId: vi.fn(() => []),
   findUserById: mockFindUserById,
   findClassById: mockFindClassById,
   findBookingsByUserId: mockFindBookingsByUserId,

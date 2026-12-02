@@ -1,4 +1,3 @@
-import { resolveSubscriptionEntitlement } from "@/lib/membership-entitlement";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
@@ -15,14 +14,13 @@ import {
 } from "@/lib/db";
 import { classStartDate } from "@/lib/class-time";
 import { sameGym, sameGymAsStaff } from "@/lib/gym-scope";
-import { hasActiveMembership } from "@/lib/membership";
+import { bookingCover, bookingRefusal } from "@/lib/booking-cover";
 import { sendBookingConfirmationEmail } from "@/lib/booking-emails";
 import { resolvePendingCancellationCreditsForClass } from "@/lib/cancellation-credits";
 import { syncClassWorkoutToMember } from "@/lib/class-workout-sync";
 import { issueWaitlistOffer } from "@/lib/scheduling";
 import { syncBookingToWeeklyTraining } from "@/lib/weekly-training-sync";
-import { consumePurchasedPass, purchasedPassBalance } from "@/lib/payments";
-import { isClassEligibleForPlan, remainingSessions } from "@/lib/scheduling-status";
+import { consumePurchasedPass } from "@/lib/payments";
 import { verifyRequestSession } from "@/lib/mobile-auth";
 import { requireTenantAccess } from "@/lib/tenant-request";
 
@@ -178,45 +176,12 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Re-check eligibility in case membership/sessions changed since offer was issued.
-  if (!hasActiveMembership(user.id)) {
-    return NextResponse.json(
-      {
-        success: false,
-        message: "Your membership is no longer active. Renew it to book this class.",
-      },
-      { status: 403 }
-    );
+  // Re-check in case membership or passes changed since the offer was issued (lib/booking-cover.ts).
+  const cover = user.role === "member" ? bookingCover(user, classRecord.category) : null;
+  if (cover && !cover.ok) {
+    return NextResponse.json({ success: false, message: bookingRefusal(cover) }, { status: 403 });
   }
-
-  const subscription = findSubscriptionByUserId(user.id);
-  let coverWithPurchasedPass = false;
-  const plan = resolveSubscriptionEntitlement(subscription);
-
-  if (subscription && plan && !isClassEligibleForPlan(classRecord.category, plan)) {
-    return NextResponse.json(
-      { success: false, message: "Your plan no longer covers this class type." },
-      { status: 403 }
-    );
-  }
-
-  if (subscription && plan) {
-    const remaining = remainingSessions(plan, subscription);
-    if (remaining !== null && remaining <= 0) {
-      if (purchasedPassBalance(user.id) > 0) {
-        coverWithPurchasedPass = true;
-      } else {
-        return NextResponse.json(
-          {
-            success: false,
-            message:
-              "You've used all of your sessions for this billing period, and you have no pass packs left.",
-          },
-          { status: 403 }
-        );
-      }
-    }
-  }
+  const subscription = user.role === "member" ? findSubscriptionByUserId(user.id) : undefined;
 
   const booking: BookingRecord = {
     id: randomUUID(),
@@ -252,10 +217,10 @@ export async function POST(request: NextRequest) {
     // Non-critical — the booking itself has already succeeded.
   }
 
-  if (subscription) {
-    if (coverWithPurchasedPass) {
-      consumePurchasedPass({ userId: user.id, bookingId: booking.id });
-    } else saveSubscription({
+  if (cover?.ok && cover.source === "pass") {
+    consumePurchasedPass({ userId: user.id, bookingId: booking.id, classType: classRecord.category });
+  } else if (subscription) {
+    saveSubscription({
       ...subscription,
       sessionsUsedThisPeriod: subscription.sessionsUsedThisPeriod + 1,
       updatedAt: now,

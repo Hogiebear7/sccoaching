@@ -15,8 +15,10 @@ import { classStartMs } from "@/lib/class-time";
 import { resolveBookingsForUser } from "./bookings";
 import { sameGym } from "./gym-scope";
 import { hasActiveMembership, membershipIsRequired } from "./membership";
+import { bookingBlockLabel, bookingCover } from "./booking-cover";
+import { purchasedPassBalance } from "./payments";
 import { getCancellationCutoffHours } from "./scheduling";
-import { isClassEligibleForPlan, remainingSessions } from "./scheduling-status";
+import { remainingSessions } from "./scheduling-status";
 
 export interface ScheduleClass {
   id: string;
@@ -78,7 +80,7 @@ export function getScheduleData(userId: string | undefined): ScheduleData | null
   const subscription = user.role === "member" ? findSubscriptionByUserId(user.id) : undefined;
   const plan = resolveSubscriptionEntitlement(subscription);
   const remaining = plan && subscription ? remainingSessions(plan, subscription) : null;
-  const noActiveMembership = user.role === "member" && membershipIsRequired() && !hasActiveMembership(user.id);
+  const noActiveMembership = user.role === "member" && membershipIsRequired(user) && !hasActiveMembership(user.id) && purchasedPassBalance(user.id) <= 0;
 
   const now = Date.now();
 
@@ -141,13 +143,9 @@ export function getScheduleData(userId: string | undefined): ScheduleData | null
 
       let blockReason: string | null = null;
       if (!isBookedByMe && !isWaitlistedByMe && user.role === "member") {
-        if (noActiveMembership) {
-          blockReason = "No active membership";
-        } else if (plan && !isClassEligibleForPlan(classRecord.category, plan)) {
-          blockReason = `Not included in your plan (${plan.name})`;
-        } else if (remaining !== null && remaining <= 0) {
-          blockReason = "No remaining sessions this period";
-        }
+        // The same answer booking itself will give (lib/booking-cover.ts).
+        const cover = noActiveMembership ? ({ ok: false, reason: "no_membership" } as const) : bookingCover(user, classRecord.category);
+        if (!cover.ok) blockReason = bookingBlockLabel(cover);
       }
 
       return {

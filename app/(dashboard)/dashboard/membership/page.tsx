@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 
 import {
+  findGymById,
   findMembershipBillingOptions,
   findMembershipCategories,
   findMembershipPackages,
@@ -9,7 +10,9 @@ import {
 } from "@/lib/db";
 import { isBillingProviderConfigured } from "@/lib/billing";
 import { sellableWhenOpenedFromApp } from "@/lib/catalog";
+import { isPlatformGym } from "@/lib/gym-payments";
 import { isGlobalCatalogPackage, sameGym } from "@/lib/gym-scope";
+import { canManageCard } from "@/lib/member-card";
 import { isPeriodLapsed } from "@/lib/membership-status";
 import { introPassAvailableTo, isIntroPackage, withoutCategoriesEmptiedByTrialRule } from "@/lib/intro-pass";
 import { resolveSubscriptionEntitlement } from "@/lib/membership-entitlement";
@@ -123,6 +126,10 @@ export default async function DashboardMembershipPage({
       expiringPasses={expiringPassSummary(user.id, 30)}
       passCheckoutStatus={passCheckoutStatus}
       billingConfigured={isBillingProviderConfigured()}
+      payDirectTo={isPlatformGym(user.gymId) ? null : findGymById(user.gymId!)?.name ?? "your gym"}
+      subscriptionProvider={subscription?.provider ?? null}
+      manageCard={canManageCard(user, subscription)}
+      openedFromApp={openedFromApp}
     />
   );
 }

@@ -17,6 +17,8 @@ import {
 } from "@/lib/membership-status";
 import { formatRemainingSessions, type ClassPassBalance } from "@/lib/scheduling-status";
 
+import { RecordPaymentSection, type PayableOption } from "./RecordPaymentSection";
+
 // One panel for everything a member has on the staff member page (owner request 2026-10-29: it replaced two overlapping panels,
 // "Gym membership and digital access" and "Membership"). Top to bottom: a summary line, the gym Membership (grant with a package and
 // an optional end date, end, pause), digital access (complimentary grants; a paid store plan is shown but only the member can change it),
@@ -96,6 +98,7 @@ export function MembershipAccessPanel({
   passBalance,
   purchasedPasses,
   passLedger,
+  payable = [],
 }: {
   memberId: string;
   /** members.grantTier: grant or end a gym Membership, grant or withdraw complimentary digital access. */
@@ -117,6 +120,8 @@ export function MembershipAccessPanel({
   purchasedPasses: number;
   /** Most recent pass-ledger entries (already limited server-side). */
   passLedger: PassLedgerEntryRecord[];
+  /** This gym's own prices, for "Record a payment". */
+  payable?: PayableOption[];
 }) {
   const router = useRouter();
   const today = new Date().toISOString().slice(0, 10);
@@ -128,7 +133,10 @@ export function MembershipAccessPanel({
   // Packages a gym Membership can be granted on: never the App Subscription (that is digital access, granted below).
   const gymPackages = packages.filter((p) => p.deliveryChannel !== "app_only");
 
-  const legacyComp = access.digital && !digitalPlan;
+  // Digital access with no digital record is either part of a live gym Membership (when the bundle is on) or an old staff comp. A member
+  // has one subscription row, so it cannot be both.
+  const includedWithGym = access.digital && !digitalPlan && access.gymMembership;
+  const legacyComp = access.digital && !digitalPlan && !access.gymMembership;
   const hasComplimentary = digitalPlan?.source === "staff_grant" || legacyComp;
   const hasPaidStorePlan = !!digitalPlan && digitalPlan.source !== "staff_grant";
 
@@ -332,7 +340,7 @@ export function MembershipAccessPanel({
             Period ended {currentPeriodEnd ? formatMembershipDate(currentPeriodEnd) : ""}
             {currentProvider === "stripe"
               ? " — renewal is automatic, so the last payment hasn't come through. The member can retry checkout, or set status under Advanced."
-              : " — this Membership doesn't renew automatically. Grant it again, or set status under Advanced."}
+              : " — this Membership doesn't renew automatically. Record their next payment below, or grant it again."}
           </span>
         ) : null}
         {currentProvider === "revolut" || currentProvider === "stripe" ? (
@@ -461,9 +469,11 @@ export function MembershipAccessPanel({
           <p className="mt-1 text-xs text-muted-foreground">
             {digitalPlan
               ? `${SOURCE_LABEL[digitalPlan.source]}. ${describePlan(digitalPlan)}`
-              : legacyComp
-                ? "Complimentary (granted by staff, earlier record)."
-                : "None."}
+              : includedWithGym
+                ? "Included with their gym Membership."
+                : legacyComp
+                  ? "Complimentary (granted by staff, earlier record)."
+                  : "None."}
           </p>
           {hasPaidStorePlan ? (
             <p className="mt-2 text-xs text-muted-foreground">
@@ -624,6 +634,8 @@ export function MembershipAccessPanel({
           ) : null}
         </div>
       ) : null}
+
+      {canEditBilling ? <RecordPaymentSection memberId={memberId} options={payable} /> : null}
 
       {/* Advanced: the manual override. Folded away: it is for cash payments and stuck states, not day-to-day changes. */}
       {canEditBilling ? (

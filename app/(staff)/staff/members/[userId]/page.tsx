@@ -1,10 +1,12 @@
 import { describeDigitalPlan } from "@/lib/digital-entitlement";
 import { resolveMemberAccessForUser, resolveSubscriptionEntitlement } from "@/lib/membership-entitlement";
 import { staffCanViewMemberData } from "@/lib/member-tier-wall";
-import { sameGym } from "@/lib/gym-scope";
+import { sameGym, staffAuthorizedForCatalogPackage } from "@/lib/gym-scope";
 import { can, STAFF_ROLE_LABEL, type StaffRole } from "@/lib/permissions";
 import { requireStaffPage } from "@/lib/staff-auth";
 import Link from "next/link";
+import { formatPriceCents } from "@/lib/billing";
+import { formatBillingOptionCadence } from "@/lib/catalog";
 
 import {
   findBodyWeightLogsByUserId,
@@ -15,6 +17,8 @@ import {
   findCyclePrivacyByUserId,
   findCycleSettingsByUserId,
   findDigitalEntitlementsByUserId,
+  findMembershipBillingOptions,
+  findMembershipCategories,
   findMembershipPackages,
   findMessagesByMemberId,
   findPregnancyStatusByUserId,
@@ -62,6 +66,23 @@ function CycleInfoRow({ label, value }: { label: string; value: string }) {
       <span className="text-sm">{value}</span>
     </div>
   );
+}
+
+/** This gym's own prices, as "Record a payment" lists them. The App Subscription is sold in the app stores, so it is never one of them. */
+function payableOptions(staff: { gymId?: string | null }) {
+  const ownCategories = new Set(findMembershipCategories().filter((c) => sameGym(staff, c)).map((c) => c.id));
+  const options = findMembershipBillingOptions();
+  return findMembershipPackages()
+    .filter((pkg) => pkg.deliveryChannel !== "app_only" && ownCategories.has(pkg.categoryId))
+    .flatMap((pkg) =>
+      options
+        .filter((o) => o.packageId === pkg.id)
+        .map((o) => ({
+          id: o.id,
+          label: `${pkg.name}: ${formatPriceCents(o.amountCents)} ${o.billingType === "one_time" ? "paid once" : formatBillingOptionCadence(o)}${pkg.visible && o.visible ? "" : " (hidden)"}`,
+          recurring: o.billingType === "recurring",
+        }))
+    );
 }
 
 export default async function StaffMemberDetailPage({
@@ -182,7 +203,9 @@ export default async function StaffMemberDetailPage({
   // the tier gate in app/api/messages/send/route.ts), so there's nothing to
   // mark read, and no thread should be touched or fetched.
   const messages = walled ? [] : (markMemberMessagesReadByStaff(user.id), findMessagesByMemberId(user.id));
-  const packages = findMembershipPackages().filter((pkg) => pkg.visible);
+  // Only this gym's own plans (plus the platform-wide App Subscription), as on the Members list.
+  const categories = findMembershipCategories();
+  const packages = findMembershipPackages().filter((pkg) => pkg.visible && staffAuthorizedForCatalogPackage(staffUser, pkg, categories.find((c) => c.id === pkg.categoryId)));
 
   // Drink calculator summary — computed with the member's synced weight so
   // staff see the same numbers the member (and the AI coach) sees.
@@ -281,6 +304,7 @@ export default async function StaffMemberDetailPage({
           currentPausedUntil={subscription?.pausedUntil ?? null}
           passBalance={subscriptionPlan && subscription ? classPassBalance(subscriptionPlan, subscription) : null}
           purchasedPasses={purchasedPassBalance(user.id)}
+          payable={payableOptions(staffUser)}
           passLedger={findPassLedgerByUserId(user.id)
             .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
             .slice(0, 6)}

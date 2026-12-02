@@ -1,6 +1,6 @@
 # Runtime tenant context: adoption status (2026-10-07)
 
-**Status:** partially adopted. **This is not a full migration.** Twenty-nine routes derive their tenant through
+**Status:** partially adopted. **This is not a full migration.** Thirty-one routes derive their tenant through
 `lib/tenant-request.ts` at runtime. The other 221 routes still rely on the existing `sameGym` family of checks, which are
 tested route by route but are not funnelled through one boundary.
 
@@ -57,6 +57,8 @@ route's one 404 never confirms that a guessed id exists elsewhere.
 | `staff/staff-users` | tenant-staff | session and capability, then the tenant lockout (the existing `sameGym` target checks are unchanged) (added 2026-11-25) |
 | `staff/staff-users/archive` | tenant-staff | session and capability, then the tenant lockout (the existing `sameGym` target checks are unchanged) (added 2026-11-25) |
 | `staff/staff-users/health-visibility` | tenant-staff | session and capability, then the tenant lockout (the existing `sameGym` target checks are unchanged) (added 2026-11-25) |
+| `membership/billing-portal` | self | session; the card subscription is the session member's own, S&C members only (added 2026-12-02) |
+| `staff/members/[userId]/record-payment` | tenant-staff | session and capability, then `loadTenantUser` for the target and `sameGym` for the price (added 2026-12-02) |
 <!-- converted:end -->
 
 `__tests__/api/runtime-tenant-context.test.ts` proves, with the real handlers and a real temporary datastore, that the helper is

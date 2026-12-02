@@ -1,4 +1,3 @@
-import { resolveSubscriptionEntitlement } from "@/lib/membership-entitlement";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
@@ -8,7 +7,6 @@ import {
   findBookingsByClassId,
   findBookingsByUserId,
   findClassById,
-  findSubscriptionByUserId,
   findUserById,
   findWaitlistEntriesByClassId,
   findWaitlistEntryByClassAndUser,
@@ -16,8 +14,7 @@ import {
 } from "@/lib/db";
 import { classStartDate } from "@/lib/class-time";
 import { sameGymAsStaff } from "@/lib/gym-scope";
-import { hasActiveMembership, membershipIsRequired } from "@/lib/membership";
-import { isClassEligibleForPlan } from "@/lib/scheduling-status";
+import { bookingCover, bookingRefusal } from "@/lib/booking-cover";
 import { verifyRequestSession } from "@/lib/mobile-auth";
 import { requireTenantAccess } from "@/lib/tenant-request";
 
@@ -88,27 +85,10 @@ export async function POST(request: NextRequest) {
   }
 
   if (user.role === "member") {
-    if (membershipIsRequired() && !hasActiveMembership(user.id)) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "An active membership is required to join a waitlist. Select a plan on the Membership page.",
-        },
-        { status: 403 }
-      );
-    }
-
-    const subscription = findSubscriptionByUserId(user.id);
-    const plan = resolveSubscriptionEntitlement(subscription);
-
-    if (plan && !isClassEligibleForPlan(classRecord.category, plan)) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: `Your plan (${plan.name}) doesn't include access to this class type.`,
-        },
-        { status: 403 }
-      );
+    // Joining the queue doesn't spend anything, so a used-up allowance doesn't stop it (lib/booking-cover.ts).
+    const cover = bookingCover(user, classRecord.category, { countSessions: false });
+    if (!cover.ok) {
+      return NextResponse.json({ success: false, message: bookingRefusal(cover, "join a waitlist") }, { status: 403 });
     }
   }
 

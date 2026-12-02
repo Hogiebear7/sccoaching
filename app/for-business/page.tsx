@@ -58,7 +58,7 @@ const FEATURES: readonly BusinessFeature[] = [
     icon: "card",
     wide: true,
     tags: ["Stripe", "Revolut", "SumUp"],
-    body: "Members pay through your own payment provider, using the payment links you already have, such as Stripe, Revolut or SumUp. The money goes to you. The platform never holds it. Every payment is recorded in your Finances.",
+    body: "Put your own payment link from Stripe, Revolut or SumUp on each price. Members press Pay and the money goes straight into your account. The platform never receives it or holds it. When a payment arrives, record it against the member in a few taps and they get their membership or passes.",
   },
   {
     title: "Connect the tools you already use",
