@@ -57,8 +57,8 @@ const FEATURES: readonly BusinessFeature[] = [
     title: "Payments that go straight to you",
     icon: "card",
     wide: true,
-    tags: ["Stripe", "Revolut", "SumUp"],
-    body: "Put your own payment link from Stripe, Revolut or SumUp on each price. Members press Pay and the money goes straight into your account. The platform never receives it or holds it. When a payment arrives, record it against the member in a few taps and they get their membership or passes.",
+    tags: ["Card payments by Stripe", "Renews by itself", "Your own account"],
+    body: "Press Connect Stripe once and follow Stripe's own sign-up. Members then pay by card in the app or on the website and get their membership or passes by themselves, and monthly or yearly memberships renew until they cancel. The money goes straight into your own Stripe account and Stripe's fees come out of it. The platform never receives it or holds it. Cash and bank transfers can still be recorded by hand.",
   },
   {
     title: "Connect the tools you already use",
