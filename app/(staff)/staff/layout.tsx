@@ -67,7 +67,7 @@ const navSections: StaffNavSection[] = [
   {
     title: "Money",
     items: [
-      { label: "Memberships & Pricing", href: "/staff/catalog",   capability: NAV_CAPABILITY["/staff/catalog"], icon: "catalog", hint: "What you sell: add an offer, plans, packs and prices" },
+      { label: "Memberships & Pricing", href: "/staff/catalog",   capability: NAV_CAPABILITY["/staff/catalog"], icon: "catalog", hint: "What you sell: categories, packages and prices" },
       { label: "Finances",              href: "/staff/finances",  capability: NAV_CAPABILITY["/staff/finances"], icon: "finances", hint: "Payments and the ledger" },
     ],
   },

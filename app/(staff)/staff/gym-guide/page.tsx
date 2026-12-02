@@ -74,6 +74,7 @@ const BASE_SECTIONS: { id: string; title: string; body: string[] }[] = [
     id: "memberships",
     title: "Memberships and pricing",
     body: ["Memberships & Pricing is where you set your plans, packs and prices. Members choose a plan in the app or on the website. The money for your memberships goes to you through your own payment provider; the platform never holds it.",
+      "It works in three steps: Add category (a heading), Add a package inside it (what the member gets), then set its prices. Every button sits where the new thing will appear. The What members see box beside the list shows the members' Membership page and updates after each change.",
       "Trial pass: when you add or edit a package you can tick Trial pass, for a one-off \"try the gym\" offer such as 3 classes for a single payment. Each member can buy it once, and only before they have paid for a membership. Once they have a membership it is hidden from their account. Set it to a one-off payment, then make it visible.",],
   },
   {

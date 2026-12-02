@@ -1,4 +1,4 @@
-// "Add an offer": one plain-language form that creates what used to take three forms (a category, a package, a billing option). The catalogue still has those three levels underneath
+// "Add a package": one plain-language form that creates a package and its first price together. The catalogue still has those three levels underneath
 // (lib/db.ts), so nothing about how members buy or how checkout works changes: this only builds the same three requests the existing forms send. Pure, so the rules are tested once.
 //
 // Four kinds of offer, in the words an owner uses:
@@ -60,7 +60,7 @@ function count(i: OfferInput): number | null {
 
 /** The first problem with the form in plain words, or null when it can be created. */
 export function validateOffer(i: OfferInput): string | null {
-  if (!i.name.trim()) return "Give the offer a name, for example “10 class pack”.";
+  if (!i.name.trim()) return "Give the package a name, for example “10 class pack”.";
   const c = count(i);
   if (typeof c === "number" && Number.isNaN(c)) return "Enter how many classes it includes (a whole number from 1 to 1000).";
   const price = Number(i.priceEur);
