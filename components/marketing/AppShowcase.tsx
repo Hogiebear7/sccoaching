@@ -4,7 +4,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 
 import { appStoreListingUrl, playStoreListingUrl, storeListingsLive } from "@/lib/app-links";
 
-// Images are served with a one-year browser cache, so a new set always goes in a new folder (here 2026-11/): reusing a filename would leave
+// Images are served with a one-year browser cache, so a new set always goes in a new folder (here 2026-12/): reusing a filename would leave
 // returning visitors on the old pictures.
 // The pictures are SAMPLE screens of the member app, drawn with the app's real design values and filled with made-up data (no real member, booking or
 // number appears); the source is scripts/app-screens/screens.html and render.mjs writes them. There are two sets, dark and light, and the visitor picks
@@ -59,7 +59,7 @@ const APP_SCREENS: { file: string; alt: string; label: string; description: stri
 type AppScreen = (typeof APP_SCREENS)[number];
 type AppTheme = "dark" | "light";
 
-const screenSrc = (screen: AppScreen, theme: AppTheme) => `/marketing/app/2026-11/${theme}/${screen.file}.jpg`;
+const screenSrc = (screen: AppScreen, theme: AppTheme) => `/marketing/app/2026-12/${theme}/${screen.file}.jpg`;
 
 // On a phone the homepage shows just these two (to keep the page short); wider screens show every screen. The full feature list is on /the-app.
 const HOME_PREVIEW = ["Home", "Nutrition"];

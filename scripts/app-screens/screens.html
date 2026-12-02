@@ -8,7 +8,7 @@
   Sample screens of the member app for the website (components/marketing/AppShowcase.tsx).
   Drawn with the app's real design values (sc-coaching-mobile src/constants/theme.ts: dark and light palettes, Teko headings, navy/white actions,
   gold only on the logo and active tab) and filled with SAMPLE data: no real member, number or booking appears.
-  Render with scripts/app-screens/render.mjs, which writes public/marketing/app/2026-11/{dark,light}/*.jpg.
+  Render with scripts/app-screens/render.mjs, which writes public/marketing/app/2026-12/{dark,light}/*.jpg.
   Open one screen by hand with ?screen=home&theme=dark (screens: home, schedule, train, nutrition, recovery, community, cycle).
 -->
 <style>
@@ -50,6 +50,8 @@ body { font-family: "Inter", system-ui, sans-serif; color: var(--tx); font-size:
 .tab { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; color: var(--mut); padding-top: 6px; }
 .tab svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .tab.act { color: var(--brand); font-weight: 600; }
+.tab.dotted { position: relative; }
+.tab.dotted::before { content: ""; position: absolute; top: -3px; left: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: var(--brand); }
 .fab { width: 58px; height: 58px; border-radius: 50%; background: var(--btn); color: var(--btnfg); display: grid; place-items: center; margin: -6px auto 0; box-shadow: 0 6px 18px rgba(0,0,0,.28); }
 .fab svg { width: 26px; height: 26px; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; fill: none; }
 
@@ -222,37 +224,29 @@ body { font-family: "Inter", system-ui, sans-serif; color: var(--tx); font-size:
 </section>
 
 <!-- ============ NUTRITION ============ -->
+<!-- Drawn to match the app's Nutrition tab as it looks on a phone (2026-12-02), with made-up numbers. -->
 <section class="screen" id="s-nutrition">
   <div data-status></div>
-  <div class="pad row" style="padding-top:8px"><div class="h" style="font-size:40px">Nutrition</div><div class="round"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div></div>
-  <div class="card" style="margin:14px 16px 0;padding:18px 16px">
-    <div class="row" style="gap:16px">
-      <svg viewBox="0 0 120 120" style="width:118px;height:118px;flex:none"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--track)" stroke-width="11"/><circle cx="60" cy="60" r="50" fill="none" stroke="var(--brand)" stroke-width="11" stroke-linecap="round" stroke-dasharray="251 314" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-family="Teko" font-weight="700" font-size="34" fill="var(--tx)">1,840</text><text x="60" y="76" text-anchor="middle" font-family="Inter" font-size="10.5" fill="var(--mut)">of 2,300 kcal</text></svg>
-      <div style="flex:1;display:grid;gap:13px">
-        <div><div class="row" style="font-size:13.5px"><span>Protein</span><span class="mut">142 / 160 g</span></div><div style="height:7px;border-radius:4px;background:var(--track);margin-top:5px"><i style="display:block;height:100%;width:89%;border-radius:4px;background:#d9635c"></i></div></div>
-        <div><div class="row" style="font-size:13.5px"><span>Carbs</span><span class="mut">196 / 250 g</span></div><div style="height:7px;border-radius:4px;background:var(--track);margin-top:5px"><i style="display:block;height:100%;width:78%;border-radius:4px;background:#7fb98f"></i></div></div>
-        <div><div class="row" style="font-size:13.5px"><span>Fat</span><span class="mut">58 / 70 g</span></div><div style="height:7px;border-radius:4px;background:var(--track);margin-top:5px"><i style="display:block;height:100%;width:83%;border-radius:4px;background:#e0924f"></i></div></div>
-      </div>
+  <div class="panel" style="padding-bottom:16px">
+    <div class="pad row" style="padding-top:8px"><div class="h" style="font-size:40px">Nutrition</div><div class="round"><svg viewBox="0 0 24 24"><path d="M5 8V5h3M16 5h3v3M19 16v3h-3M8 19H5v-3M8.5 9v6M11 9v6M13.5 9v6M15.5 9v6"/></svg></div></div>
+    <div class="row" style="margin:12px auto 0;width:234px;height:48px;border-radius:999px;background:var(--s2);padding:0 16px">
+      <svg class="chev" viewBox="0 0 24 24" style="stroke:var(--tx);width:20px;height:20px"><path d="m15 6-6 6 6 6"/></svg><div style="font-size:16px;font-weight:600">Today</div><svg class="chev" viewBox="0 0 24 24" style="width:20px;height:20px;opacity:.55"><path d="m9 6 6 6-6 6"/></svg>
+    </div>
+    <div class="pad">
+      <div class="row" style="margin-top:20px"><div class="mut" style="font-size:15px">Training day</div><div class="mut" style="font-size:14px;display:flex;align-items:center;gap:4px">Day · Week<svg class="chev" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="m9 6 6 6-6 6"/></svg></div></div>
+      <div style="display:flex;align-items:baseline;gap:8px;margin-top:4px"><div style="font-size:50px;font-weight:500;line-height:1.1">1,410</div><div style="font-size:17px;color:var(--tx2)">/ 2,363 kcal</div></div>
+      <div style="font-size:15px;color:var(--tx2);margin-top:2px">953 kcal remaining</div>
+      <div style="height:7px;border-radius:4px;background:var(--track);margin-top:14px"><i style="display:block;height:100%;width:60%;border-radius:4px;background:var(--tx)"></i></div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:14px;font-size:15px"><svg class="ic" viewBox="0 0 24 24" style="width:18px;height:18px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span style="text-decoration:underline">Why this number?</span></div>
+      <div style="display:flex;gap:10px;margin-top:18px"><div style="flex:1;background:var(--s2);border-radius:18px;padding:14px 12px 14px"><div style="display:flex;align-items:center;gap:7px;font-size:14px;color:var(--tx2)"><i style="width:9px;height:9px;border-radius:50%;background:#b5534b;display:block"></i>Protein</div><div style="margin-top:12px;font-size:23px;font-weight:500">96<span class="mut" style="font-size:13.5px;font-weight:400"> / 128g</span></div><div style="height:6px;border-radius:3px;background:var(--track);margin-top:9px"><i style="display:block;height:100%;width:75%;border-radius:3px;background:#b5534b"></i></div></div><div style="flex:1;background:var(--s2);border-radius:18px;padding:14px 12px 14px"><div style="display:flex;align-items:center;gap:7px;font-size:14px;color:var(--tx2)"><i style="width:9px;height:9px;border-radius:50%;background:#548a62;display:block"></i>Carbs</div><div style="margin-top:12px;font-size:23px;font-weight:500">172<span class="mut" style="font-size:13.5px;font-weight:400"> / 301g</span></div><div style="height:6px;border-radius:3px;background:var(--track);margin-top:9px"><i style="display:block;height:100%;width:57%;border-radius:3px;background:#548a62"></i></div></div><div style="flex:1;background:var(--s2);border-radius:18px;padding:14px 12px 14px"><div style="display:flex;align-items:center;gap:7px;font-size:14px;color:var(--tx2)"><i style="width:9px;height:9px;border-radius:50%;background:#bd7438;display:block"></i>Fat</div><div style="margin-top:12px;font-size:23px;font-weight:500">41<span class="mut" style="font-size:13.5px;font-weight:400"> / 72g</span></div><div style="height:6px;border-radius:3px;background:var(--track);margin-top:9px"><i style="display:block;height:100%;width:57%;border-radius:3px;background:#bd7438"></i></div></div></div>
+      <div class="btn" style="margin-top:16px;height:50px">Log food</div>
     </div>
   </div>
-  <div class="sec">Today's meals</div>
+  <div class="row" style="margin:22px 16px 10px"><div style="font-size:21px;font-weight:600">Diary</div><div style="color:var(--brand);font-size:15px;text-decoration:underline">Add food</div></div>
   <div class="card" style="margin:0 16px">
-    <div class="row" style="padding:14px 16px;border-bottom:1px solid var(--bd)"><div><div style="font-size:16px;font-weight:600">Breakfast</div><div class="mut" style="font-size:13.5px;margin-top:2px">Oats, whey and banana</div></div><div class="mut">520 kcal</div></div>
-    <div class="row" style="padding:14px 16px;border-bottom:1px solid var(--bd)"><div><div style="font-size:16px;font-weight:600">Lunch</div><div class="mut" style="font-size:13.5px;margin-top:2px">Chicken and rice bowl</div></div><div class="mut">680 kcal</div></div>
-    <div class="row" style="padding:14px 16px;border-bottom:1px solid var(--bd)"><div><div style="font-size:16px;font-weight:600">Snack</div><div class="mut" style="font-size:13.5px;margin-top:2px">Greek yoghurt and berries</div></div><div class="mut">210 kcal</div></div>
-    <div class="row" style="padding:14px 16px"><div><div style="font-size:16px;font-weight:600">Dinner</div><div class="mut" style="font-size:13.5px;margin-top:2px">Nothing logged</div></div><div class="round" style="width:34px;height:34px"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 5v14M5 12h14"/></svg></div></div>
-  </div>
-  <div class="card row" style="margin:12px 16px 0;padding:14px 16px;border-style:dashed"><div style="display:flex;gap:10px;align-items:center"><svg class="ic" viewBox="0 0 24 24" style="stroke:var(--brand)"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg><div style="font-size:14.5px">Snap a photo or describe a meal</div></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px;margin-top:12px">
-    <div class="card" style="padding:14px 16px"><div style="font-weight:600">Water</div><div class="mut" style="font-size:12.5px">Today</div><div style="font-size:24px;font-weight:500;margin-top:8px">1.8 <span class="mut" style="font-size:13px">of 2.5 L</span></div><div style="height:6px;border-radius:3px;background:var(--track);margin-top:8px"><i style="display:block;height:100%;width:72%;border-radius:3px;background:var(--data)"></i></div></div>
-    <div class="card" style="padding:14px 16px"><div style="font-weight:600">Weekly average</div><div class="mut" style="font-size:12.5px">Last 7 days</div><div style="font-size:24px;font-weight:500;margin-top:8px">2,210 <span class="mut" style="font-size:13px">kcal</span></div><div style="font-size:12.5px;color:var(--ok);margin-top:6px">On target</div></div>
-  </div>
-  <div class="card" style="margin:12px 16px 0;padding:14px 16px">
-    <div style="font-weight:600;margin-bottom:10px">Fibre, sodium and iron</div>
-    <div style="display:grid;gap:10px;font-size:13px">
-      <div><div class="row"><span>Fibre</span><span class="mut">24 / 30 g</span></div><div style="height:6px;border-radius:3px;background:var(--track);margin-top:4px"><i style="display:block;height:100%;width:80%;border-radius:3px;background:var(--ok)"></i></div></div>
-      <div><div class="row"><span>Sodium</span><span class="mut">1.9 / 2.3 g</span></div><div style="height:6px;border-radius:3px;background:var(--track);margin-top:4px"><i style="display:block;height:100%;width:83%;border-radius:3px;background:var(--warn)"></i></div></div>
-    </div>
+    <div class="row" style="padding:15px 16px;border-bottom:1px solid var(--bd)"><div style="flex:1"><div style="font-size:16px;font-weight:500">Breakfast</div><div class="mut" style="font-size:13.5px;margin-top:2px">420 kcal · 1 item</div></div><svg class="chev" viewBox="0 0 24 24" style="margin-right:14px"><path d="m6 9 6 6 6-6"/></svg><div class="round" style="width:40px;height:40px"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M12 5v14M5 12h14"/></svg></div></div>
+    <div class="row" style="padding:15px 16px;border-bottom:1px solid var(--bd)"><div><div style="font-size:16px;font-weight:500">Other meals</div><div class="mut" style="font-size:13.5px;margin-top:2px">Lunch · Dinner · Snack</div></div><svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+    <div class="row" style="padding:15px 16px"><div><div style="font-size:16px;font-weight:500">Quick add</div><div class="mut" style="font-size:13.5px;margin-top:2px">Recent foods and favourites</div></div><svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
   </div>
   <div data-tabs="nutrition"></div>
 </section>
@@ -355,7 +349,8 @@ const I = {
   nutrition: '<path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11M17 3c-1.7 0-3 1.5-3 4s1.3 4 3 4M17 3v18"/>',
   more: '<circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>',
 };
-function tab(key, label, act) { return '<div class="tab' + (act ? " act" : "") + '"><svg viewBox="0 0 24 24">' + I[key] + '</svg>' + label + '</div>'; }
+const CROSSED = '<g transform="rotate(-45 12 12)"><path d="M9 2v5.5a3 3 0 0 0 6 0V2M12 2v5"/><path d="M12 10.5V22" stroke-width="3"/></g><g transform="rotate(45 12 12)"><path d="M12 2c-2.4 1.2-3 4-3 8.5h3Z" fill="currentColor"/><path d="M12 10.5V22" stroke-width="3"/></g>';
+function tab(key, label, act) { const fork = act && key === "nutrition"; return '<div class="tab' + (act ? " act" : "") + (fork ? " dotted" : "") + '"><svg viewBox="0 0 24 24">' + (fork ? CROSSED : I[key]) + '</svg>' + label + '</div>'; }
 const FAB = '<div><div class="fab"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div></div>';
 function tabs(active) {
   const nutrition = active === "nutrition";
