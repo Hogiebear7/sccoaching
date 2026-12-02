@@ -1,4 +1,3 @@
-import { resolveSubscriptionEntitlement } from "@/lib/membership-entitlement";
 import { randomUUID } from "crypto";
 
 import { classStartMs, currentHourInGymTimeZone, nextGymLocalHourMs } from "@/lib/class-time";
@@ -8,7 +7,6 @@ import {
   findBookingsByUserId,
   findClassById,
   findProfileByUserId,
-  findSubscriptionByUserId,
   findUserById,
   findWaitlistEntriesByClassId,
   saveWaitlistEntry,
@@ -17,9 +15,7 @@ import {
 import { sendEmail } from "./email";
 import { waitlistOfferEmail } from "./email-templates";
 import { sendPush } from "./push";
-import { hasActiveMembership } from "./membership";
-import { purchasedPassBalance } from "./payments";
-import { isClassEligibleForPlan, remainingSessions } from "./scheduling-status";
+import { bookingCover } from "./booking-cover";
 
 const DEFAULT_CANCELLATION_CUTOFF_HOURS = 3;
 
@@ -129,16 +125,7 @@ export function issueWaitlistOffer(classId: string): void {
 
     // Eligibility checks — skip (not remove) so the member keeps their queue
     // position if they resolve the issue (renew membership, buy sessions, etc).
-    if (!hasActiveMembership(member.id)) continue;
-
-    const subscription = findSubscriptionByUserId(member.id);
-    const plan = resolveSubscriptionEntitlement(subscription);
-    if (!subscription || !plan) continue;
-
-    if (!isClassEligibleForPlan(classRecord.category, plan)) continue;
-
-    const remaining = remainingSessions(plan, subscription);
-    if (remaining !== null && remaining <= 0 && purchasedPassBalance(entry.userId) <= 0) continue;
+    if (!bookingCover(member, classRecord.category).ok) continue;
 
     // Issue the offer.
     const windowMs = computeOfferWindowMs(classMs, now);

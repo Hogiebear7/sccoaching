@@ -265,3 +265,69 @@ export async function cancelStripeSubscription(
     return { ok: false, message: error instanceof Error ? error.message : "Stripe cancel request failed." };
   }
 }
+
+// ── The member's own card and cancellation page (Stripe's Billing Portal) ─────────────────────────────
+// The account's default portal page belongs to gyms paying for the platform (lib/tenant-subscription.ts), so members get their own,
+// made once and found again by its metadata: change the card, see receipts, cancel at the end of the paid period. Nothing else.
+const MEMBER_PORTAL_KIND = "member_membership";
+
+type StripeJson = Record<string, unknown>;
+
+async function stripeCall(method: "GET" | "POST", path: string, params?: Record<string, string>, idempotencyKey?: string): Promise<StripeJson | null> {
+  const secretKey = getSecretKey();
+  if (!secretKey) return null;
+  try {
+    const res = await fetch(`${STRIPE_API_BASE}${path}`, {
+      method,
+      headers: {
+        Authorization: `Bearer ${secretKey}`,
+        ...(params ? { "Content-Type": "application/x-www-form-urlencoded" } : {}),
+        ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+      },
+      ...(params ? { body: new URLSearchParams(params).toString() } : {}),
+    });
+    if (!res.ok) {
+      console.warn(`[stripe] ${method} ${path.split("?")[0]} failed (${res.status})`);
+      return null;
+    }
+    return (await res.json()) as StripeJson;
+  } catch {
+    return null;
+  }
+}
+
+async function memberPortalConfigurationId(): Promise<string | null> {
+  const list = await stripeCall("GET", "/billing_portal/configurations?active=true&limit=100");
+  if (!list) return null;
+  const found = ((list.data ?? []) as Array<{ id?: string; metadata?: Record<string, string> }>).find((c) => c.metadata?.kind === MEMBER_PORTAL_KIND);
+  if (found?.id) return found.id;
+  const made = await stripeCall(
+    "POST",
+    "/billing_portal/configurations",
+    {
+      "business_profile[headline]": "S&C Performance Coaching: your membership",
+      "features[payment_method_update][enabled]": "true",
+      "features[invoice_history][enabled]": "true",
+      "features[subscription_cancel][enabled]": "true",
+      "features[subscription_cancel][mode]": "at_period_end",
+      "metadata[kind]": MEMBER_PORTAL_KIND,
+    },
+    "member-portal-configuration-v1"
+  );
+  return typeof made?.id === "string" ? made.id : null;
+}
+
+export async function createStripeMemberPortal(input: { customerId: string | null; subscriptionId: string | null; returnPath: string }): Promise<{ ok: true; url: string } | { ok: false }> {
+  let customer = input.customerId;
+  if (!customer && input.subscriptionId) {
+    const sub = await stripeCall("GET", `/subscriptions/${encodeURIComponent(input.subscriptionId)}`);
+    customer = typeof sub?.customer === "string" ? sub.customer : null;
+  }
+  if (!customer) return { ok: false };
+  const configuration = await memberPortalConfigurationId();
+  // Never the default page: it is worded for gyms and their platform plan.
+  if (!configuration) return { ok: false };
+  const session = await stripeCall("POST", "/billing_portal/sessions", { customer, configuration, return_url: `${getAppBaseUrl()}${input.returnPath}` });
+  const url = session?.url;
+  return typeof url === "string" && url.startsWith("https://") ? { ok: true, url } : { ok: false };
+}

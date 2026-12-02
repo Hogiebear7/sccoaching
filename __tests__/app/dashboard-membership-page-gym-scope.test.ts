@@ -17,6 +17,7 @@ vi.mock("next/headers", () => ({ cookies: mockCookies }));
 
 const h = vi.hoisted(() => ({
   findUserById: vi.fn(),
+  findGymById: vi.fn(),
   findSubscriptionByUserId: vi.fn(),
   findMembershipCategories: vi.fn(),
   findMembershipPackages: vi.fn(),

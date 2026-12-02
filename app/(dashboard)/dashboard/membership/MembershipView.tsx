@@ -6,6 +6,7 @@ import type {
   MembershipCategoryRecord,
   MembershipPackageRecord,
   SubscriptionStatus,
+  BillingProvider,
 } from "@/lib/db";
 import {
   formatMembershipDate,
@@ -14,6 +15,7 @@ import {
 } from "@/lib/membership-status";
 import { type ClassPassBalance } from "@/lib/scheduling-status";
 import { CatalogBrowser } from "./CatalogBrowser";
+import { ManageCardButton } from "./ManageCardButton";
 import { ScreenHeader } from "@/components/member/ScreenHeader";
 
 // Active/good-standing reads as success; anything requiring attention reads
@@ -71,6 +73,10 @@ export function MembershipView({
   expiringPasses,
   passCheckoutStatus,
   billingConfigured,
+  payDirectTo = null,
+  subscriptionProvider = null,
+  manageCard = false,
+  openedFromApp = false,
 }: {
   categories: MembershipCategoryRecord[];
   packages: MembershipPackageRecord[];
@@ -95,6 +101,12 @@ export function MembershipView({
   /** Return-from-checkout banner state ("pending" | "cancelled"). */
   passCheckoutStatus: string | null;
   billingConfigured: boolean;
+  /** The member's gym is paid directly (every gym but S&C): its name. Null for S&C, which uses the built-in card checkout. */
+  payDirectTo?: string | null;
+  subscriptionProvider?: BillingProvider | null;
+  /** True when there is a card subscription here that the member can manage on Stripe's own page. */
+  manageCard?: boolean;
+  openedFromApp?: boolean;
 }) {
   const pendingIsStale =
     subscriptionStatus === "pending" &&
@@ -157,7 +169,7 @@ export function MembershipView({
               {subscriptionStatus === "past_due" && !periodLapsed && (
                 <div className="mt-3 flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-xs text-destructive">
                   <WarningIcon />
-                  <span>Your last payment failed. Update your payment method to keep your sessions.</span>
+                  <span>Your last payment failed. {manageCard ? "Press “Manage my card or cancel” below and update your card to keep your sessions." : `Contact ${payDirectTo ?? "the club"} to keep your sessions.`}</span>
                 </div>
               )}
 
@@ -166,13 +178,15 @@ export function MembershipView({
                   Your membership is paused
                   {subscriptionPausedUntil ? ` until ${formatMembershipDate(subscriptionPausedUntil)}` : ""}.
                   You won&rsquo;t be able to book classes or use your benefits until it resumes.
-                  {billingConfigured ? " Billing is paused too — you won't be charged in the meantime." : ""}
+                  {billingConfigured && subscriptionProvider === "stripe" ? " Billing is paused too — you won't be charged in the meantime." : ""}
                 </div>
               )}
 
               {isActiveNotLapsed && subscriptionCurrentPeriodEnd && (
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Billing period ends {formatMembershipDate(subscriptionCurrentPeriodEnd)} · renews automatically.
+                  {subscriptionProvider === "none"
+                    ? `Paid up to ${formatMembershipDate(subscriptionCurrentPeriodEnd)}.`
+                    : `Billing period ends ${formatMembershipDate(subscriptionCurrentPeriodEnd)} · renews automatically unless you cancel.`}
                 </p>
               )}
             </>
@@ -183,10 +197,13 @@ export function MembershipView({
           )}
 
           <p className={`text-[11px] text-muted-foreground ${currentPlanId ? "mt-4 border-t border-white/[0.06] pt-4" : "mt-2"}`}>
-            {!billingConfigured
+            {payDirectTo
+              ? `You pay ${payDirectTo} directly. Your membership or passes appear here once they have confirmed your payment.`
+              : !billingConfigured
               ? "Online payment isn't set up yet — selecting an option records your choice only. Staff can activate your membership manually."
               : "Memberships are recurring subscriptions via our secure Stripe checkout; one-off passes are single payments. Access activates once payment is confirmed."}
           </p>
+          {manageCard ? <ManageCardButton fromApp={openedFromApp} /> : null}
         </div>
 
         <div className="p-5 sm:p-6">
@@ -194,9 +211,11 @@ export function MembershipView({
 
           {!isActiveNotLapsed || !passBalance ? (
             <p className="mt-3 text-sm text-muted-foreground">
-              {currentPlanId
-                ? "Your membership isn't active right now — class passes appear here once it is."
-                : "Join below to get class passes."}
+              {purchasedPasses > 0
+                ? "You have passes you've bought, shown below. They work without a membership."
+                : currentPlanId
+                  ? "Your membership isn't active right now — its classes appear here once it is."
+                  : "Join or buy a pass below to book classes."}
             </p>
           ) : passBalance.remaining === null ? (
             <>
@@ -239,7 +258,7 @@ export function MembershipView({
                 </span>
               </div>
               <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                Used automatically once your monthly passes run out. They don&apos;t reset with your billing period.
+                Each pass books the class types on the pack you bought. With a membership, a pass is only used when the membership can&apos;t cover a class.
               </p>
               {expiringPasses && (
                 <p className="mt-1.5 text-[11px] font-medium text-[var(--warning)]">
@@ -262,6 +281,7 @@ export function MembershipView({
           billingOptions={billingOptions}
           currentPackageId={currentPackageId}
           currentBillingOptionId={currentBillingOptionId}
+          payDirectTo={payDirectTo}
         />
       </div>
     </section>

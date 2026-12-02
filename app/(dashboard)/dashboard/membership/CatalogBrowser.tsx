@@ -77,6 +77,7 @@ export function CatalogBrowser({
   preview = false,
   initialCategoryId = null,
   initialPackageId = null,
+  payDirectTo = null,
 }: {
   categories: MembershipCategoryRecord[];
   packages: MembershipPackageRecord[];
@@ -90,6 +91,8 @@ export function CatalogBrowser({
   preview?: boolean;
   initialCategoryId?: string | null;
   initialPackageId?: string | null;
+  /** The member's gym is paid directly, not through the built-in checkout: its name (lib/gym-payments.ts). */
+  payDirectTo?: string | null;
 }) {
   const [categoryId, setCategoryId] = useState<string | null>(initialCategoryId);
   const [packageId, setPackageId] = useState<string | null>(initialPackageId);
@@ -101,7 +104,7 @@ export function CatalogBrowser({
 
   async function checkout(optionId: string) {
     if (preview) {
-      setError("This is only a preview. Members are taken to the payment page here.");
+      setError(payDirectTo ? "This is only a preview. Members are taken to your payment link here." : "This is only a preview. Members are taken to the payment page here.");
       return;
     }
     setCheckingOut(optionId);
@@ -271,7 +274,7 @@ export function CatalogBrowser({
         <div className="space-y-3">
           <p className="px-1 text-sm text-muted-foreground">
             {pkg.shortDescription ?? describePackageAllowance(pkg)}
-            {" — choose how you'd like to pay."}
+            {payDirectTo ? ` — you pay ${payDirectTo} directly.` : " — choose how you'd like to pay."}
           </p>
           {billingOptions
             .filter((o) => o.packageId === pkg.id)
@@ -281,6 +284,8 @@ export function CatalogBrowser({
               // A recurring sibling of the option you're already on is a plan
               // change (e.g. monthly → annual), not a re-buy — allowed.
               const isSwitch = !isCurrent && recurring && pkg.id === currentPackageId;
+              // The app subscription is sold in the app stores, never on a gym's link.
+              const atGymOnly = !!payDirectTo && !o.paymentLinkUrl;
               return (
                 <div
                   key={o.id}
@@ -308,9 +313,17 @@ export function CatalogBrowser({
                       <span className="text-xs text-muted-foreground">{formatBillingOptionCadence(o)}</span>
                     </p>
                     <p className="mt-1 text-[11px] text-muted-foreground">
-                      {isCurrent ? "This is your active membership." : memberBillingHint(o)}
+                      {isCurrent
+                        ? "This is your active membership."
+                        : !payDirectTo
+                          ? memberBillingHint(o)
+                          : atGymOnly
+                            ? `Ask ${payDirectTo} how to pay for this.`
+                            : recurring
+                              ? `Paid to ${payDirectTo}. Ask them how to stop it.`
+                              : `One-time payment to ${payDirectTo}.`}
                     </p>
-                    {isSwitch ? (
+                    {isSwitch && !payDirectTo ? (
                       <p className="mt-1 text-[11px] text-zinc-400">
                         When your payment goes through, this becomes your membership and a new billing
                         period starts. Your current membership stays active until then — and any time
@@ -322,6 +335,8 @@ export function CatalogBrowser({
                     <span className="shrink-0 rounded-[3px] border border-[var(--success)]/40 px-4 py-2 text-sm font-medium text-[var(--success)]">
                       Current
                     </span>
+                  ) : atGymOnly ? (
+                    <span className="shrink-0 rounded-[3px] border border-white/[0.15] px-3 py-2 text-xs font-medium text-muted-foreground">Pay at the gym</span>
                   ) : (
                     <button
                       type="button"
@@ -329,7 +344,7 @@ export function CatalogBrowser({
                       disabled={checkingOut !== null}
                       className="btn-primary shrink-0 px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      {checkingOut === o.id ? "Starting…" : isSwitch ? "Switch" : recurring ? "Join now" : "Buy pass"}
+                      {checkingOut === o.id ? "Starting…" : payDirectTo ? "Pay now" : isSwitch ? "Switch" : recurring ? "Join now" : "Buy pass"}
                     </button>
                   )}
                 </div>

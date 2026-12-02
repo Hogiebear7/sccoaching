@@ -73,7 +73,10 @@ const BASE_SECTIONS: { id: string; title: string; body: string[] }[] = [
   {
     id: "memberships",
     title: "Memberships and pricing",
-    body: ["Memberships & Pricing is where you set your plans, packs and prices. Members choose a plan in the app or on the website. The money for your memberships goes to you through your own payment provider; the platform never holds it.",
+    body: ["Memberships & Pricing is where you set your plans, packs and prices. Members choose a plan in the app or on the website. The money for your memberships goes to you through your own payment provider; the platform never receives it or holds it.",
+      "Getting paid: in your own Stripe, Revolut or SumUp, create a payment link for a price (for example 50 euro for one class, or 500 euro every month). Copy the link. In Memberships & Pricing press Edit on that price, paste it into Your payment link and save. Members then see a Pay now button that takes them to your page. A price with no link shows Pay at the gym instead.",
+      "Recording a payment: the platform cannot see into your payment account, so when money arrives (or someone pays cash), open that member under Members, find Record a payment, choose what they paid for and press Record payment. A pass pack adds the passes. A monthly or yearly price makes the membership active until the end of that period, and it stops by itself if you do not record the next payment. If a member cancels a repeating payment, cancel it in your own payment account as well.",
+      "Passes: a pass lets a member book without a membership, but only the class types you ticked on that package. Tick none and it covers every class.",
       "It works in three steps: Add category (a heading), Add a package inside it (what the member gets), then set its prices. Every button sits where the new thing will appear. The What members see box beside the list shows the members' Membership page and updates after each change.",
       "Trial pass: when you add or edit a package you can tick Trial pass, for a one-off \"try the gym\" offer such as 3 classes for a single payment. Each member can buy it once, and only before they have paid for a membership. Once they have a membership it is hidden from their account. Set it to a one-off payment, then make it visible.",],
   },

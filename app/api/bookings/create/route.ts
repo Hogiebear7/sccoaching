@@ -1,4 +1,3 @@
-import { resolveSubscriptionEntitlement } from "@/lib/membership-entitlement";
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
@@ -21,15 +20,14 @@ import {
 } from "@/lib/db";
 import { classStartDate } from "@/lib/class-time";
 import { sameGymAsStaff } from "@/lib/gym-scope";
-import { hasActiveMembership, membershipIsRequired } from "@/lib/membership";
+import { bookingCover, bookingRefusal } from "@/lib/booking-cover";
 import { parqIsCurrent, parqRequired } from "@/lib/parq";
 import { sendBookingConfirmationEmail } from "@/lib/booking-emails";
 import { resolvePendingCancellationCreditsForClass } from "@/lib/cancellation-credits";
 import { syncClassWorkoutToMember } from "@/lib/class-workout-sync";
 import { issueWaitlistOffer } from "@/lib/scheduling";
 import { syncBookingToWeeklyTraining } from "@/lib/weekly-training-sync";
-import { consumePurchasedPass, purchasedPassBalance } from "@/lib/payments";
-import { isClassEligibleForPlan, remainingSessions } from "@/lib/scheduling-status";
+import { consumePurchasedPass } from "@/lib/payments";
 import { verifyRequestSession } from "@/lib/mobile-auth";
 import { sendPush } from "@/lib/push";
 import { requireTenantAccess } from "@/lib/tenant-request";
@@ -66,20 +64,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       { success: false, message: "Invalid JSON body." },
       { status: 400 }
-    );
-  }
-
-  if (
-    user.role === "member" &&
-    membershipIsRequired() &&
-    !hasActiveMembership(user.id)
-  ) {
-    return NextResponse.json(
-      {
-        success: false,
-        message: "An active membership is required to book classes. Select a plan on the Membership page.",
-      },
-      { status: 403 }
     );
   }
 
@@ -154,43 +138,12 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const subscription = user.role === "member" ? findSubscriptionByUserId(user.id) : undefined;
-  const plan = resolveSubscriptionEntitlement(subscription);
-  let coverWithPurchasedPass = false;
-
-  if (user.role === "member") {
-    if (subscription && plan && !isClassEligibleForPlan(classRecord.category, plan)) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: `Your plan (${plan.name}) doesn't include access to this class type.`,
-        },
-        { status: 403 }
-      );
-    }
-
-    if (subscription && plan) {
-      const remaining = remainingSessions(plan, subscription);
-
-      if (remaining !== null && remaining <= 0) {
-        // Monthly allowance exhausted — purchased pass packs cover the
-        // overflow. The actual consume happens after the booking exists so
-        // the ledger entry carries the booking id.
-        if (purchasedPassBalance(user.id) > 0) {
-          coverWithPurchasedPass = true;
-        } else {
-          return NextResponse.json(
-            {
-              success: false,
-              message:
-                "You've used all of your sessions for this billing period, and you have no pass packs left.",
-            },
-            { status: 403 }
-          );
-        }
-      }
-    }
+  // Membership, pass or nothing needed (lib/booking-cover.ts). A pass is consumed after the booking exists, so its entry carries the booking id.
+  const cover = user.role === "member" ? bookingCover(user, classRecord.category) : null;
+  if (cover && !cover.ok) {
+    return NextResponse.json({ success: false, message: bookingRefusal(cover) }, { status: 403 });
   }
+  const subscription = user.role === "member" ? findSubscriptionByUserId(user.id) : undefined;
 
   const currentBookings = findBookingsByClassId(classId).length;
   // Open offers hold slots against capacity — a slot being offered to someone
@@ -243,18 +196,16 @@ export async function POST(request: NextRequest) {
     // Non-critical — the booking itself has already succeeded.
   }
 
-  if (subscription) {
-    if (coverWithPurchasedPass) {
-      // Ledger debit, keyed to the booking — the monthly counter is not
-      // touched, so plan usage and pack usage stay separately auditable.
-      consumePurchasedPass({ userId: user.id, bookingId: booking.id });
-    } else {
-      saveSubscription({
-        ...subscription,
-        sessionsUsedThisPeriod: subscription.sessionsUsedThisPeriod + 1,
-        updatedAt: new Date().toISOString(),
-      });
-    }
+  if (cover?.ok && cover.source === "pass") {
+    // Ledger debit, keyed to the booking — the monthly counter is not
+    // touched, so plan usage and pack usage stay separately auditable.
+    consumePurchasedPass({ userId: user.id, bookingId: booking.id, classType: classRecord.category });
+  } else if (subscription) {
+    saveSubscription({
+      ...subscription,
+      sessionsUsedThisPeriod: subscription.sessionsUsedThisPeriod + 1,
+      updatedAt: new Date().toISOString(),
+    });
   }
 
   // Booking directly supersedes any active waitlist entry for this class.

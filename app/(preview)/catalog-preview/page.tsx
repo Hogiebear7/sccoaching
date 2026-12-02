@@ -6,6 +6,7 @@ import type { CSSProperties } from "react";
 import { CatalogBrowser } from "@/app/(dashboard)/dashboard/membership/CatalogBrowser";
 import { findGymById, findMembershipBillingOptions, findMembershipCategories, findMembershipPackages } from "@/lib/db";
 import { resolveBranding } from "@/lib/gym-branding";
+import { isPlatformGym } from "@/lib/gym-payments";
 import { isGlobalCatalogPackage, sameGym } from "@/lib/gym-scope";
 import { PRIMARY_GYM_SLUG } from "@/lib/primary-gym";
 import { requireStaffPage } from "@/lib/staff-auth";
@@ -48,6 +49,7 @@ export default async function CatalogPreviewPage({ searchParams }: { searchParam
         billingOptions={billingOptions}
         currentPackageId={null}
         currentBillingOptionId={null}
+        payDirectTo={isPlatformGym(me.gymId) ? null : ownGym?.name ?? "your gym"}
       />
     </div>
   );

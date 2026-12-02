@@ -20,6 +20,7 @@ export function CatalogView({
   billingOptions,
   classCategories,
   ownPublicSite = false,
+  paidDirect = false,
 }: {
   categories: MembershipCategoryRecord[];
   packages: MembershipPackageRecord[];
@@ -27,6 +28,8 @@ export function CatalogView({
   classCategories: ClassCategoryRecord[];
   /** S&C only: its public website has its own written prices, which this page does not change. */
   ownPublicSite?: boolean;
+  /** Every gym but S&C: members pay it on its own payment links (lib/gym-payments.ts). */
+  paidDirect?: boolean;
 }) {
   const router = useRouter();
   const [closed, setClosed] = useState<Set<string>>(new Set());
@@ -98,6 +101,17 @@ export function CatalogView({
         <Step n={2} title="Add a package inside it" text="What the member gets, such as “12 classes a month”." />
         <Step n={3} title="Set its prices" text="How they pay: monthly, yearly or once. A package can have several." />
       </ol>
+
+      {paidDirect ? (
+        <section aria-label="How members pay you" className="mt-3 rounded-xl border border-primary/40 bg-primary/[0.06] px-4 py-3 text-sm leading-relaxed">
+          <h3 className="font-semibold">How members pay you</h3>
+          <p className="mt-1 text-muted-foreground">
+            The money goes straight into your own account. We never receive it or hold it. For each price: create a payment link in your own Stripe, Revolut or
+            SumUp, then press Edit on the price and paste it in. When you see a payment arrive, open that member under Members and press “Record payment”, which gives
+            them their membership or passes.
+          </p>
+        </section>
+      ) : null}
 
       <div className="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="min-w-0 space-y-5">
@@ -185,7 +199,7 @@ export function CatalogView({
 
                           {form === `package:${pkg.id}` ? (
                             <div className="mt-3">
-                              <PackageForm pkg={pkg} classCategories={classCategories} onCancel={() => setForm(null)} onSave={saver(PACKAGE_URL, at)} />
+                              <PackageForm paidDirect={paidDirect} pkg={pkg} classCategories={classCategories} onCancel={() => setForm(null)} onSave={saver(PACKAGE_URL, at)} />
                             </div>
                           ) : null}
 
@@ -202,6 +216,9 @@ export function CatalogView({
                                     <span className="text-sm text-muted-foreground">{opt.billingType === "one_time" ? "paid once" : formatBillingOptionCadence(opt)}</span>
                                     <span className="text-sm text-foreground">{opt.name}</span>
                                     {!opt.visible ? <Status shown={false} why="Hidden" /> : null}
+                                    {paidDirect && pkg.deliveryChannel !== "app_only" ? (
+                                      opt.paymentLinkUrl ? <Status shown why="Payment link added" /> : <Status shown={false} why="No payment link: pay at the gym" warn />
+                                    ) : null}
                                   </p>
                                   <Actions
                                     what="price"
@@ -213,13 +230,13 @@ export function CatalogView({
                                 </div>
                                 {form === `price:${opt.id}` ? (
                                   <div className="mt-2">
-                                    <PriceForm pkg={pkg} option={opt} position={opt.sortOrder} onCancel={() => setForm(null)} onSave={saver(PRICE_URL, at)} />
+                                    <PriceForm paidDirect={paidDirect} pkg={pkg} option={opt} position={opt.sortOrder} onCancel={() => setForm(null)} onSave={saver(PRICE_URL, at)} />
                                   </div>
                                 ) : null}
                               </div>
                             ))}
                             {form === `new-price:${pkg.id}` ? (
-                              <PriceForm pkg={pkg} position={nextPosition(prices)} onCancel={() => setForm(null)} onSave={saver(PRICE_URL, at)} />
+                              <PriceForm paidDirect={paidDirect} pkg={pkg} position={nextPosition(prices)} onCancel={() => setForm(null)} onSave={saver(PRICE_URL, at)} />
                             ) : (
                               <AddButton onClick={() => setForm(`new-price:${pkg.id}`)}>+ Add a price or subscription</AddButton>
                             )}
@@ -230,6 +247,7 @@ export function CatalogView({
 
                     {form === `new-package:${cat.id}` ? (
                       <NewPackageForm
+                        paidDirect={paidDirect}
                         categoryId={cat.id}
                         categoryName={cat.name}
                         position={nextPosition(catPackages)}

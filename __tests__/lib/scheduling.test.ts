@@ -50,6 +50,7 @@ vi.mock("@/lib/membership-entitlement", async (importActual) => ({
 
 vi.mock("@/lib/membership", () => ({
   hasActiveMembership: mockHasActiveMembership,
+  membershipIsRequired: () => true,
 }));
 
 // Class whose start time is well in the future (Christmas 2026).

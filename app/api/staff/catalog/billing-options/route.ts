@@ -11,8 +11,10 @@ import {
   type BillingType,
   type MembershipBillingOptionRecord,
 } from "@/lib/db";
-import { staffAuthorizedForCatalogPackage } from "@/lib/gym-scope";
+import { isPlatformGym } from "@/lib/gym-payments";
+import { isGlobalCatalogPackage, staffAuthorizedForCatalogPackage } from "@/lib/gym-scope";
 import { verifyRequestSession } from "@/lib/mobile-auth";
+import { cleanPaymentLink } from "@/lib/payment-link";
 import { can } from "@/lib/permissions";
 import { requireTenantAccess } from "@/lib/tenant-request";
 
@@ -47,6 +49,7 @@ export async function POST(request: NextRequest) {
     visible,
     sortOrder,
     stripePriceId,
+    paymentLinkUrl,
   } = (body ?? {}) as Record<string, unknown>;
 
   if (typeof packageId !== "string") {
@@ -106,26 +109,48 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  // Any gym but S&C is paid directly (lib/gym-payments.ts): its price carries its own payment link and never one of S&C's Stripe price ids.
+  const targetCategory = findMembershipCategoryById(targetPackage.categoryId);
+  const paidDirect = !isGlobalCatalogPackage(targetPackage) && !!targetCategory && !isPlatformGym(targetCategory.gymId);
+  let link: string | null = null;
+  if (paidDirect) {
+    if (paymentLinkUrl === undefined) link = existing?.paymentLinkUrl ?? null;
+    else {
+      const cleaned = cleanPaymentLink(paymentLinkUrl);
+      if (!cleaned.ok) return NextResponse.json({ success: false, message: cleaned.message }, { status: 400 });
+      link = cleaned.value;
+    }
+  }
+  const amountCents = Math.round(Number(priceEur) * 100);
+  // A payment link charges whatever was set up with the provider, so a changed price needs the link checked too.
+  const linkMayBeOutOfDate = !!link && !!existing && existing.paymentLinkUrl === link && existing.amountCents !== amountCents;
+
   const now = new Date().toISOString();
   const option: MembershipBillingOptionRecord = {
+    ...existing,
     id: existing?.id ?? randomUUID(),
     packageId,
     name: name.trim(),
     billingType: billingType as BillingType,
     intervalUnit: unit,
     intervalCount: count,
-    amountCents: Math.round(Number(priceEur) * 100),
+    amountCents,
     currency: typeof currency === "string" && currency.trim() ? currency.trim().toLowerCase() : existing?.currency ?? "eur",
     visible: typeof visible === "boolean" ? visible : existing?.visible ?? true,
     sortOrder: Number.isFinite(Number(sortOrder)) ? Math.trunc(Number(sortOrder)) : existing?.sortOrder ?? 0,
-    stripePriceId: typeof stripePriceId === "string" && stripePriceId.trim() ? stripePriceId.trim() : null,
+    stripePriceId: !paidDirect && typeof stripePriceId === "string" && stripePriceId.trim() ? stripePriceId.trim() : null,
+    paymentLinkUrl: link,
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
   };
   saveMembershipBillingOption(option);
 
   return NextResponse.json(
-    { success: true, message: existing ? "Billing option updated." : "Billing option created.", data: { id: option.id } },
+    {
+      success: true,
+      message: linkMayBeOutOfDate ? "Price saved. Now check that your payment link charges the new amount." : existing ? "Billing option updated." : "Billing option created.",
+      data: { id: option.id },
+    },
     { status: 200 }
   );
 }

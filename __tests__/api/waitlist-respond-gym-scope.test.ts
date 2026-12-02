@@ -40,7 +40,7 @@ vi.mock("@/lib/db", () => ({
   saveSubscription: h.saveSubscription,
   saveWaitlistEntry: h.saveWaitlistEntry,
 }));
-vi.mock("@/lib/membership", () => ({ hasActiveMembership: h.hasActiveMembership }));
+vi.mock("@/lib/membership", () => ({ hasActiveMembership: h.hasActiveMembership, membershipIsRequired: () => true }));
 vi.mock("@/lib/booking-emails", () => ({ sendBookingConfirmationEmail: h.sendBookingConfirmationEmail }));
 vi.mock("@/lib/cancellation-credits", () => ({
   resolvePendingCancellationCreditsForClass: h.resolvePendingCancellationCreditsForClass,

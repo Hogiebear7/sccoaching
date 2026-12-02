@@ -21,6 +21,7 @@
 // live in lib/finance-shared.ts instead, which is safe to import from client
 // components. Only import this file from server components/routes.
 
+import { isPlatformGym } from "./gym-payments";
 import {
   findAllAiUsageLogs,
   findAllFinanceLedgerEntries,
@@ -69,7 +70,8 @@ export function buildFinanceLedgerLines(): FinanceLine[] {
   // are visible in the ledger/audit trail — only "cleared" (paid) ones count
   // toward totals, see lib/finance-shared.ts computeTotals.
   const passPurchases: FinanceLine[] = findAllPurchases()
-    .filter((p) => p.kind === "pass_pack")
+    // Finances is S&C's own books: a pass another gym sold (and was paid for directly, lib/gym-payments.ts) is not S&C's income.
+    .filter((p) => p.kind === "pass_pack" && !(p.ownerGym?.scope === "gym" && !isPlatformGym(p.ownerGym.gymId)))
     .map((p) => ({
       id: p.id,
       kind: "income",

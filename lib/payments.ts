@@ -13,6 +13,8 @@
 import { randomUUID } from "crypto";
 
 import {
+  findMembershipPackageById,
+  findPurchaseById,
   appendPassLedgerEntry,
   findPassLedgerByBookingId,
   findPassLedgerByPurchaseId,
@@ -84,7 +86,7 @@ export function isPurchaseCheckoutReusable(purchase: PurchaseRecord): boolean {
  * survive expiry — a refund debt is not forgiven by time. For ledgers with
  * no expiring credits this reduces exactly to the old sum-of-deltas.
  */
-export function purchasedPassBalance(userId: string, now: Date = new Date()): number {
+export function purchasedPassBalance(userId: string, now: Date = new Date(), classType?: string): number {
   const pools = purchasedPassPools(userId);
   const nowIso = now.toISOString();
 
@@ -94,11 +96,26 @@ export function purchasedPassBalance(userId: string, now: Date = new Date()): nu
     }
     return sum + pool.remaining;
   }, 0);
+  if (classType === undefined) return available;
 
-  return available;
+  // For one class type: only passes whose package covers it, and never more than the account as a whole holds (a refund taken after use still counts against it).
+  const forType = pools.reduce(
+    (sum, pool) => (pool.remaining > 0 && (pool.expiresAt === null || pool.expiresAt > nowIso) && passPoolCovers(pool, classType) ? sum + pool.remaining : sum),
+    0
+  );
+  return Math.max(0, Math.min(available, forType));
 }
 
-export type PurchasedPassPool = { remaining: number; expiresAt: string | null };
+export type PurchasedPassPool = { remaining: number; expiresAt: string | null; purchaseId: string | null };
+
+// Which class types a pass can book: the ones ticked on the package it was bought on (none ticked = every class). The package's settings as they are now.
+// A pass with no purchase or no surviving package (staff adjustments, long-removed products) is not restricted: it was already given or paid for.
+function passPoolCovers(pool: PurchasedPassPool, classType: string): boolean {
+  if (!pool.purchaseId) return true;
+  const purchase = findPurchaseById(pool.purchaseId);
+  const allowed = purchase ? findMembershipPackageById(purchase.productId)?.eligibleClassTypes : undefined;
+  return !allowed || allowed.length === 0 || allowed.includes(classType);
+}
 
 /**
  * The per-purchase pools behind purchasedPassBalance, replayed from the
@@ -112,7 +129,7 @@ export function purchasedPassPools(userId: string): PurchasedPassPool[] {
     a.createdAt.localeCompare(b.createdAt)
   );
 
-  type Pool = { remaining: number; expiresAt: string | null };
+  type Pool = PurchasedPassPool;
   const pools: Pool[] = [];
   const poolByPurchase = new Map<string, Pool>();
   const poolByBooking = new Map<string, Pool>();
@@ -124,7 +141,7 @@ export function purchasedPassPools(userId: string): PurchasedPassPool[] {
   for (const e of entries) {
     switch (e.reason) {
       case "purchase": {
-        const pool: Pool = { remaining: e.delta, expiresAt: e.expiresAt ?? null };
+        const pool: Pool = { remaining: e.delta, expiresAt: e.expiresAt ?? null, purchaseId: e.purchaseId ?? null };
         pools.push(pool);
         if (e.purchaseId) poolByPurchase.set(e.purchaseId, pool);
         break;
@@ -138,7 +155,7 @@ export function purchasedPassPools(userId: string): PurchasedPassPool[] {
       case "staff_adjust": {
         if (e.delta >= 0) {
           // Staff grants never expire.
-          pools.push({ remaining: e.delta, expiresAt: null });
+          pools.push({ remaining: e.delta, expiresAt: null, purchaseId: null });
         } else {
           let toTake = -e.delta;
           for (const pool of pools) {
@@ -153,7 +170,9 @@ export function purchasedPassPools(userId: string): PurchasedPassPool[] {
         break;
       }
       case "consume": {
-        const pool = pools.find((p) => usableAt(p, e.createdAt));
+        // The entry names the pack it was taken from (so a pass for one class type is never swapped for another). Older entries name none: oldest pack first.
+        const named = e.purchaseId ? poolByPurchase.get(e.purchaseId) : undefined;
+        const pool = named && usableAt(named, e.createdAt) ? named : pools.find((p) => usableAt(p, e.createdAt));
         if (pool) {
           pool.remaining -= 1;
           if (e.bookingId) poolByBooking.set(e.bookingId, pool);
@@ -166,13 +185,13 @@ export function purchasedPassPools(userId: string): PurchasedPassPool[] {
         const pool = e.bookingId ? poolByBooking.get(e.bookingId) : undefined;
         if (pool) pool.remaining += 1;
         else if (deficit > 0) deficit -= 1;
-        else pools.push({ remaining: 1, expiresAt: null });
+        else pools.push({ remaining: 1, expiresAt: null, purchaseId: null });
         break;
       }
     }
   }
 
-  if (deficit > 0) pools.push({ remaining: -deficit, expiresAt: null });
+  if (deficit > 0) pools.push({ remaining: -deficit, expiresAt: null, purchaseId: null });
 
   return pools;
 }
@@ -291,9 +310,16 @@ export function hasConsumedPassForBooking(bookingId: string): boolean {
 // by userId, never client-supplied) — not the originating purchase's gym.
 // Consumption represents present-day use of a specific gym's class
 // allocation, which is the member's current context, not history.
-export function consumePurchasedPass(input: { userId: string; bookingId: string }): boolean {
+export function consumePurchasedPass(input: { userId: string; bookingId: string; classType?: string }): boolean {
   if (hasConsumedPassForBooking(input.bookingId)) return false;
-  if (purchasedPassBalance(input.userId) <= 0) return false;
+  if (purchasedPassBalance(input.userId, new Date(), input.classType) <= 0) return false;
+
+  // The oldest usable pack that covers this class.
+  const nowIso = new Date().toISOString();
+  const from =
+    input.classType === undefined
+      ? undefined
+      : purchasedPassPools(input.userId).find((pool) => pool.remaining > 0 && (pool.expiresAt === null || pool.expiresAt > nowIso) && passPoolCovers(pool, input.classType!));
 
   const user = findUserById(input.userId);
 
@@ -302,7 +328,7 @@ export function consumePurchasedPass(input: { userId: string; bookingId: string 
     userId: input.userId,
     delta: -1,
     reason: "consume",
-    purchaseId: null,
+    purchaseId: from?.purchaseId ?? null,
     bookingId: input.bookingId,
     note: null,
     // A user that's vanished between the balance check above and this write

@@ -9,6 +9,8 @@ import { ACCESS_TYPE_LABEL, ACCESS_TYPE_OPTIONS, BILLING_CHANNEL_LABEL, BILLING_
 import { OFFER_KIND_HELP, OFFER_KIND_LABEL, describeOffer, emptyOffer, offerOptionPayload, offerPackagePayload, validateOffer, type OfferInput, type OfferKind, type OfferRenews } from "@/lib/catalog-offer";
 import type { AccessType, BillingChannel, ClassCategoryRecord, DeliveryChannel, MembershipBillingOptionRecord, MembershipCategoryRecord, MembershipPackageRecord } from "@/lib/db";
 
+import { cleanPaymentLink } from "@/lib/payment-link";
+
 import { PACKAGE_URL, PRICE_URL, post, type SaveResult } from "./catalog-requests";
 
 const input =
@@ -18,6 +20,18 @@ const hintCls = "mt-1 block text-xs leading-snug text-muted-foreground";
 const KINDS: OfferKind[] = ["membership", "class_pack", "trial_pass", "single_class"];
 
 type Save = (payload: Record<string, unknown>) => Promise<SaveResult>;
+
+/** Only for gyms that are paid directly (every gym but S&C): the page their members are sent to for this price. */
+function PaymentLinkField({ value, onChange }: { value: string; onChange: (next: string) => void }) {
+  return (
+    <Field
+      label="Your payment link for this price (optional)"
+      hint="In your own Stripe, Revolut or SumUp, create a payment link for this exact amount, then paste it here. Members press Pay and the money goes straight to you. Left empty, they are told to pay at the gym."
+    >
+      <input type="url" inputMode="url" autoComplete="off" className={input} value={value} onChange={(e) => onChange(e.target.value)} placeholder="https://…" />
+    </Field>
+  );
+}
 
 function Field({ label, hint, children }: { label: ReactNode; hint?: ReactNode; children: ReactNode }) {
   return (
@@ -140,8 +154,9 @@ export function CategoryForm({ category, position, onSave, onCancel }: { categor
 }
 
 /** A new package and its first price in one go (lib/catalog-offer.ts), so a package never starts out with nothing to pay. */
-export function NewPackageForm({ categoryId, categoryName, position, classCategories, onDone, onCancel }: { categoryId: string; categoryName: string; position: number; classCategories: ClassCategoryRecord[]; onDone: (packageId: string, message: string, ok: boolean) => void; onCancel: () => void }) {
+export function NewPackageForm({ categoryId, categoryName, position, classCategories, paidDirect = false, onDone, onCancel }: { paidDirect?: boolean; categoryId: string; categoryName: string; position: number; classCategories: ClassCategoryRecord[]; onDone: (packageId: string, message: string, ok: boolean) => void; onCancel: () => void }) {
   const [offer, setOffer] = useState<OfferInput>(emptyOffer("membership"));
+  const [paymentLink, setPaymentLink] = useState("");
   const { busy, problem, setProblem, submit } = useSaving();
   const set = (patch: Partial<OfferInput>) => setOffer((o) => ({ ...o, ...patch }));
   const pickKind = (kind: OfferKind) => setOffer((o) => ({ ...emptyOffer(kind), name: o.name, description: o.description, priceEur: o.priceEur, eligibleSlugs: o.eligibleSlugs, visible: o.visible }));
@@ -151,7 +166,7 @@ export function NewPackageForm({ categoryId, categoryName, position, classCatego
   async function create(): Promise<SaveResult> {
     const pkg = await post(PACKAGE_URL, offerPackagePayload(offer, categoryId, position));
     if (!pkg.ok || !pkg.id) return pkg.ok ? { ok: false, message: "Something went wrong.", id: null } : pkg;
-    const price = await post(PRICE_URL, offerOptionPayload(offer, pkg.id));
+    const price = await post(PRICE_URL, { ...offerOptionPayload(offer, pkg.id), ...(paidDirect ? { paymentLinkUrl: paymentLink } : {}) });
     if (!price.ok) onDone(pkg.id, `The package was added but its price was not saved: ${price.message} Press “Add a price” on it.`, false);
     else onDone(pkg.id, `${offer.name.trim()} added. ${offer.visible ? "Members can see it now." : "It is hidden until you show it."}`, true);
     return { ok: true, message: "", id: pkg.id };
@@ -167,6 +182,9 @@ export function NewPackageForm({ categoryId, categoryName, position, classCatego
       onSubmit={() => {
         const issue = validateOffer(offer);
         if (issue) return setProblem(issue);
+        // Checked before anything is saved, so a mistyped link doesn't leave a package without its price.
+        const link = cleanPaymentLink(paidDirect ? paymentLink : "");
+        if (!link.ok) return setProblem(link.message);
         void submit(create);
       }}
     >
@@ -219,6 +237,8 @@ export function NewPackageForm({ categoryId, categoryName, position, classCatego
 
       <ClassTypePicker classCategories={classCategories} selected={offer.eligibleSlugs} onChange={(eligibleSlugs) => set({ eligibleSlugs })} />
 
+      {paidDirect ? <PaymentLinkField value={paymentLink} onChange={setPaymentLink} /> : null}
+
       <label className="flex items-center gap-2 text-sm text-foreground">
         <input type="checkbox" className="h-4 w-4" checked={offer.visible} onChange={(e) => set({ visible: e.target.checked })} />
         Show it to members straight away
@@ -231,7 +251,7 @@ export function NewPackageForm({ categoryId, categoryName, position, classCatego
   );
 }
 
-export function PackageForm({ pkg, classCategories, onSave, onCancel }: { pkg: MembershipPackageRecord; classCategories: ClassCategoryRecord[]; onSave: Save; onCancel: () => void }) {
+export function PackageForm({ pkg, classCategories, paidDirect = false, onSave, onCancel }: { paidDirect?: boolean; pkg: MembershipPackageRecord; classCategories: ClassCategoryRecord[]; onSave: Save; onCancel: () => void }) {
   const [name, setName] = useState(pkg.name);
   const [shortDescription, setShort] = useState(pkg.shortDescription ?? "");
   const [packageType, setType] = useState(pkg.packageType);
@@ -309,9 +329,11 @@ export function PackageForm({ pkg, classCategories, onSave, onCancel }: { pkg: M
         <Field label="Position in the list" hint="Lower numbers show first.">
           <input type="number" className={`${input} max-w-32`} value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} />
         </Field>
-        <Field label="Stripe product ID" hint="Only if your payment person asked you to link it.">
-          <input className={input} value={stripeProductId} onChange={(e) => setStripeProductId(e.target.value)} placeholder="prod_…" />
-        </Field>
+        {paidDirect ? null : (
+          <Field label="Stripe product ID" hint="Only if your payment person asked you to link it.">
+            <input className={input} value={stripeProductId} onChange={(e) => setStripeProductId(e.target.value)} placeholder="prod_…" />
+          </Field>
+        )}
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label="Where it is used">
             <select className={input} value={deliveryChannel} onChange={(e) => setDeliveryChannel(e.target.value as DeliveryChannel)}>
@@ -347,13 +369,14 @@ function howPaid(option?: MembershipBillingOptionRecord, defaultOnce = false): H
   return "other";
 }
 
-export function PriceForm({ pkg, option, position, onSave, onCancel }: { pkg: MembershipPackageRecord; option?: MembershipBillingOptionRecord; position: number; onSave: Save; onCancel: () => void }) {
+export function PriceForm({ pkg, option, position, paidDirect = false, onSave, onCancel }: { paidDirect?: boolean; pkg: MembershipPackageRecord; option?: MembershipBillingOptionRecord; position: number; onSave: Save; onCancel: () => void }) {
   const [how, setHow] = useState<HowPaid>(howPaid(option, pkg.packageType !== "membership"));
   const [priceEur, setPriceEur] = useState(option ? (option.amountCents / 100).toFixed(2) : "");
   const [name, setName] = useState(option?.name ?? "");
   const [currency, setCurrency] = useState((option?.currency ?? "eur").toUpperCase());
   const [sortOrder, setSortOrder] = useState(String(option?.sortOrder ?? position));
   const [stripePriceId, setStripePriceId] = useState(option?.stripePriceId ?? "");
+  const [paymentLink, setPaymentLink] = useState(option?.paymentLinkUrl ?? "");
   const { busy, problem, setProblem, submit } = useSaving();
 
   function cadence() {
@@ -376,8 +399,10 @@ export function PriceForm({ pkg, option, position, onSave, onCancel }: { pkg: Me
       onCancel={onCancel}
       onSubmit={() => {
         if (!(Number(priceEur) > 0)) return setProblem("Enter a price above 0, for example 160.");
+        const link = cleanPaymentLink(paidDirect ? paymentLink : "");
+        if (!link.ok) return setProblem(link.message);
         void submit(() =>
-          onSave({ id: option?.id, packageId: pkg.id, name: automatic ? defaultName : name.trim(), ...cadence(), priceEur: String(priceEur), currency: currency.trim().toLowerCase() || "eur", visible: option?.visible ?? true, sortOrder: Number(sortOrder), stripePriceId })
+          onSave({ id: option?.id, packageId: pkg.id, name: automatic ? defaultName : name.trim(), ...cadence(), priceEur: String(priceEur), currency: currency.trim().toLowerCase() || "eur", visible: option?.visible ?? true, sortOrder: Number(sortOrder), stripePriceId, ...(paidDirect ? { paymentLinkUrl: paymentLink } : {}) })
         );
       }}
     >
@@ -395,6 +420,7 @@ export function PriceForm({ pkg, option, position, onSave, onCancel }: { pkg: Me
           </select>
         </Field>
       </div>
+      {paidDirect ? <PaymentLinkField value={paymentLink} onChange={setPaymentLink} /> : null}
       <MoreOptions>
         <Field label="Your own name for this price" hint="Left blank, it is named after how often members pay.">
           <input className={input} value={automatic ? "" : name} onChange={(e) => setName(e.target.value)} placeholder={defaultName} />
@@ -407,9 +433,11 @@ export function PriceForm({ pkg, option, position, onSave, onCancel }: { pkg: Me
             <input type="number" className={input} value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} />
           </Field>
         </div>
-        <Field label="Stripe price ID" hint="Only if your payment person gave you one. It then charges that exact Stripe price instead of the amount above.">
-          <input className={input} value={stripePriceId} onChange={(e) => setStripePriceId(e.target.value)} placeholder="price_…" />
-        </Field>
+        {paidDirect ? null : (
+          <Field label="Stripe price ID" hint="Only if your payment person gave you one. It then charges that exact Stripe price instead of the amount above.">
+            <input className={input} value={stripePriceId} onChange={(e) => setStripePriceId(e.target.value)} placeholder="price_…" />
+          </Field>
+        )}
       </MoreOptions>
     </FormShell>
   );

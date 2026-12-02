@@ -14,8 +14,10 @@ import {
 import { resolveBookingsForUser } from "@/lib/bookings";
 import { sameGym } from "@/lib/gym-scope";
 import { hasActiveMembership, membershipIsRequired } from "@/lib/membership";
+import { bookingBlockLabel, bookingCover } from "@/lib/booking-cover";
+import { purchasedPassBalance } from "@/lib/payments";
 import { getCancellationCutoffHours } from "@/lib/scheduling";
-import { isClassEligibleForPlan, remainingSessions } from "@/lib/scheduling-status";
+import { remainingSessions } from "@/lib/scheduling-status";
 import { verifySession } from "@/lib/session";
 import { ScheduleView } from "./ScheduleView";
 
@@ -44,7 +46,7 @@ export default async function DashboardSchedulePage() {
   const plan = resolveSubscriptionEntitlement(subscription);
   const remaining = plan && subscription ? remainingSessions(plan, subscription) : null;
   const noActiveMembership =
-    user.role === "member" && membershipIsRequired() && !hasActiveMembership(user.id);
+    user.role === "member" && membershipIsRequired(user) && !hasActiveMembership(user.id) && purchasedPassBalance(user.id) <= 0;
 
   // Server component: rendered once per request, so reading the clock here is
   // intentional (bookings are resolved against "now" for this response).
@@ -97,15 +99,10 @@ export default async function DashboardSchedulePage() {
       const effectiveFull = bookedCount + offeredCount >= classRecord.capacity;
 
       let blockReason: string | null = null;
-
       if (!isBookedByMe && !isWaitlistedByMe && user.role === "member") {
-        if (noActiveMembership) {
-          blockReason = "No active membership";
-        } else if (plan && !isClassEligibleForPlan(classRecord.category, plan)) {
-          blockReason = `Not included in your plan (${plan.name})`;
-        } else if (remaining !== null && remaining <= 0) {
-          blockReason = "No remaining sessions this period";
-        }
+        // The same answer booking itself will give (lib/booking-cover.ts).
+        const cover = noActiveMembership ? ({ ok: false, reason: "no_membership" } as const) : bookingCover(user, classRecord.category);
+        if (!cover.ok) blockReason = bookingBlockLabel(cover);
       }
 
       return {

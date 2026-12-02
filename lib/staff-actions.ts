@@ -15,6 +15,7 @@ export const STAFF_ACTION_LABEL: Record<StaffActionType, string> = {
   membership_resumed: "Resumed membership",
   membership_status_set: "Changed membership status",
   extra_sessions_granted: "Added extra sessions",
+  payment_recorded: "Recorded a payment",
   member_archived: "Archived account",
   member_restored: "Restored account",
   member_deleted: "Deleted account",
