@@ -105,6 +105,7 @@ export async function POST(
       const result = await pauseProviderSubscription({
         provider: "stripe",
         providerSubscriptionId: subscription.providerSubscriptionId,
+        stripeAccount: subscription.providerAccountId ?? null,
         resumesAtUnixSeconds: Math.floor(resumesAt.getTime() / 1000),
       });
       if (!result.ok) {
@@ -157,6 +158,7 @@ export async function POST(
       const result = await resumeProviderSubscription({
         provider: "stripe",
         providerSubscriptionId: subscription.providerSubscriptionId,
+        stripeAccount: subscription.providerAccountId ?? null,
       });
       if (!result.ok) {
         providerWarning = `Membership resumed locally, but Stripe billing could not be resumed automatically (${result.message ?? "unknown error"}). Check the subscription in the Stripe dashboard.`;

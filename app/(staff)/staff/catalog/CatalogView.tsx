@@ -9,10 +9,12 @@ import type { ReactNode } from "react";
 import { formatPriceCents } from "@/lib/billing";
 import { describePackageAllowance, formatBillingOptionCadence } from "@/lib/catalog";
 import type { ClassCategoryRecord, MembershipBillingOptionRecord, MembershipCategoryRecord, MembershipPackageRecord } from "@/lib/db";
+import type { GymStripeStatus } from "@/lib/gym-stripe";
 
-import { CategoryForm, NewPackageForm, PackageForm, PriceForm } from "./CatalogForms";
+import { CategoryForm, NewPackageForm, PackageForm, PriceForm, type PaidDirect } from "./CatalogForms";
 import { CATEGORY_URL, PACKAGE_URL, PRICE_URL, nextPosition, packagePayload, post, pricePayload, type SaveResult } from "./catalog-requests";
 import { MemberPreview, type PreviewFocus } from "./MemberPreview";
+import { StripeConnectPanel } from "./StripeConnectPanel";
 
 export function CatalogView({
   categories,
@@ -21,6 +23,7 @@ export function CatalogView({
   classCategories,
   ownPublicSite = false,
   paidDirect = false,
+  stripe = null,
 }: {
   categories: MembershipCategoryRecord[];
   packages: MembershipPackageRecord[];
@@ -28,8 +31,9 @@ export function CatalogView({
   classCategories: ClassCategoryRecord[];
   /** S&C only: its public website has its own written prices, which this page does not change. */
   ownPublicSite?: boolean;
-  /** Every gym but S&C: members pay it on its own payment links (lib/gym-payments.ts). */
-  paidDirect?: boolean;
+  /** Every gym but S&C is paid directly (lib/gym-payments.ts): on its own payment links, or on its connected Stripe account. */
+  paidDirect?: PaidDirect;
+  stripe?: { status: GymStripeStatus; canConnect: boolean } | null;
 }) {
   const router = useRouter();
   const [closed, setClosed] = useState<Set<string>>(new Set());
@@ -102,7 +106,9 @@ export function CatalogView({
         <Step n={3} title="Set its prices" text="How they pay: monthly, yearly or once. A package can have several." />
       </ol>
 
-      {paidDirect ? (
+      {stripe ? <StripeConnectPanel status={stripe.status} canConnect={stripe.canConnect} /> : null}
+
+      {paidDirect === "links" ? (
         <section aria-label="How members pay you" className="mt-3 rounded-xl border border-primary/40 bg-primary/[0.06] px-4 py-3 text-sm leading-relaxed">
           <h3 className="font-semibold">How members pay you</h3>
           <p className="mt-1 text-muted-foreground">
@@ -216,7 +222,7 @@ export function CatalogView({
                                     <span className="text-sm text-muted-foreground">{opt.billingType === "one_time" ? "paid once" : formatBillingOptionCadence(opt)}</span>
                                     <span className="text-sm text-foreground">{opt.name}</span>
                                     {!opt.visible ? <Status shown={false} why="Hidden" /> : null}
-                                    {paidDirect && pkg.deliveryChannel !== "app_only" ? (
+                                    {paidDirect === "links" && pkg.deliveryChannel !== "app_only" ? (
                                       opt.paymentLinkUrl ? <Status shown why="Payment link added" /> : <Status shown={false} why="No payment link: pay at the gym" warn />
                                     ) : null}
                                   </p>

@@ -277,7 +277,7 @@ describe("Manage my card or cancel", () => {
     db.saveSubscription({ ...db.findSubscriptionByUserId(ids.sncMember)!, provider: "stripe", providerCustomerId: "cus_1", providerSubscriptionId: "sub_1" });
     const res = await post(PORTAL, ids.sncMember, {});
     expect(res.body.url).toBe("https://billing.stripe.com/x");
-    expect(h.portal).toHaveBeenCalledWith({ customerId: "cus_1", subscriptionId: "sub_1", returnPath: "/dashboard/membership" });
+    expect(h.portal).toHaveBeenCalledWith({ customerId: "cus_1", subscriptionId: "sub_1", returnPath: "/dashboard/membership", stripeAccount: null, gymName: "S&C Performance Coaching" });
   });
 
   it("never opens S&C's Stripe for another gym's member", async () => {

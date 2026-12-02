@@ -78,6 +78,7 @@ export function CatalogBrowser({
   initialCategoryId = null,
   initialPackageId = null,
   payDirectTo = null,
+  paidTo = null,
 }: {
   categories: MembershipCategoryRecord[];
   packages: MembershipPackageRecord[];
@@ -93,6 +94,8 @@ export function CatalogBrowser({
   initialPackageId?: string | null;
   /** The member's gym is paid directly, not through the built-in checkout: its name (lib/gym-payments.ts). */
   payDirectTo?: string | null;
+  /** The member pays by card on their gym's own Stripe account: the gym's name. */
+  paidTo?: string | null;
 }) {
   const [categoryId, setCategoryId] = useState<string | null>(initialCategoryId);
   const [packageId, setPackageId] = useState<string | null>(initialPackageId);
@@ -274,7 +277,7 @@ export function CatalogBrowser({
         <div className="space-y-3">
           <p className="px-1 text-sm text-muted-foreground">
             {pkg.shortDescription ?? describePackageAllowance(pkg)}
-            {payDirectTo ? ` — you pay ${payDirectTo} directly.` : " — choose how you'd like to pay."}
+            {payDirectTo ? ` — you pay ${payDirectTo} directly.` : paidTo && pkg.deliveryChannel !== "app_only" ? ` — your payment goes straight to ${paidTo}.` : " — choose how you'd like to pay."}
           </p>
           {billingOptions
             .filter((o) => o.packageId === pkg.id)

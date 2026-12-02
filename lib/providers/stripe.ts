@@ -37,9 +37,15 @@ function getAppBaseUrl(): string {
 type StripeOk = { ok: true; sessionId: string; checkoutUrl: string };
 type StripeErr = { ok: false; message: string };
 
+/** The header that makes a call ON a gym's own Stripe account (lib/gym-stripe.ts). null = this platform's account. */
+function onAccount(account: string | null | undefined): Record<string, string> {
+  return account ? { "Stripe-Account": account } : {};
+}
+
 async function createCheckoutSession(
   params: Record<string, string>,
-  idempotencyKey: string
+  idempotencyKey: string,
+  account: string | null = null
 ): Promise<StripeOk | StripeErr> {
   const secretKey = getSecretKey();
   if (!secretKey) return { ok: false, message: "Stripe is not configured." };
@@ -51,6 +57,7 @@ async function createCheckoutSession(
         Authorization: `Bearer ${secretKey}`,
         "Content-Type": "application/x-www-form-urlencoded",
         "Idempotency-Key": idempotencyKey,
+        ...onAccount(account),
       },
       body: new URLSearchParams(params).toString(),
     });
@@ -147,6 +154,8 @@ export async function createStripeCatalogCheckout(input: {
   /** Our internal id — pending subscription setup-order id, or purchase id. */
   reference: string;
   customerEmail: string;
+  /** The gym's own account the payment is made on, or null for this platform's account. No application fee is ever added. */
+  account: string | null;
 }): Promise<StripeOk | StripeErr> {
   const base = getAppBaseUrl();
   const isSubscription = input.mode === "subscription";
@@ -171,7 +180,8 @@ export async function createStripeCatalogCheckout(input: {
       success_url: `${base}/dashboard/membership?membership=pending`,
       cancel_url: `${base}/dashboard/membership?membership=cancelled`,
     },
-    `${isSubscription ? "catsub" : "catbuy"}:${input.reference}`
+    `${isSubscription ? "catsub" : "catbuy"}:${input.reference}`,
+    input.account
   );
 }
 
@@ -183,7 +193,8 @@ export async function createStripeCatalogCheckout(input: {
 // resume-paused-memberships job (which exists to flip OUR local status back).
 export async function pauseStripeSubscription(
   subscriptionId: string,
-  resumesAtUnixSeconds: number
+  resumesAtUnixSeconds: number,
+  account: string | null = null
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   const secretKey = getSecretKey();
   if (!secretKey) return { ok: false, message: "Stripe is not configured." };
@@ -193,6 +204,7 @@ export async function pauseStripeSubscription(
       method: "POST",
       headers: {
         Authorization: `Bearer ${secretKey}`,
+        ...onAccount(account),
         "Content-Type": "application/x-www-form-urlencoded",
       },
       body: new URLSearchParams({
@@ -212,7 +224,8 @@ export async function pauseStripeSubscription(
 // Clears pause_collection so billing resumes immediately, for a staff-driven
 // early resume (member's own action, or an admin ending the pause early).
 export async function resumeStripeSubscription(
-  subscriptionId: string
+  subscriptionId: string,
+  account: string | null = null
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   const secretKey = getSecretKey();
   if (!secretKey) return { ok: false, message: "Stripe is not configured." };
@@ -222,6 +235,7 @@ export async function resumeStripeSubscription(
       method: "POST",
       headers: {
         Authorization: `Bearer ${secretKey}`,
+        ...onAccount(account),
         "Content-Type": "application/x-www-form-urlencoded",
       },
       // An empty value for a hash-type param clears it in Stripe's API.
@@ -243,7 +257,8 @@ export async function resumeStripeSubscription(
 // it's logged for staff to reconcile. Treats "already cancelled / not found"
 // as success (idempotent under webhook retries).
 export async function cancelStripeSubscription(
-  subscriptionId: string
+  subscriptionId: string,
+  account: string | null = null
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   const secretKey = getSecretKey();
   if (!secretKey) return { ok: false, message: "Stripe is not configured." };
@@ -251,7 +266,7 @@ export async function cancelStripeSubscription(
   try {
     const res = await fetch(`${STRIPE_API_BASE}/subscriptions/${encodeURIComponent(subscriptionId)}`, {
       method: "DELETE",
-      headers: { Authorization: `Bearer ${secretKey}` },
+      headers: { Authorization: `Bearer ${secretKey}`, ...onAccount(account) },
     });
     if (res.ok) return { ok: true };
     // Already gone (404) or already cancelled — nothing left to bill.
@@ -273,7 +288,7 @@ const MEMBER_PORTAL_KIND = "member_membership";
 
 type StripeJson = Record<string, unknown>;
 
-async function stripeCall(method: "GET" | "POST", path: string, params?: Record<string, string>, idempotencyKey?: string): Promise<StripeJson | null> {
+async function stripeCall(method: "GET" | "POST", path: string, params?: Record<string, string>, idempotencyKey?: string, account: string | null = null): Promise<StripeJson | null> {
   const secretKey = getSecretKey();
   if (!secretKey) return null;
   try {
@@ -281,8 +296,10 @@ async function stripeCall(method: "GET" | "POST", path: string, params?: Record<
       method,
       headers: {
         Authorization: `Bearer ${secretKey}`,
+        ...onAccount(account),
         ...(params ? { "Content-Type": "application/x-www-form-urlencoded" } : {}),
         ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+        ...onAccount(account),
       },
       ...(params ? { body: new URLSearchParams(params).toString() } : {}),
     });
@@ -296,8 +313,8 @@ async function stripeCall(method: "GET" | "POST", path: string, params?: Record<
   }
 }
 
-async function memberPortalConfigurationId(): Promise<string | null> {
-  const list = await stripeCall("GET", "/billing_portal/configurations?active=true&limit=100");
+async function memberPortalConfigurationId(account: string | null, headline: string): Promise<string | null> {
+  const list = await stripeCall("GET", "/billing_portal/configurations?active=true&limit=100", undefined, undefined, account);
   if (!list) return null;
   const found = ((list.data ?? []) as Array<{ id?: string; metadata?: Record<string, string> }>).find((c) => c.metadata?.kind === MEMBER_PORTAL_KIND);
   if (found?.id) return found.id;
@@ -305,29 +322,30 @@ async function memberPortalConfigurationId(): Promise<string | null> {
     "POST",
     "/billing_portal/configurations",
     {
-      "business_profile[headline]": "S&C Performance Coaching: your membership",
+      "business_profile[headline]": headline,
       "features[payment_method_update][enabled]": "true",
       "features[invoice_history][enabled]": "true",
       "features[subscription_cancel][enabled]": "true",
       "features[subscription_cancel][mode]": "at_period_end",
       "metadata[kind]": MEMBER_PORTAL_KIND,
     },
-    "member-portal-configuration-v1"
+    "member-portal-configuration-v1",
+    account
   );
   return typeof made?.id === "string" ? made.id : null;
 }
 
-export async function createStripeMemberPortal(input: { customerId: string | null; subscriptionId: string | null; returnPath: string }): Promise<{ ok: true; url: string } | { ok: false }> {
+export async function createStripeMemberPortal(input: { customerId: string | null; subscriptionId: string | null; returnPath: string; account: string | null; gymName: string }): Promise<{ ok: true; url: string } | { ok: false }> {
   let customer = input.customerId;
   if (!customer && input.subscriptionId) {
-    const sub = await stripeCall("GET", `/subscriptions/${encodeURIComponent(input.subscriptionId)}`);
+    const sub = await stripeCall("GET", `/subscriptions/${encodeURIComponent(input.subscriptionId)}`, undefined, undefined, input.account);
     customer = typeof sub?.customer === "string" ? sub.customer : null;
   }
   if (!customer) return { ok: false };
-  const configuration = await memberPortalConfigurationId();
-  // Never the default page: it is worded for gyms and their platform plan.
+  const configuration = await memberPortalConfigurationId(input.account, `${input.gymName}: your membership`);
+  // Never the default page: on this platform's account it is worded for gyms and their platform plan.
   if (!configuration) return { ok: false };
-  const session = await stripeCall("POST", "/billing_portal/sessions", { customer, configuration, return_url: `${getAppBaseUrl()}${input.returnPath}` });
+  const session = await stripeCall("POST", "/billing_portal/sessions", { customer, configuration, return_url: `${getAppBaseUrl()}${input.returnPath}` }, undefined, input.account);
   const url = session?.url;
   return typeof url === "string" && url.startsWith("https://") ? { ok: true, url } : { ok: false };
 }

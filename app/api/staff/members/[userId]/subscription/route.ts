@@ -134,6 +134,7 @@ export async function POST(
     const result = await cancelProviderSubscription({
       provider: "stripe",
       providerSubscriptionId: existingSubscription.providerSubscriptionId,
+      stripeAccount: existingSubscription.providerAccountId ?? null,
     });
 
     if (!result.ok) {

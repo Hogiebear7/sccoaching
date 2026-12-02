@@ -147,6 +147,8 @@ export interface GymRecord {
       app/api/mobile/gyms/my-gym/visibility/route.ts — no UI reaches this
       yet (backend foundation only; see that route's own header comment). */
   acceptingNewEnquiries?: boolean;
+  /** The gym's own Stripe account, made from "Connect Stripe" (lib/gym-stripe.ts). cardPaymentsActive is what Stripe last said. */
+  stripeConnect?: { accountId: string; cardPaymentsActive: boolean; startedAt: string; checkedAt: string | null };
   /** Platform billing for this tenant. Set only by a platform operator; see lib/tenant-billing.ts. */
   platformBilling?: GymPlatformBilling;
   /** A Stripe customer made when the gym started checkout but has not paid yet. A gym with only this is NOT billed (no paid-through date, so no free days): the first paid invoice turns it into platformBilling. */

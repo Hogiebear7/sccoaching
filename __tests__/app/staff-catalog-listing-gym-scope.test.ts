@@ -113,7 +113,7 @@ const NO_SESSION_COOKIE_STORE = { get: () => undefined };
 
 async function callPage() {
   const { default: StaffCatalogPage } = await import("@/app/(staff)/staff/catalog/page");
-  return StaffCatalogPage();
+  return StaffCatalogPage({ searchParams: Promise.resolve({}) });
 }
 
 beforeEach(() => {

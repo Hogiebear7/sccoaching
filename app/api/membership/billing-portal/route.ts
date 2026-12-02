@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { createMemberBillingPortal } from "@/lib/billing";
-import { findSubscriptionByUserId } from "@/lib/db";
+import { findGymById, findSubscriptionByUserId } from "@/lib/db";
+import { isPlatformGym } from "@/lib/gym-payments";
 import { canManageCard } from "@/lib/member-card";
 import { resolveTenantRequest } from "@/lib/tenant-request";
 
@@ -22,6 +23,8 @@ export async function POST(request: NextRequest) {
     customerId: subscription.providerCustomerId,
     subscriptionId: subscription.providerSubscriptionId,
     returnPath: body?.fromApp === true ? "/dashboard/membership?source=app" : "/dashboard/membership",
+    stripeAccount: subscription.providerAccountId ?? null,
+    gymName: isPlatformGym(user.gymId) ? "S&C Performance Coaching" : findGymById(user.gymId!)?.name ?? "Your gym",
   });
   if (!portal.ok) {
     return NextResponse.json({ success: false, message: "Could not open the card page just now. Please try again, or ask us to help." }, { status: 502 });

@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
 import { CatalogBrowser } from "@/app/(dashboard)/dashboard/membership/CatalogBrowser";
 import { findGymById, findMembershipBillingOptions, findMembershipCategories, findMembershipPackages } from "@/lib/db";
 import { resolveBranding } from "@/lib/gym-branding";
-import { isPlatformGym } from "@/lib/gym-payments";
+import { memberPaymentView } from "@/lib/gym-stripe";
 import { isGlobalCatalogPackage, sameGym } from "@/lib/gym-scope";
 import { PRIMARY_GYM_SLUG } from "@/lib/primary-gym";
 import { requireStaffPage } from "@/lib/staff-auth";
@@ -37,6 +37,8 @@ export default async function CatalogPreviewPage({ searchParams }: { searchParam
   const startCategory = categories.find((cat) => cat.id === c)?.id ?? null;
   const startPackage = startCategory ? packages.find((pkg) => pkg.id === p && pkg.categoryId === startCategory)?.id ?? null : null;
 
+  const payment = memberPaymentView(me.gymId, billingOptions);
+
   return (
     <div data-member-app="" data-palette="gold" data-theme="navy" style={brandStyle} className="min-h-screen bg-background p-4 text-foreground">
       <h1 className="text-headline mb-4 text-[34px]">Membership</h1>
@@ -46,10 +48,11 @@ export default async function CatalogPreviewPage({ searchParams }: { searchParam
         initialPackageId={startPackage}
         categories={categories}
         packages={packages}
-        billingOptions={billingOptions}
+        billingOptions={payment.billingOptions}
         currentPackageId={null}
         currentBillingOptionId={null}
-        payDirectTo={isPlatformGym(me.gymId) ? null : ownGym?.name ?? "your gym"}
+        payDirectTo={payment.payDirectTo}
+        paidTo={payment.paidTo}
       />
     </div>
   );

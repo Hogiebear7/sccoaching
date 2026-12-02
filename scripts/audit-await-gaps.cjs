@@ -21,7 +21,6 @@ const REVIEWED = {
   "app/api/ai/chat/route.ts::POST": "APPEND-ONLY: stores the member's message and the reply as new records after the stream",
   "app/api/ai/nutrition-coach/route.ts::POST": "APPEND-ONLY: same as the AI coach chat",
   "app/api/billing/webhook/route.ts::POST": "PARSE-ONLY: the only await is the raw request body, read before any datastore read",
-  "app/api/stripe/webhook/route.ts::POST": "PARSE-ONLY: the only await is the raw request body, read before any datastore read",
   "app/api/membership/checkout/route.ts::POST": "FIXED: after each Stripe call the subscription is changed through updateSubscription (only our pending fields, only if our staged switch is still the current one)",
   "app/api/staff/members/[userId]/pause/route.ts::POST": "FIXED: pause and resume apply to the subscription as it is after the Stripe call, and refuse (409) if its status changed meanwhile",
   "app/api/staff/members/[userId]/subscription/route.ts::POST": "FIXED: the row is re-read after the provider cancel, the entitlement check is run again against it, and the new row is built from it",
