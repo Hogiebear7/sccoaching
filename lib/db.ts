@@ -1077,6 +1077,8 @@ export interface SubscriptionRecord {
   /** The status this subscription had immediately before being paused, so
       resuming restores it exactly rather than assuming "active". */
   statusBeforePause: SubscriptionStatus | null;
+  /** The gym's own Stripe account that providerSubscriptionId and providerCustomerId live on. Absent/null = S&C's own account. */
+  providerAccountId?: string | null;
   provider: BillingProvider;
   providerCustomerId: string | null;
   // Revolut subscription ID (for subscription-based billing). Legacy records
@@ -1531,6 +1533,8 @@ export interface PurchaseRecord {
   description: string;
   amountCents: number;
   status: PurchaseStatus;
+  /** The gym's own Stripe account this was paid on. Absent/null = S&C's own account (or no provider). */
+  providerAccountId?: string | null;
   provider: BillingProvider;
   providerOrderId: string | null;
   /** Provider payment reference (Stripe PaymentIntent) — how refund events

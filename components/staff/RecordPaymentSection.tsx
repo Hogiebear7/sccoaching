@@ -51,7 +51,7 @@ export function RecordPaymentSection({ memberId, options }: { memberId: string; 
         Record a payment
       </h4>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-        Use this when this member has paid you directly: your payment link, cash or bank transfer. It gives them what they bought. It does not charge anyone.
+        Use this for money this member paid you outside the app, such as cash or a bank transfer. It gives them what they bought. It does not charge anyone.
       </p>
       {options.length === 0 ? (
         <p className="mt-2 text-xs text-muted-foreground">Add a package and a price under Memberships &amp; pricing first.</p>

@@ -15,6 +15,7 @@ import { isPlatformGym } from "@/lib/gym-payments";
 import { isGlobalCatalogPackage, staffAuthorizedForCatalogPackage } from "@/lib/gym-scope";
 import { verifyRequestSession } from "@/lib/mobile-auth";
 import { cleanPaymentLink } from "@/lib/payment-link";
+import { stripeConnectEnabled } from "@/lib/gym-stripe";
 import { can } from "@/lib/permissions";
 import { requireTenantAccess } from "@/lib/tenant-request";
 
@@ -123,7 +124,7 @@ export async function POST(request: NextRequest) {
   }
   const amountCents = Math.round(Number(priceEur) * 100);
   // A payment link charges whatever was set up with the provider, so a changed price needs the link checked too.
-  const linkMayBeOutOfDate = !!link && !!existing && existing.paymentLinkUrl === link && existing.amountCents !== amountCents;
+  const linkMayBeOutOfDate = !stripeConnectEnabled() && !!link && !!existing && existing.paymentLinkUrl === link && existing.amountCents !== amountCents;
 
   const now = new Date().toISOString();
   const option: MembershipBillingOptionRecord = {

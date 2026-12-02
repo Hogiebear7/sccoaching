@@ -6,13 +6,20 @@ import {
 } from "@/lib/db";
 import { isPlatformGym } from "@/lib/gym-payments";
 import { sameGym, staffAuthorizedForCatalogPackage } from "@/lib/gym-scope";
+import { currentGymStripeStatus, stripeConnectEnabled } from "@/lib/gym-stripe";
+import { can } from "@/lib/permissions";
 import { requireStaffPage } from "@/lib/staff-auth";
 import { CatalogView } from "./CatalogView";
 
 export const dynamic = "force-dynamic";
 
-export default async function StaffCatalogPage() {
+export default async function StaffCatalogPage({ searchParams }: { searchParams: Promise<{ stripe?: string }> }) {
   const me = await requireStaffPage("catalog.manage");
+  const { stripe: backFromStripe } = await searchParams;
+
+  // Every gym but S&C is paid directly: on its own payment links, or (once automatic payments are switched on) on its own connected Stripe account.
+  const paidDirect = isPlatformGym(me.gymId) ? false : stripeConnectEnabled() ? "connect" : "links";
+  const stripeStatus = paidDirect === "connect" ? await currentGymStripeStatus(me.gymId!, !!backFromStripe) : "none";
 
   const allCategories = findMembershipCategories();
 
@@ -48,7 +55,8 @@ export default async function StaffCatalogPage() {
       billingOptions={visibleBillingOptions}
       classCategories={findClassCategories().filter((c) => sameGym(me, c))}
       ownPublicSite={!me.gymId}
-      paidDirect={!isPlatformGym(me.gymId)}
+      paidDirect={paidDirect}
+      stripe={paidDirect === "connect" ? { status: stripeStatus, canConnect: can(me.role, "gym.manageBranding") } : null}
     />
   );
 }

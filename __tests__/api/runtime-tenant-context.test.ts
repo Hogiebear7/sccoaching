@@ -162,8 +162,8 @@ describe("the adoption document tells the truth too", () => {
     const listed = [...table.matchAll(/^\| `([^`]+)` \|/gm)].map((m) => m[1]).sort();
     const flagged = ROUTE_SCOPE_MANIFEST.filter((e) => e.runtimeTenantContext).map((e) => e.route).sort();
     expect(listed).toEqual(flagged);
-    expect(doc).toContain(`Thirty-one routes derive their tenant`);
-    expect(flagged).toHaveLength(31);
+    expect(doc).toContain(`Thirty-two routes derive their tenant`);
+    expect(flagged).toHaveLength(32);
   });
 });
 
@@ -183,6 +183,7 @@ describe("the manifest tells the truth about which routes use the runtime contex
         "staff/gym/ai-topup",
         "staff/gym/profile",
         "staff/gym/branding",
+        "staff/gym/stripe-connect",
         "staff/gym/subscription",
         "staff/members/[userId]/ai-pause",
         "staff/members/[userId]/record-payment",

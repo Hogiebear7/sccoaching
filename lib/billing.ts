@@ -2,8 +2,9 @@
 // import from this file, never from lib/providers/* directly — that keeps
 // provider-specific payload shapes contained to one place.
 //
-// The checkout here runs on S&C's OWN Stripe account and is for S&C's own members only. createCatalogCheckout has exactly one
-// caller (app/api/membership/checkout), which refuses every other gym first: see lib/gym-payments.ts.
+// Every call says whose Stripe account it is made on (stripeAccount): null is S&C's OWN account, for S&C's own members only; anything else
+// is a gym's own account (lib/gym-stripe.ts). createCatalogCheckout has exactly one caller (app/api/membership/checkout), which decides this
+// from the signed-in member: see lib/gym-payments.ts.
 
 import type {
   BillingProvider,
@@ -127,9 +128,10 @@ export function resolveCheckoutLineItem(input: {
 export async function cancelProviderSubscription(input: {
   provider: BillingProvider;
   providerSubscriptionId: string;
+  stripeAccount: string | null;
 }): Promise<{ ok: boolean; message: string | null }> {
   if (input.provider !== "stripe") return { ok: true, message: null };
-  const result = await cancelStripeSubscription(input.providerSubscriptionId);
+  const result = await cancelStripeSubscription(input.providerSubscriptionId, input.stripeAccount);
   return result.ok ? { ok: true, message: null } : { ok: false, message: result.message };
 }
 
@@ -141,18 +143,20 @@ export async function pauseProviderSubscription(input: {
   provider: BillingProvider;
   providerSubscriptionId: string;
   resumesAtUnixSeconds: number;
+  stripeAccount: string | null;
 }): Promise<{ ok: boolean; message: string | null }> {
   if (input.provider !== "stripe") return { ok: true, message: null };
-  const result = await pauseStripeSubscription(input.providerSubscriptionId, input.resumesAtUnixSeconds);
+  const result = await pauseStripeSubscription(input.providerSubscriptionId, input.resumesAtUnixSeconds, input.stripeAccount);
   return result.ok ? { ok: true, message: null } : { ok: false, message: result.message };
 }
 
 export async function resumeProviderSubscription(input: {
   provider: BillingProvider;
   providerSubscriptionId: string;
+  stripeAccount: string | null;
 }): Promise<{ ok: boolean; message: string | null }> {
   if (input.provider !== "stripe") return { ok: true, message: null };
-  const result = await resumeStripeSubscription(input.providerSubscriptionId);
+  const result = await resumeStripeSubscription(input.providerSubscriptionId, input.stripeAccount);
   return result.ok ? { ok: true, message: null } : { ok: false, message: result.message };
 }
 
@@ -174,6 +178,7 @@ export async function createCatalogCheckout(input: {
   productName: string;
   /** Pending subscription setup-order id (recurring) or purchase id (one-time). */
   reference: string;
+  stripeAccount: string | null;
 }): Promise<CatalogCheckoutResult> {
   const provider = activeBillingProvider();
 
@@ -188,7 +193,8 @@ export async function createCatalogCheckout(input: {
   }
 
   const { mode, lineItemParams, usedPriceId } = resolveCheckoutLineItem({
-    option: input.option,
+    // A stored Stripe price id belongs to S&C's account; it means nothing, and is never sent, on a gym's.
+    option: input.stripeAccount ? { ...input.option, stripePriceId: null } : input.option,
     productName: input.productName,
   });
 
@@ -203,6 +209,7 @@ export async function createCatalogCheckout(input: {
     lineItemParams,
     reference: input.reference,
     customerEmail: input.member.email,
+    account: input.stripeAccount,
   });
 
   if (!result.ok) {
@@ -211,8 +218,9 @@ export async function createCatalogCheckout(input: {
   return { provider: "stripe", mode, sessionId: result.sessionId, checkoutUrl: result.checkoutUrl, error: null };
 }
 
-/** Stripe's own page where an S&C member changes their card or cancels. The caller has already checked whose subscription it is. */
-export async function createMemberBillingPortal(input: { customerId: string | null; subscriptionId: string | null; returnPath: string }): Promise<{ ok: true; url: string } | { ok: false }> {
+/** Stripe's own page where a member changes their card or cancels. The caller has already checked whose subscription it is. */
+export async function createMemberBillingPortal(input: { customerId: string | null; subscriptionId: string | null; returnPath: string; stripeAccount: string | null; gymName: string }): Promise<{ ok: true; url: string } | { ok: false }> {
   if (activeBillingProvider() !== "stripe") return { ok: false };
-  return createStripeMemberPortal(input);
+  const { stripeAccount, ...rest } = input;
+  return createStripeMemberPortal({ ...rest, account: stripeAccount });
 }

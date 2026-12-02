@@ -74,6 +74,7 @@ export function MembershipView({
   passCheckoutStatus,
   billingConfigured,
   payDirectTo = null,
+  paidTo = null,
   subscriptionProvider = null,
   manageCard = false,
   openedFromApp = false,
@@ -103,6 +104,8 @@ export function MembershipView({
   billingConfigured: boolean;
   /** The member's gym is paid directly (every gym but S&C): its name. Null for S&C, which uses the built-in card checkout. */
   payDirectTo?: string | null;
+  /** The member pays by card on their gym's own Stripe account: the gym's name. */
+  paidTo?: string | null;
   subscriptionProvider?: BillingProvider | null;
   /** True when there is a card subscription here that the member can manage on Stripe's own page. */
   manageCard?: boolean;
@@ -199,6 +202,8 @@ export function MembershipView({
           <p className={`text-[11px] text-muted-foreground ${currentPlanId ? "mt-4 border-t border-white/[0.06] pt-4" : "mt-2"}`}>
             {payDirectTo
               ? `You pay ${payDirectTo} directly. Your membership or passes appear here once they have confirmed your payment.`
+              : paidTo
+              ? `Your payment goes straight to ${paidTo}. Your membership or passes appear here as soon as it goes through. Monthly and yearly memberships renew until you cancel.`
               : !billingConfigured
               ? "Online payment isn't set up yet — selecting an option records your choice only. Staff can activate your membership manually."
               : "Memberships are recurring subscriptions via our secure Stripe checkout; one-off passes are single payments. Access activates once payment is confirmed."}
@@ -282,6 +287,7 @@ export function MembershipView({
           currentPackageId={currentPackageId}
           currentBillingOptionId={currentBillingOptionId}
           payDirectTo={payDirectTo}
+          paidTo={paidTo}
         />
       </div>
     </section>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { aiTopUpEnabled } from "@/lib/ai-topup";
+import { stripeConnectEnabled } from "@/lib/gym-stripe";
 import { requireStaffPage } from "@/lib/staff-auth";
 
 // The instruction manual for a gym running on the platform. Plain, in the order a new gym owner needs it. It describes only what the platform does today.
@@ -140,9 +141,20 @@ const TOPUP_PARAGRAPHS = [
   "You also get a Want to top up your usage? link in the emails and notifications that tell you your gym has used 80% of its allowance, or all of it.",
 ];
 
+// Replace the two "how you get paid" paragraphs when automatic card payments are switched on (lib/gym-stripe.ts).
+const CONNECT_PARAGRAPHS = [
+  "Getting paid: open Memberships & Pricing and press Connect Stripe. Stripe's own pages ask for your details and your bank account, which takes a few minutes. If you stop part-way, press Continue with Stripe later. When the page says Card payments are on, members can pay in the app or on the website. There are no payment links to make. The money goes straight into your own Stripe account and Stripe's fees come out of it; the platform never receives or holds it.",
+  "After a payment: the member gets their membership or passes by themselves, and monthly or yearly memberships renew by themselves. Sign in at stripe.com to see payments, make refunds and see when money reaches your bank. Only use Record a payment (under Members) when someone pays you outside the app, such as cash or a bank transfer.",
+];
+
 export default async function StaffGymGuidePage() {
   await requireStaffPage("staff.access");
-  const SECTIONS = BASE_SECTIONS.map((section) => (section.id === "ai" && aiTopUpEnabled() ? { ...section, body: [...section.body, ...TOPUP_PARAGRAPHS] } : section));
+  const SECTIONS = BASE_SECTIONS.map((section) => {
+    if (section.id === "ai" && aiTopUpEnabled()) return { ...section, body: [...section.body, ...TOPUP_PARAGRAPHS] };
+    if (section.id !== "memberships" || !stripeConnectEnabled()) return section;
+    const body = section.body.filter((p) => !p.startsWith("Getting paid:") && !p.startsWith("Recording a payment:"));
+    return { ...section, body: [body[0], ...CONNECT_PARAGRAPHS, ...body.slice(1)] };
+  });
   return (
     <article className="max-w-2xl space-y-8">
       <header>

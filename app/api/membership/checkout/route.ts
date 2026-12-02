@@ -20,6 +20,7 @@ import { activeBillingProvider, createCatalogCheckout, isPendingCheckoutStale } 
 import { PAY_AT_GYM_MESSAGE, paysThroughPlatformCheckout } from "@/lib/gym-payments";
 import { catalogScopesMatch, isGlobalCatalogPackage, ownerGymForCatalogPackage } from "@/lib/gym-scope";
 import { ENTITLEMENT_CONFLICT_MEMBER_MESSAGE, evaluateEntitlementConflict, packageScopeResolver, scopeOfPackage } from "@/lib/iap/entitlement-conflict";
+import { gymCheckoutAccount, stripeConnectEnabled } from "@/lib/gym-stripe";
 import { INTRO_PASS_UNAVAILABLE_MESSAGE, introPassAvailableTo, isIntroPackage } from "@/lib/intro-pass";
 import { isPeriodLapsed } from "@/lib/membership-status";
 import { cleanPaymentLink } from "@/lib/payment-link";
@@ -88,9 +89,12 @@ export async function POST(request: NextRequest) {
   // that actually gets created below.
   const ownerGym = ownerGymForCatalogPackage(pkg, category);
 
-  // Owner rule: money from another gym's members never enters S&C's Stripe (lib/gym-payments.ts). That gym is paid directly, on its own
-  // payment link. Nothing is recorded here: its staff record the payment once it has arrived (the member's staff page, "Record a payment").
-  if (!paysThroughPlatformCheckout(user.gymId, ownerGym)) {
+  // Owner rule: money from another gym's members never enters S&C's Stripe (lib/gym-payments.ts). With automatic payments switched on
+  // (lib/gym-stripe.ts) that gym's payment is made ON ITS OWN Stripe account and the rest of this route carries on, naming that account in
+  // every call and record. Otherwise it is paid on its own payment link, nothing is recorded here, and its staff record it afterwards.
+  const platformMoney = paysThroughPlatformCheckout(user.gymId, ownerGym);
+  const gymAccount = !platformMoney && stripeConnectEnabled() && ownerGym.scope === "gym" && ownerGym.gymId === user.gymId ? gymCheckoutAccount(user.gymId) : null;
+  if (!platformMoney && !gymAccount) {
     if (isIntroPackage(pkg) && !introPassAvailableTo(user.id)) {
       return NextResponse.json({ success: false, message: INTRO_PASS_UNAVAILABLE_MESSAGE }, { status: 409 });
     }
@@ -98,7 +102,8 @@ export async function POST(request: NextRequest) {
     if (option.billingType === "recurring" && current?.billingOptionId === option.id && current.status === "active" && !isPeriodLapsed(current)) {
       return NextResponse.json({ success: false, message: "You're already on this membership — nothing to do." }, { status: 409 });
     }
-    const link = cleanPaymentLink(option.paymentLinkUrl);
+    // With automatic payments on, links are no longer used: a gym that hasn't finished connecting is paid at the gym.
+    const link = cleanPaymentLink(stripeConnectEnabled() ? null : option.paymentLinkUrl);
     if (!link.ok || !link.value) {
       return NextResponse.json({ success: false, code: "pay_at_gym", message: PAY_AT_GYM_MESSAGE }, { status: 409 });
     }
@@ -125,7 +130,7 @@ export async function POST(request: NextRequest) {
     }
     const key = `${user.id}:catalog:${option.id}`;
     const existing = findPurchaseByIdempotencyKey(key);
-    if (existing && existing.userId === user.id && isPurchaseCheckoutReusable(existing)) {
+    if (existing && existing.userId === user.id && (existing.providerAccountId ?? null) === gymAccount && isPurchaseCheckoutReusable(existing)) {
       return NextResponse.json(
         { success: true, checkoutUrl: existing.checkoutUrl, message: "Resuming your existing checkout." },
         { status: 200 }
@@ -142,6 +147,7 @@ export async function POST(request: NextRequest) {
       amountCents: option.amountCents,
       status: "pending",
       provider: "stripe",
+      providerAccountId: gymAccount,
       providerOrderId: null,
       providerPaymentRef: null,
       checkoutUrl: null,
@@ -157,6 +163,7 @@ export async function POST(request: NextRequest) {
       option,
       productName: `${pkg.name} (${option.name})`,
       reference: purchase.id,
+      stripeAccount: gymAccount,
     });
 
     if (checkout.error || !checkout.sessionId) {
@@ -261,6 +268,7 @@ export async function POST(request: NextRequest) {
       option,
       productName: `${pkg.name} — ${option.name}`,
       reference: `${user.id}:switch:${option.id}:${Date.now()}`,
+      stripeAccount: gymAccount,
     });
 
     if (switchCheckout.error || !switchCheckout.sessionId) {
@@ -331,6 +339,8 @@ export async function POST(request: NextRequest) {
     provider: "stripe",
     providerCustomerId: existingSubscription?.providerCustomerId ?? null,
     providerSubscriptionId: existingSubscription?.providerSubscriptionId ?? null,
+    // The account those two ids are on (the OLD one, until the webhook confirms the new payment and its account).
+    providerAccountId: existingSubscription?.providerAccountId ?? null,
     providerSetupOrderId: null,
     currentPeriodEnd: null,
     lastWebhookEventAt: null,
@@ -358,6 +368,7 @@ export async function POST(request: NextRequest) {
     option,
     productName: `${pkg.name} — ${option.name}`,
     reference: `${user.id}:${option.id}:${Date.now()}`,
+    stripeAccount: gymAccount,
   });
 
   if (checkout.error || !checkout.sessionId) {

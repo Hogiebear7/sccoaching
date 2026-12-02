@@ -205,7 +205,7 @@ describe("POST /api/staff/members/[userId]/subscription — package ownership", 
     // Control: an authorized package on the same member does cancel Stripe, then save.
     const allowed = await post(GYM_A_MEMBER.id, { status: "active", packageId: "pkg-a" }, GYM_A_STAFF.id);
     expect(allowed.status).toBe(200);
-    expect(mockCancelProviderSubscription).toHaveBeenCalledWith({ provider: "stripe", providerSubscriptionId: "sub_live" });
+    expect(mockCancelProviderSubscription).toHaveBeenCalledWith({ provider: "stripe", providerSubscriptionId: "sub_live", stripeAccount: null });
     expect(h.saveSubscription).toHaveBeenCalled();
   });
 

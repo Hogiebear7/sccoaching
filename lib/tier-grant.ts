@@ -146,6 +146,7 @@ export async function grantMemberTier(
     const result = await cancelProviderSubscription({
       provider: "stripe",
       providerSubscriptionId: existingSubscription.providerSubscriptionId,
+      stripeAccount: existingSubscription.providerAccountId ?? null,
     });
 
     if (!result.ok) {
@@ -163,6 +164,7 @@ export async function grantMemberTier(
     provider: "none",
     providerCustomerId: base?.providerCustomerId ?? null,
     providerSubscriptionId: base?.providerSubscriptionId ?? null,
+    providerAccountId: base?.providerAccountId ?? null,
     providerSetupOrderId: base?.providerSetupOrderId ?? null,
     // A gym Membership grant may carry an end date (owner request 2026-10-29); the existing lapse handling then applies (booking blocked once it passes, the
     // member warned that day, the Membership ended 3 days later). A FRESH grant without one is open-ended: it must not inherit the end of an earlier,
