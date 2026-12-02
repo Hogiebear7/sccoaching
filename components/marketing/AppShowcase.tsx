@@ -4,13 +4,13 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 
 import { appStoreListingUrl, playStoreListingUrl, storeListingsLive } from "@/lib/app-links";
 
-// Images are served with a one-year browser cache, so a new set always goes in a new folder (here 2026-12/): reusing a filename would leave
+// Images are served with a one-year browser cache, so a new set always goes in a new folder (here 2026-12b/): reusing a filename would leave
 // returning visitors on the old pictures.
-// The pictures are SAMPLE screens of the member app, drawn with the app's real design values and filled with made-up data (no real member, booking or
-// number appears); the source is scripts/app-screens/screens.html and render.mjs writes them. There are two sets, dark and light, and the visitor picks
+// The pictures are real screenshots of the member app signed in to a made-up sample account (no real member, booking or number appears), taken on
+// 2026-12-02 on a virtual phone against a local test server; the status bar is swapped for a clean one. There are two sets, dark and light, and the visitor picks
 // which one to see with the switch above them (it opens on light, the owner's preferred look, with a note for anyone who prefers dark). The page says "sample data" under the pictures.
 // Seven screens: 4 + 3 on a wide screen, 3 + 3 + 1 at tablet width. On a phone they are one swipeable row, one large screen at a time with the next
-// peeking in, because two per row left the text inside them too small to read (owner request, 2026-11-12). Redrawn 2026-11-30 in the current look.
+// peeking in, because two per row left the text inside them too small to read (owner request, 2026-11-12).
 const APP_SCREENS: { file: string; alt: string; label: string; description: string }[] = [
   {
     file: "home",
@@ -26,7 +26,7 @@ const APP_SCREENS: { file: string; alt: string; label: string; description: stri
   },
   {
     file: "train",
-    alt: "App training screen showing logged sessions and lifts over time",
+    alt: "App training screen showing this week's workouts and today's session",
     label: "Train",
     description: "Every set, every PB: log your sessions and watch your lifts climb week by week.",
   },
@@ -59,7 +59,7 @@ const APP_SCREENS: { file: string; alt: string; label: string; description: stri
 type AppScreen = (typeof APP_SCREENS)[number];
 type AppTheme = "dark" | "light";
 
-const screenSrc = (screen: AppScreen, theme: AppTheme) => `/marketing/app/2026-12/${theme}/${screen.file}.jpg`;
+const screenSrc = (screen: AppScreen, theme: AppTheme) => `/marketing/app/2026-12b/${theme}/${screen.file}.jpg`;
 
 // On a phone the homepage shows just these two (to keep the page short); wider screens show every screen. The full feature list is on /the-app.
 const HOME_PREVIEW = ["Home", "Nutrition"];
