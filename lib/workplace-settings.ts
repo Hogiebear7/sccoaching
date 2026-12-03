@@ -1,7 +1,7 @@
 // Saving a gym's workplace sign-up settings, and the checks a price's "who is it for" must pass. SERVER-ONLY.
 import { randomUUID } from "crypto";
 
-import { findClassCategories, findGymById, findMembershipBillingOptions, findMembershipCategories, findMembershipPackages, findWorkplaceMembersByGym, saveGym } from "./db";
+import { findClassCategories, findGymById, findMembershipBillingOptions, findMembershipCategories, findMembershipPackages, findTreatmentsByGym, findWorkplaceMembersByGym, saveGym } from "./db";
 import { isPlatformGym } from "./gym-payments";
 import { sameGym } from "./gym-scope";
 import { gymCheckoutAccount, stripeConnectEnabled } from "./gym-stripe";
@@ -48,6 +48,8 @@ export function saveWorkplaceSettings(gymId: string | null, input: unknown, now 
   const offered = new Set(question?.options ?? []);
   const lostPrice = limitedPrices(gym.id).find((o) => !offered.has(o.audience!));
   if (lostPrice) return { ok: false, status: 409, message: `A price is limited to "${lostPrice.audience}". Change that price on Memberships & Pricing before removing the answer.` };
+  const treatment = findTreatmentsByGym(gym.id).find((t) => t.prices.some((p) => p.audience !== null && !offered.has(p.audience)));
+  if (treatment) return { ok: false, status: 409, message: `The treatment "${treatment.name}" has a price for an answer you are removing. Change it under Treatments first.` };
   const before = gym.workplace ? priceQuestion(gym.workplace) : null;
   if (before) {
     const lost = findWorkplaceMembersByGym(gym.id).map((r) => (r.removedName ? "" : r.answers[before.id])).find((a) => a && !offered.has(a));

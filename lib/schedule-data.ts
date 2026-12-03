@@ -16,7 +16,7 @@ import { classStartMs } from "@/lib/class-time";
 import { resolveBookingsForUser } from "./bookings";
 import { sameGym } from "./gym-scope";
 import { hasActiveMembership, membershipIsRequired } from "./membership";
-import { bookingBlockLabel, bookingCover } from "./booking-cover";
+import { bookingBlockLabel, bookingCover, isOpenEvent } from "./booking-cover";
 import { purchasedPassBalance } from "./payments";
 import { getCancellationCutoffHours } from "./scheduling";
 import { remainingSessions } from "./scheduling-status";
@@ -37,6 +37,8 @@ export interface ScheduleClass {
   location: string | null;
   isOnline: boolean;
   colour: string | null;
+  /** An event anyone registered with this workplace gym can book without a membership. */
+  openToAll?: boolean;
   bookedCount: number;
   isBookedByMe: boolean;
   isWaitlistedByMe: boolean;
@@ -157,8 +159,9 @@ export function getScheduleData(userId: string | undefined): ScheduleData | null
       const offeredCount = waitlist.filter((e) => e.offerState === "offered").length;
       const effectiveFull = bookedCount + offeredCount >= classRecord.capacity;
 
+      const openEvent = isOpenEvent(user, classRecord);
       let blockReason: string | null = null;
-      if (!isBookedByMe && !isWaitlistedByMe && user.role === "member") {
+      if (!openEvent && !isBookedByMe && !isWaitlistedByMe && user.role === "member") {
         // The same answer booking itself will give (lib/booking-cover.ts).
         const cover = noActiveMembership ? ({ ok: false, reason: "no_membership" } as const) : bookingCover(user, classRecord.category);
         if (!cover.ok) blockReason = bookingBlockLabel(cover);
@@ -178,6 +181,7 @@ export function getScheduleData(userId: string | undefined): ScheduleData | null
         description: classRecord.description ?? null,
         ...placeForViewer(classRecord.location, isBookedByMe),
         colour: classRecord.colour ?? null,
+        openToAll: openEvent,
         bookedCount,
         isBookedByMe,
         isWaitlistedByMe,

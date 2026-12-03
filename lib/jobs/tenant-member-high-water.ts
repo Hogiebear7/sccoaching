@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 
-import { createNotification, findGymById, findGyms, findMembersInGym, findNotificationByDedupeKey, findStaffUsers, saveGym } from "@/lib/db";
+import { platformMemberCount } from "@/lib/platform-members";
+import { createNotification, findGymById, findGyms, findNotificationByDedupeKey, findStaffUsers, saveGym } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { BAND_RULE_TEXT, bandLabel, bandNotice, nextBandAfter, recordMemberCount, tenantPriceMap, TENANT_BANDS, type TenantBand } from "@/lib/tenant-pricing";
 import type { JobDefinition } from "./types";
@@ -40,7 +41,7 @@ export const tenantMemberHighWaterJob: JobDefinition = {
 
     for (const gym of findGyms()) {
       if (!gym.platformBilling) continue;
-      const count = findMembersInGym(gym.id).length;
+      const count = platformMemberCount(gym.id);
       const next = recordMemberCount(gym.platformBilling.memberHighWater, count, today);
       if (next !== gym.platformBilling.memberHighWater) {
         saveGym({ ...gym, platformBilling: { ...gym.platformBilling, memberHighWater: next }, updatedAt: new Date().toISOString() });

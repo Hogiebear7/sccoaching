@@ -20,7 +20,8 @@ import {
 } from "@/lib/db";
 import { classStartDate } from "@/lib/class-time";
 import { sameGymAsStaff } from "@/lib/gym-scope";
-import { bookingCover, bookingRefusal } from "@/lib/booking-cover";
+import { resolveMemberAccessForUser } from "@/lib/membership-entitlement";
+import { bookingCover, bookingRefusal, isOpenEvent } from "@/lib/booking-cover";
 import { parqIsCurrent, parqRequired } from "@/lib/parq";
 import { sendBookingConfirmationEmail } from "@/lib/booking-emails";
 import { resolvePendingCancellationCreditsForClass } from "@/lib/cancellation-credits";
@@ -81,13 +82,6 @@ export async function POST(request: NextRequest) {
         { status: 403 }
       );
     }
-    // The PAR-Q health check (lib/parq.ts): gym members only, off until PARQ_REQUIRED=true, valid for 12 months. A Yes answer never blocks.
-    if (parqRequired() && !parqIsCurrent(bookingUserProfile.parq)) {
-      return NextResponse.json(
-        { success: false, code: "parq_required", message: "Please complete the quick health check before booking a class." },
-        { status: 403 }
-      );
-    }
   }
 
   const { classId } = (body ?? {}) as Record<string, unknown>;
@@ -118,6 +112,18 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // An event open to everyone at a workplace gym is free and needs no membership.
+  const openEvent = user.role === "member" && isOpenEvent(user, classRecord);
+
+  // The PAR-Q health check (lib/parq.ts): gym members only, off until PARQ_REQUIRED=true, valid for 12 months. A Yes answer never blocks. Someone
+  // without a gym Membership booking an open event is not a gym member, so is not asked.
+  if (user.role === "member" && parqRequired() && !(openEvent && !resolveMemberAccessForUser(user.id).gymMembership) && !parqIsCurrent(findProfileByUserId(user.id)?.parq)) {
+    return NextResponse.json(
+      { success: false, code: "parq_required", message: "Please complete the quick health check before booking a class." },
+      { status: 403 }
+    );
+  }
+
   const classDateTime = classStartDate(classRecord.date, classRecord.startTime);
 
   if (classDateTime.getTime() < Date.now()) {
@@ -139,7 +145,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Membership, pass or nothing needed (lib/booking-cover.ts). A pass is consumed after the booking exists, so its entry carries the booking id.
-  const cover = user.role === "member" ? bookingCover(user, classRecord.category) : null;
+  const cover = user.role === "member" ? bookingCover(user, classRecord.category, { openEvent }) : null;
   if (cover && !cover.ok) {
     return NextResponse.json({ success: false, message: bookingRefusal(cover) }, { status: 403 });
   }
@@ -168,6 +174,7 @@ export async function POST(request: NextRequest) {
     userId: user.id,
     attendedAt: null,
     noShowProcessedAt: null,
+    ...(openEvent ? { noCharge: true } : {}),
     createdAt: new Date().toISOString(),
   };
 
@@ -200,7 +207,7 @@ export async function POST(request: NextRequest) {
     // Ledger debit, keyed to the booking — the monthly counter is not
     // touched, so plan usage and pack usage stay separately auditable.
     consumePurchasedPass({ userId: user.id, bookingId: booking.id, classType: classRecord.category });
-  } else if (subscription) {
+  } else if (subscription && !openEvent) {
     saveSubscription({
       ...subscription,
       sessionsUsedThisPeriod: subscription.sessionsUsedThisPeriod + 1,

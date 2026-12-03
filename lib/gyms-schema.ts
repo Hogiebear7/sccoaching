@@ -153,8 +153,12 @@ export interface GymRecord {
   stripeConnect?: { accountId: string; cardPaymentsActive: boolean; startedAt: string; checkedAt: string | null };
   /** Set by the platform operator only: this gym may use workplace sign-ups. Absent = locked. */
   workplaceAllowed?: boolean;
+  /** The gym's cancellation rules for treatments (lib/treatments.ts). Absent = the defaults. */
+  treatmentSettings?: import("./treatments-shared").TreatmentSettings;
   /** Workplace sign-up questions, inductions and the starter spreadsheet (lib/workplace.ts). Absent or off = ordinary sign-up. */
   workplace?: WorkplaceSettings;
+  /** Workplace gyms: the company pays for everyone registered to have the full app. Set only by a platform operator. Everyone then counts towards the gym's price band. */
+  fullAppForAll?: boolean;
   /** Platform billing for this tenant. Set only by a platform operator; see lib/tenant-billing.ts. */
   platformBilling?: GymPlatformBilling;
   /** A Stripe customer made when the gym started checkout but has not paid yet. A gym with only this is NOT billed (no paid-through date, so no free days): the first paid invoice turns it into platformBilling. */

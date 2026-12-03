@@ -15,11 +15,12 @@ import {
 import { resolveBookingsForUser } from "@/lib/bookings";
 import { sameGym } from "@/lib/gym-scope";
 import { hasActiveMembership, membershipIsRequired } from "@/lib/membership";
-import { bookingBlockLabel, bookingCover } from "@/lib/booking-cover";
+import { bookingBlockLabel, bookingCover, isOpenEvent } from "@/lib/booking-cover";
 import { purchasedPassBalance } from "@/lib/payments";
 import { getCancellationCutoffHours } from "@/lib/scheduling";
 import { remainingSessions } from "@/lib/scheduling-status";
 import { verifySession } from "@/lib/session";
+import { treatmentsOpen } from "@/lib/treatments";
 import { ScheduleView } from "./ScheduleView";
 
 export default async function DashboardSchedulePage() {
@@ -99,8 +100,9 @@ export default async function DashboardSchedulePage() {
       const offeredCount = waitlist.filter((e) => e.offerState === "offered").length;
       const effectiveFull = bookedCount + offeredCount >= classRecord.capacity;
 
+      const openEvent = isOpenEvent(user, classRecord);
       let blockReason: string | null = null;
-      if (!isBookedByMe && !isWaitlistedByMe && user.role === "member") {
+      if (!openEvent && !isBookedByMe && !isWaitlistedByMe && user.role === "member") {
         // The same answer booking itself will give (lib/booking-cover.ts).
         const cover = noActiveMembership ? ({ ok: false, reason: "no_membership" } as const) : bookingCover(user, classRecord.category);
         if (!cover.ok) blockReason = bookingBlockLabel(cover);
@@ -108,6 +110,7 @@ export default async function DashboardSchedulePage() {
 
       return {
         ...classRecord,
+        openToAll: openEvent,
         // Never send an online link to the browser of someone who is not booked in.
         ...placeForViewer(classRecord.location, isBookedByMe),
         coachEmail: coach?.email ?? "Unknown coach",
@@ -125,6 +128,7 @@ export default async function DashboardSchedulePage() {
 
   return (
     <ScheduleView
+      offersTreatments={user.role === "member" && treatmentsOpen(user.gymId)}
       classes={classes}
       categories={findClassCategories()}
       deletedLabels={findDeletedCategoryLabels()}

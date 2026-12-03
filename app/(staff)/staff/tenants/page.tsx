@@ -30,6 +30,7 @@ export default async function StaffTenantsPage() {
         billed: !!g.platformBilling,
         workplaceAllowed: g.workplaceAllowed === true,
         workplaceOn: !!g.workplace?.enabled,
+        fullAppForAll: g.fullAppForAll === true,
         refundUntil: refundableUntil(g.platformBilling?.firstPaidAt),
       };
     });

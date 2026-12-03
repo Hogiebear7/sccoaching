@@ -72,7 +72,9 @@ export async function POST(request: NextRequest) {
 
   let creditRestored = false;
 
-  if (reversePassConsumption(bookingId, "Removed from class by staff — pass returned")) {
+  if (booking.noCharge) {
+    // An open event: nothing was taken.
+  } else if (reversePassConsumption(bookingId, "Removed from class by staff — pass returned")) {
     creditRestored = true;
   } else {
     const subscription = findSubscriptionByUserId(booking.userId);

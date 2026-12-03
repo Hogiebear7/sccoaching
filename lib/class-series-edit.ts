@@ -13,6 +13,7 @@ export interface SeriesChanges {
   description?: string;
   location?: string;
   colour?: string;
+  openToAll?: boolean;
 }
 
 export interface PlannedOccurrence {
@@ -54,6 +55,10 @@ export function cleanSeriesChanges(input: unknown): { changes: SeriesChanges; er
     if (!field.ok) return { changes, error: field.message };
     changes[key] = field.value ?? "";
   }
+  if (raw.openToAll !== undefined) {
+    if (typeof raw.openToAll !== "boolean") return { changes, error: "That setting isn't valid." };
+    changes.openToAll = raw.openToAll;
+  }
   for (const key of ["durationMins", "capacity"] as const) {
     if (raw[key] === undefined) continue;
     const n = Number(raw[key]);
@@ -85,6 +90,7 @@ export function planSeriesEdit(
   for (const key of ["description", "location", "colour"] as const) {
     if (cleaned.changes[key] !== undefined && cleaned.changes[key] !== (series[key] ?? "")) changes[key] = cleaned.changes[key];
   }
+  if (cleaned.changes.openToAll !== undefined && cleaned.changes.openToAll !== (series.openToAll === true)) changes.openToAll = cleaned.changes.openToAll;
   if (Object.keys(changes).length === 0) return { ...empty, error: "Nothing has been changed yet." };
 
   const upcoming = occurrences
@@ -114,6 +120,7 @@ export function planSeriesEdit(
   if (changes.description !== undefined) lines.push(changes.description ? "The description changes." : "The description is removed.");
   if (changes.location !== undefined) lines.push(changes.location ? `Room or online link becomes ${changes.location}` : "The room or online link is removed.");
   if (changes.colour !== undefined) lines.push(changes.colour ? "The colour changes." : "The colour is removed.");
+  if (changes.openToAll !== undefined) lines.push(changes.openToAll ? "These become events anyone can book without a membership." : "Booking will need a membership or pass again.");
   if (changes.location !== undefined && bookedMembers > 0) {
     lines.push("People already booked are not emailed again. They see the new one in My bookings.");
   }

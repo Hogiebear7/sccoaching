@@ -10,7 +10,7 @@ import type { ClassSeriesRecord } from "@/lib/db";
 type Preview = { lines: string[]; willChange: number; blocked: number };
 
 // Change a repeating class for every upcoming session: fill in what should change, see a plain preview, then confirm.
-export function SeriesEditPanel({ series, gymColour, onClose }: { series: ClassSeriesRecord; gymColour?: string | null; onClose: () => void }) {
+export function SeriesEditPanel({ series, gymColour, offersOpenEvents = false, onClose }: { series: ClassSeriesRecord; gymColour?: string | null; offersOpenEvents?: boolean; onClose: () => void }) {
   const router = useRouter();
   const [title, setTitle] = useState(series.title);
   const [startTime, setStartTime] = useState(series.startTime);
@@ -19,12 +19,13 @@ export function SeriesEditPanel({ series, gymColour, onClose }: { series: ClassS
   const [description, setDescription] = useState(series.description ?? "");
   const [location, setLocation] = useState(series.location ?? "");
   const [colour, setColour] = useState(series.colour ?? "");
+  const [openToAll, setOpenToAll] = useState(series.openToAll === true);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
-  const changes = { title, startTime, durationMins: Number(durationMins), capacity: Number(capacity), description, location, colour };
+  const changes = { title, startTime, durationMins: Number(durationMins), capacity: Number(capacity), description, location, colour, ...(offersOpenEvents ? { openToAll } : {}) };
 
   async function send(mode: "preview" | "apply") {
     setBusy(true);
@@ -89,6 +90,12 @@ export function SeriesEditPanel({ series, gymColour, onClose }: { series: ClassS
         <div className="sm:col-span-2">
           <ClassColourPicker value={colour} gymColour={gymColour} onChange={(next) => { setColour(next); setPreview(null); }} />
         </div>
+        {offersOpenEvents ? (
+          <label className="flex min-h-11 items-center gap-3 text-xs font-medium sm:col-span-2">
+            <input type="checkbox" className="h-4 w-4" checked={openToAll} onChange={(e) => { setOpenToAll(e.target.checked); setPreview(null); }} />
+            Event open to everyone, no membership needed
+          </label>
+        ) : null}
       </div>
 
       {error ? <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p> : null}

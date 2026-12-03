@@ -25,7 +25,7 @@ import {
   type WaitlistEntryRecord,
 } from "@/lib/db";
 import { sameGym, sameGymAsStaff } from "@/lib/gym-scope";
-import { bookingCover, staffBookingRefusal } from "@/lib/booking-cover";
+import { bookingCover, isOpenEvent, staffBookingRefusal } from "@/lib/booking-cover";
 import { verifyRequestSession } from "@/lib/mobile-auth";
 import { consumePurchasedPass } from "@/lib/payments";
 import { can } from "@/lib/permissions";
@@ -116,7 +116,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, message: "This member is already booked into this class." }, { status: 409 });
   }
 
-  const cover = bookingCover(member, classRecord.category);
+  const openEvent = isOpenEvent(member, classRecord);
+  const cover = bookingCover(member, classRecord.category, { openEvent });
   // Staff may book a new workplace member onto their induction for them (lib/workplace.ts): nothing is counted against any plan.
   const isInduction = !cover.ok && cover.reason === "induction_booking";
   if (!cover.ok && !isInduction) {
@@ -177,6 +178,7 @@ export async function POST(request: NextRequest) {
     userId: member.id,
     attendedAt: null,
     noShowProcessedAt: null,
+    ...(openEvent ? { noCharge: true } : {}),
     createdAt: new Date().toISOString(),
   };
   createBooking(booking);
@@ -201,7 +203,7 @@ export async function POST(request: NextRequest) {
     void noteStaffInduction(member.id, booking.id, classRecord);
   } else if (cover.source === "pass") {
     consumePurchasedPass({ userId: member.id, bookingId: booking.id, classType: classRecord.category });
-  } else if (subscription) {
+  } else if (subscription && !openEvent) {
     saveSubscription({
       ...subscription,
       sessionsUsedThisPeriod: subscription.sessionsUsedThisPeriod + 1,

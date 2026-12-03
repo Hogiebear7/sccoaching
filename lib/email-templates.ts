@@ -341,6 +341,46 @@ export function bookingConfirmationEmail(opts: BookingConfirmationEmailOpts): {
   return { subject, html, text };
 }
 
+// ─── Treatment appointments ────────────────────────────────────────────────────
+
+export function appointmentEmail(opts: {
+  subject: string;
+  heading: string;
+  name: string;
+  lines: string[];
+  note: string;
+  link?: string | null;
+  calendarLinks?: { google: string; outlook: string };
+  /** The provider has no account, so is given no button into the site. */
+  forProvider?: boolean;
+}): { subject: string; html: string; text: string } {
+  const { subject, heading, name, lines, note, link, calendarLinks, forProvider } = opts;
+  const actionUrl = `${APP_URL}/dashboard/treatments`;
+  const html = emailWrapper(escapeHtml(heading), `
+    <h1 style="margin:0 0 16px;font-size:20px;font-weight:700;color:#fafafa;">${escapeHtml(heading)}</h1>
+    <p style="margin:0 0 12px;font-size:14px;color:#a1a1aa;">Hi ${escapeHtml(name)},</p>
+    <div style="background:#09090b;border:1px solid #27272a;border-radius:10px;padding:14px 16px;">
+      ${lines.map((line, i) => `<p style="margin:${i ? "6px" : "0"} 0 0;font-size:${i ? "14px" : "15px"};color:${i ? "#a1a1aa" : "#fafafa"};">${escapeHtml(line)}</p>`).join("")}
+      ${link ? `<p style="margin:10px 0 0;font-size:13px;color:#a1a1aa;word-break:break-all;">Online: <a href="${escapeHtml(link)}" style="color:#e4c55a;font-weight:600;">Join online</a><br><span style="font-size:12px;color:#71717a;">${escapeHtml(link)}</span></p>` : ""}
+    </div>
+    ${note ? `<p style="margin:16px 0 0;font-size:13px;color:#a1a1aa;">${escapeHtml(note)}</p>` : ""}
+    ${calendarLinks ? `<p style="margin:16px 0 0;font-size:13px;color:#a1a1aa;">Add it to your calendar: <a href="${escapeHtml(calendarLinks.google)}" style="color:#e4c55a;font-weight:600;">Google Calendar</a> &nbsp;·&nbsp; <a href="${escapeHtml(calendarLinks.outlook)}" style="color:#e4c55a;font-weight:600;">Outlook</a>, or open the attached file.</p>` : ""}
+    ${forProvider ? "" : ctaButton("View your appointments →", actionUrl)}
+  `);
+  const text = [
+    `Hi ${name},`,
+    ``,
+    heading,
+    ``,
+    ...lines,
+    ...(link ? [`Join online: ${link}`] : []),
+    ...(note ? [``, note] : []),
+    ...(calendarLinks ? [``, `Add to Google Calendar: ${calendarLinks.google}`, `Add to Outlook: ${calendarLinks.outlook}`] : []),
+    ...(forProvider ? [] : [``, `Your appointments: ${actionUrl}`]),
+  ].join("\n");
+  return { subject, html, text };
+}
+
 // ─── Booking cancellation ──────────────────────────────────────────────────────
 
 export interface BookingCancellationEmailOpts {

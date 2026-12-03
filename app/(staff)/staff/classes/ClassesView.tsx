@@ -60,6 +60,7 @@ type ClassFormValues = {
   description: string;
   location: string;
   colour: string;
+  openToAll: boolean;
 };
 
 type FormErrors = Partial<Record<keyof ClassFormValues, string>>;
@@ -90,6 +91,7 @@ function emptyFormValues(defaultCategory = "general"): ClassFormValues {
     description: "",
     location: "",
     colour: "",
+    openToAll: false,
   };
 }
 
@@ -117,6 +119,7 @@ function toFormValues(classRecord: ClassRecord): ClassFormValues {
     description: classRecord.description ?? "",
     location: classRecord.location ?? "",
     colour: classRecord.colour ?? "",
+    openToAll: classRecord.openToAll === true,
   };
 }
 
@@ -128,8 +131,11 @@ export function ClassesView({
   coaches,
   members,
   gymColour,
+  offersOpenEvents = false,
 }: {
   gymColour?: string | null;
+  /** Workplace gyms: offer the "open to everyone" tick. */
+  offersOpenEvents?: boolean;
   members: { userId: string; label: string }[];
   classes: ClassWithRoster[];
   categories: ClassCategoryRecord[];
@@ -837,6 +843,16 @@ export function ClassesView({
             <ClassColourPicker value={values.colour} gymColour={gymColour} onChange={(colour) => setValues((prev) => ({ ...prev, colour }))} />
           </div>
 
+          {offersOpenEvents ? (
+            <label className="flex min-h-11 items-start gap-3 md:col-span-2">
+              <input type="checkbox" className="mt-1 h-4 w-4" checked={values.openToAll} onChange={(e) => setValues((prev) => ({ ...prev, openToAll: e.target.checked }))} />
+              <span className="text-sm text-foreground">
+                Event open to everyone
+                <span className="block text-xs text-muted-foreground">Anyone registered with your gym can book it free, with or without a membership.</span>
+              </span>
+            </label>
+          ) : null}
+
           {!isEditing ? (
             <FormField label="Repeat" error={undefined}>
               <select
@@ -1013,7 +1029,7 @@ export function ClassesView({
                     </button>
                   </div>
                 )}
-                {editSeriesId === sr.id ? <SeriesEditPanel series={sr} gymColour={gymColour} onClose={() => setEditSeriesId(null)} /> : null}
+                {editSeriesId === sr.id ? <SeriesEditPanel series={sr} gymColour={gymColour} offersOpenEvents={offersOpenEvents} onClose={() => setEditSeriesId(null)} /> : null}
               </div>
             ))}
           </div>

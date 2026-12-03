@@ -115,7 +115,9 @@ export async function POST(request: NextRequest) {
     // The club cancelled, so the member always gets their credit back —
     // no cancellation-window rule applies. Reverse whichever pool paid.
     let creditRestored = false;
-    if (reversePassConsumption(booking.id, "Class cancelled by the club — pass returned")) {
+    if (booking.noCharge) {
+      // An open event: nothing was taken.
+    } else if (reversePassConsumption(booking.id, "Class cancelled by the club — pass returned")) {
       passesRestored += 1;
       creditRestored = true;
     } else {

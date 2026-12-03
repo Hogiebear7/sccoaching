@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+import { platformMemberCount } from "@/lib/platform-members";
 import { getConfiguredTenantBillingWebhookSecret } from "@/lib/app-config";
 import { randomUUID } from "crypto";
 
 import { creditCentsFor, TOPUP_MAX_EUR, topUpExpiresAt, topUpMinEur } from "@/lib/ai-topup";
-import { addAiTopUp, findGymById, findGyms, findMembersInGym, hasPaymentEvent, recordPaymentEvent, saveGym } from "@/lib/db";
+import { addAiTopUp, findGymById, findGyms, hasPaymentEvent, recordPaymentEvent, saveGym } from "@/lib/db";
 import { verifyStripeSignatureWithSecret } from "@/lib/providers/stripe-webhook";
 import { isIsoDay } from "@/lib/tenant-billing";
 import { checkoutBand } from "@/lib/tenant-member-check";
@@ -117,7 +118,7 @@ export async function POST(request: NextRequest) {
   if (tenantPriceMap()) {
     const starts = lines.map((l) => l?.period?.start).filter((v): v is number => typeof v === "number" && Number.isFinite(v) && v > 0);
     const interval = intervalFromPeriod(starts.length ? Math.min(...starts) : 0, Math.max(...ends));
-    const live = findMembersInGym(gym.id).length;
+    const live = platformMemberCount(gym.id);
     const before = findGymById(gym.id)?.platformBilling;
     const first = !before?.band;
     // On the first payment the plan is the size the gym said it had (or its real count, if more): the same size it was charged for at checkout.

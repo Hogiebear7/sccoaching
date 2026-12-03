@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 
-import { createNotification, findGymById, findGyms, findMembersInGym, findNotificationByDedupeKey, findStaffUsers, saveGym } from "@/lib/db";
+import { platformMemberCount } from "@/lib/platform-members";
+import { createNotification, findGymById, findGyms, findNotificationByDedupeKey, findStaffUsers, saveGym } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { memberCheckMessage, memberCheckOutcome } from "@/lib/tenant-member-check";
 import { bandLabel, tenantPriceMap, TENANT_BANDS } from "@/lib/tenant-pricing";
@@ -26,7 +27,7 @@ export const tenantMemberCheckJob: JobDefinition = {
       if (!billing) continue;
       // The first-week check looks at the members the gym has on the day (not the period's busiest day): the gym has just started and may still be importing. The busiest-day rule is for
       // the monthly plan (lib/tenant-pricing.ts) and takes over from the first renewal.
-      const count = findMembersInGym(gym.id).length;
+      const count = platformMemberCount(gym.id);
       const outcome = memberCheckOutcome(billing, { live: count, peak: Math.max(billing.memberHighWater?.peak ?? 0, 0) }, now);
       if (outcome.kind !== "set") continue;
 

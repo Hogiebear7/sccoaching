@@ -15,7 +15,7 @@ import {
 import { sendEmail } from "./email";
 import { waitlistOfferEmail } from "./email-templates";
 import { sendPush } from "./push";
-import { bookingCover } from "./booking-cover";
+import { bookingCover, isOpenEvent } from "./booking-cover";
 
 const DEFAULT_CANCELLATION_CUTOFF_HOURS = 3;
 
@@ -125,7 +125,7 @@ export function issueWaitlistOffer(classId: string): void {
 
     // Eligibility checks — skip (not remove) so the member keeps their queue
     // position if they resolve the issue (renew membership, buy sessions, etc).
-    if (!bookingCover(member, classRecord.category).ok) continue;
+    if (!bookingCover(member, classRecord.category, { openEvent: isOpenEvent(member, classRecord) }).ok) continue;
 
     // Issue the offer.
     const windowMs = computeOfferWindowMs(classMs, now);

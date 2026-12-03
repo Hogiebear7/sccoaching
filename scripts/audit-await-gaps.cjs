@@ -42,6 +42,7 @@ const REVIEWED = {
   "app/api/mobile/community/workouts/[id]/comments/route.ts::POST": "PARSE-ONLY: the write is a new comment record and new notifications",
   "app/api/mobile/community/workouts/[id]/report/route.ts::POST": "APPEND-ONLY: the duplicate check reads after the last await and the write is a new report record",
   "app/api/mobile/workouts/[id]/wearable/route.ts::POST": "FIXED: only the watch fields are set, on the workout as it is after the body was parsed (updateWorkoutSession)",
+  "app/api/webhooks/stripe-connect/route.ts::POST": "APPEND-ONLY: the repeat check reads after the account refresh; the event record afterwards is added only if still absent, and treatment bookings are changed on the row as it is (updateTreatmentBooking)",
   "lib/push.ts::sendPush": "PARSE-ONLY: the only writes are targeted deletes of one expired token or subscription",
 };
 

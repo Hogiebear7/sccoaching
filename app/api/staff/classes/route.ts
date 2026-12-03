@@ -13,6 +13,7 @@ import {
   type ClassRecord,
   type ClassSeriesRecord,
 } from "@/lib/db";
+import { workplaceUnlocked } from "@/lib/workplace";
 import { resolveColourInput, resolveDescriptionInput, resolvePlaceInput } from "@/lib/class-details";
 import { generateOccurrencesForSeries } from "@/lib/class-series";
 import { sameGym, sameGymAsStaff } from "@/lib/gym-scope";
@@ -80,7 +81,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { id, title, category, date, startTime, durationMins, capacity, repeat, weekdays, repeatEndDate, imageUrl, imageAlt, description, location, colour } =
+  const { id, title, category, date, startTime, durationMins, capacity, repeat, weekdays, repeatEndDate, imageUrl, imageAlt, description, location, colour, openToAll } =
     (body ?? {}) as Record<string, unknown>;
 
   if (typeof title !== "string" || !title.trim()) {
@@ -214,6 +215,8 @@ export async function POST(request: NextRequest) {
       description: about.value === undefined ? existingClass.description ?? null : about.value,
       location: place.value === undefined ? existingClass.location ?? null : place.value,
       colour: tint.value === undefined ? existingClass.colour ?? null : tint.value,
+      // Left out (as older apps do) keeps what the class has.
+      ...(typeof openToAll === "boolean" ? { openToAll: openToAll && workplaceUnlocked(user.gymId) } : {}),
       updatedAt: now,
     };
     saveClass(classRecord);
@@ -254,6 +257,7 @@ export async function POST(request: NextRequest) {
       description: about.value ?? null,
       location: place.value ?? null,
       colour: tint.value ?? null,
+      ...(openToAll === true && workplaceUnlocked(user.gymId) ? { openToAll: true } : {}),
       createdAt: now,
       updatedAt: now,
     };
@@ -307,6 +311,10 @@ export async function POST(request: NextRequest) {
     isActive: true,
     imageUrl: cover.value ?? null,
     imageAlt: coverAlt.value ?? null,
+    description: about.value ?? null,
+    location: place.value ?? null,
+    colour: tint.value ?? null,
+    ...(openToAll === true && workplaceUnlocked(user.gymId) ? { openToAll: true } : {}),
     createdAt: now,
     updatedAt: now,
   };

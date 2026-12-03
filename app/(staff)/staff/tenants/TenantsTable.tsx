@@ -17,6 +17,7 @@ export interface TenantRow {
   billed: boolean;
   workplaceAllowed: boolean;
   workplaceOn: boolean;
+  fullAppForAll: boolean;
   /** Last day of the 14-day money-back, or null when the gym has not paid. */
   refundUntil: string | null;
 }
@@ -87,12 +88,14 @@ function WorkplaceUnlock({ row }: { row: TenantRow }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
 
-  async function set(allowed: boolean) {
+  async function set(change: { allowed: boolean } | { fullApp: boolean }) {
+    if ("fullApp" in change && !window.confirm(change.fullApp ? `Give everyone registered with ${row.name} the full app, including AI? They will all count towards its price band.` : `Limit the full app at ${row.name} to paid gym members?`)) return;
+    const allowed = "allowed" in change ? change.allowed : true;
     if (!allowed && row.workplaceOn && !window.confirm(`${row.name} is using workplace sign-ups. Locking stops its sign-up questions, inductions and starter emails until you unlock it again. Lock it?`)) return;
     setBusy(true);
     setNote(null);
     try {
-      const res = await fetch(`/api/staff/gyms/${encodeURIComponent(row.id)}/workplace`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ allowed }) });
+      const res = await fetch(`/api/staff/gyms/${encodeURIComponent(row.id)}/workplace`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(change) });
       const json = (await res.json().catch(() => null)) as { message?: string } | null;
       setNote(json?.message ?? (res.ok ? "Saved." : "Could not save."));
       if (res.ok) router.refresh();
@@ -108,9 +111,19 @@ function WorkplaceUnlock({ row }: { row: TenantRow }) {
       <p className="text-zinc-300">
         Workplace sign-ups: <strong className="text-zinc-100">{!row.workplaceAllowed ? "Locked" : row.workplaceOn ? "Unlocked and in use" : "Unlocked, not switched on yet"}</strong>
       </p>
-      <button type="button" disabled={busy} onClick={() => void set(!row.workplaceAllowed)} className="rounded-md border border-white/20 px-3 py-1.5 font-semibold text-zinc-100 disabled:opacity-60">
+      <button type="button" disabled={busy} onClick={() => void set({ allowed: !row.workplaceAllowed })} className="rounded-md border border-white/20 px-3 py-1.5 font-semibold text-zinc-100 disabled:opacity-60">
         {busy ? "Saving…" : row.workplaceAllowed ? "Lock again" : "Unlock for this gym"}
       </button>
+      {row.workplaceAllowed ? (
+        <>
+          <p className="text-zinc-300">
+            Full app: <strong className="text-zinc-100">{row.fullAppForAll ? "Everyone registered" : "Paid gym members only"}</strong>
+          </p>
+          <button type="button" disabled={busy} onClick={() => void set({ fullApp: !row.fullAppForAll })} className="rounded-md border border-white/20 px-3 py-1.5 font-semibold text-zinc-100 disabled:opacity-60">
+            {row.fullAppForAll ? "Paid members only" : "Give everyone the full app"}
+          </button>
+        </>
+      ) : null}
       {note ? <p role="status" className="text-zinc-300">{note}</p> : null}
     </div>
   );

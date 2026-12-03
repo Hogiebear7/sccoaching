@@ -119,7 +119,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (isCancellationEarly(classDateTime)) {
+    if (booking.noCharge) {
+      // An open event: nothing was taken, so there is nothing to give back.
+    } else if (isCancellationEarly(classDateTime)) {
       // Same cancellation-window rule for both pools. If this booking spent
       // a purchased pass, return that pass (once); otherwise refund the
       // monthly counter as before. Late cancellations keep either consumed
@@ -205,7 +207,7 @@ export async function POST(request: NextRequest) {
     ? "Booking cancelled. Your session credit was restored."
     : creditPending
       ? "Booking cancelled. This was within the cancellation window, so your credit isn't restored for now — but if someone else takes the spot before the class starts, it will be."
-      : classRecord
+      : classRecord && !booking.noCharge
         ? "Booking cancelled. This was within the cancellation window, so the session was not restored."
         : "Booking cancelled.";
 

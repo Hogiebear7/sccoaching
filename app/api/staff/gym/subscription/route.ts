@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { findGymById, findMembersInGym, saveGym } from "@/lib/db";
+import { platformMemberCount } from "@/lib/platform-members";
+import { findGymById, saveGym } from "@/lib/db";
 import { bandForCount, bandLabel, tenantPriceMap } from "@/lib/tenant-pricing";
 import { bandRank, validDeclaredMembers } from "@/lib/tenant-member-check";
 import { createTenantCheckout, createTenantCustomer, createTenantPortal, tenantSubscriptionConfigured, upgradeSubscriptionToBand } from "@/lib/tenant-subscription";
@@ -39,7 +40,7 @@ export async function POST(request: NextRequest) {
   if (action === "upgrade") {
     const billing = gym.platformBilling;
     if (!billing?.stripeCustomerId || !billing.band) return NextResponse.json({ success: false, message: "Your gym is not on a paid plan yet." }, { status: 400 });
-    const needed = bandForCount(Math.max(billing.memberHighWater?.peak ?? 0, findMembersInGym(gym.id).length));
+    const needed = bandForCount(Math.max(billing.memberHighWater?.peak ?? 0, platformMemberCount(gym.id)));
     if (bandRank(needed) <= bandRank(billing.band)) return NextResponse.json({ success: false, message: "Your plan already covers your members." }, { status: 400 });
     const moved = await upgradeSubscriptionToBand(billing.stripeCustomerId, billing.interval ?? "month", needed);
     if (!moved.ok) return NextResponse.json({ success: false, message: moved.message }, { status: 402 });
@@ -54,7 +55,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Before a gym's first payment, with plans by size on, it says roughly how many members it has and pays for that size (or the members it already has, if more). Gyms already paying are not asked.
-  let priceCount = findMembersInGym(gym.id).length;
+  let priceCount = platformMemberCount(gym.id);
   let declared: number | null = null;
   if (action === "checkout" && tenantPriceMap() && !gym.platformBilling) {
     if (!validDeclaredMembers(memberCount)) return NextResponse.json({ success: false, message: "Enter roughly how many members your gym has, as a whole number. Include the people you are about to add." }, { status: 400 });

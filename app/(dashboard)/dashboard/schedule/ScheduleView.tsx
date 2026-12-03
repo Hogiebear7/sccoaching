@@ -52,6 +52,7 @@ export function ScheduleView({
   noActiveMembership,
   upcomingBookings,
   cancellationCutoffHours,
+  offersTreatments = false,
 }: {
   classes: ScheduleClass[];
   categories: ClassCategoryRecord[];
@@ -60,6 +61,8 @@ export function ScheduleView({
   noActiveMembership: boolean;
   upcomingBookings: ResolvedBooking[];
   cancellationCutoffHours: number;
+  /** A workplace gym with treatments to book (lib/treatments.ts). */
+  offersTreatments?: boolean;
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<"browse" | "calendar" | "bookings">("browse");
@@ -276,6 +279,7 @@ export function ScheduleView({
               <p className="mt-1 truncate text-sm text-zinc-400">
                 Coach · {classRecord.coachEmail}
               </p>
+              {classRecord.openToAll ? <p className="mt-1 text-sm font-medium text-zinc-100">Event · open to everyone, no membership needed</p> : null}
               <ClassPlace location={classRecord.location} isOnline={classRecord.isOnline} className="mt-1 text-sm text-zinc-400" />
               {classRecord.description ? <p className="mt-1 whitespace-pre-line break-words text-sm text-zinc-300">{classRecord.description}</p> : null}
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-400">
@@ -398,13 +402,19 @@ export function ScheduleView({
         }
       />
 
+      {offersTreatments ? (
+        <Link href="/dashboard/treatments" className="surface-card flex min-h-12 items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-zinc-50">
+          Book a treatment <span aria-hidden="true">→</span>
+        </Link>
+      ) : null}
+
       {noActiveMembership && (
         <div className="flex items-start gap-2 rounded-lg border border-[var(--warning)]/25 bg-[var(--warning-weak)] p-3 text-sm text-[var(--warning)]">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 mt-px">
             <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
           <span>
-            No active membership — booking is blocked.{" "}
+            {classes.some((c) => c.openToAll) ? "No active membership — you can book events and treatments, but not classes." : "No active membership — booking is blocked."}{" "}
             <Link href="/dashboard/membership" className="font-medium underline underline-offset-2">
               Select a plan
             </Link>{" "}
