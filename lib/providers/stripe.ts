@@ -156,6 +156,8 @@ export async function createStripeCatalogCheckout(input: {
   customerEmail: string;
   /** The gym's own account the payment is made on, or null for this platform's account. No application fee is ever added. */
   account: string | null;
+  /** Subscriptions only: save the card now and take the first payment at this time (epoch seconds, at least 48 hours ahead). */
+  trialEnd?: number | null;
 }): Promise<StripeOk | StripeErr> {
   const base = getAppBaseUrl();
   const isSubscription = input.mode === "subscription";
@@ -176,6 +178,7 @@ export async function createStripeCatalogCheckout(input: {
       ...input.lineItemParams,
       client_reference_id: input.reference,
       ...metadata,
+      ...(isSubscription && input.trialEnd ? { "subscription_data[trial_end]": String(input.trialEnd) } : {}),
       customer_email: input.customerEmail,
       success_url: `${base}/dashboard/membership?membership=pending`,
       cancel_url: `${base}/dashboard/membership?membership=cancelled`,
@@ -279,6 +282,12 @@ export async function cancelStripeSubscription(
   } catch (error) {
     return { ok: false, message: error instanceof Error ? error.message : "Stripe cancel request failed." };
   }
+}
+
+/** Moves the date of a subscription's first payment (a workplace induction that was moved). Epoch seconds, in the future. */
+export async function updateStripeTrialEnd(subscriptionId: string, trialEndUnixSeconds: number, account: string | null): Promise<boolean> {
+  const result = await stripeCall("POST", `/subscriptions/${encodeURIComponent(subscriptionId)}`, { trial_end: String(trialEndUnixSeconds), proration_behavior: "none" }, undefined, account);
+  return result !== null;
 }
 
 // ── The member's own card and cancellation page (Stripe's Billing Portal) ─────────────────────────────

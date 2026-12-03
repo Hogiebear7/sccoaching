@@ -179,6 +179,8 @@ export async function createCatalogCheckout(input: {
   /** Pending subscription setup-order id (recurring) or purchase id (one-time). */
   reference: string;
   stripeAccount: string | null;
+  /** Subscriptions only: take the first payment then instead of now (epoch seconds). */
+  trialEnd?: number | null;
 }): Promise<CatalogCheckoutResult> {
   const provider = activeBillingProvider();
 
@@ -210,6 +212,7 @@ export async function createCatalogCheckout(input: {
     reference: input.reference,
     customerEmail: input.member.email,
     account: input.stripeAccount,
+    trialEnd: input.trialEnd ?? null,
   });
 
   if (!result.ok) {

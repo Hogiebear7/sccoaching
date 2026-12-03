@@ -19,7 +19,9 @@ import { resolveSubscriptionEntitlement } from "@/lib/membership-entitlement";
 import { expiringPassSummary, purchasedPassBalance } from "@/lib/payments";
 import { classPassBalance } from "@/lib/scheduling-status";
 import { verifySession } from "@/lib/session";
+import { memberWorkplaceView, priceOfferedTo } from "@/lib/workplace";
 import { MembershipView } from "./MembershipView";
+import { WorkplacePanel } from "./WorkplacePanel";
 
 export default async function DashboardMembershipPage({
   searchParams,
@@ -97,7 +99,10 @@ export default async function DashboardMembershipPage({
     return !!category && sameGym(user, category);
   });
   const packageIds = new Set(packages.map((p) => p.id));
-  const billingOptions = findMembershipBillingOptions().filter((o) => o.visible && packageIds.has(o.packageId));
+  // Workplace gyms (lib/workplace.ts): a price limited to one answer is only ever sent to someone who gave it, and nobody sees any price
+  // until their details are confirmed and, if they are new, their induction is booked.
+  const workplace = memberWorkplaceView(user);
+  const billingOptions = findMembershipBillingOptions().filter((o) => o.visible && packageIds.has(o.packageId) && priceOfferedTo(o, user));
   const visibleCategoryIds = new Set([
     ...allCategories.filter((c) => sameGym(user, c)).map((c) => c.id),
     ...packages.map((p) => p.categoryId),
@@ -110,11 +115,18 @@ export default async function DashboardMembershipPage({
 
   const payment = memberPaymentView(user.gymId, billingOptions);
 
-  return (
+  const pricesHidden = !!workplace && !workplace.showPrices;
+  // With a price limited to other people's answers taken out, a package may have nothing left to sell.
+  const priced = new Set(billingOptions.map((o) => o.packageId));
+  const shownPackages = pricesHidden ? [] : workplace ? packages.filter((p) => priced.has(p.id)) : packages;
+  const shownCategories = pricesHidden ? [] : workplace ? categories.filter((c) => shownPackages.some((p) => p.categoryId === c.id)) : categories;
+
+  const view = (
     <MembershipView
-      categories={categories}
-      packages={packages}
-      billingOptions={payment.billingOptions}
+      categories={shownCategories}
+      packages={shownPackages}
+      billingOptions={pricesHidden ? [] : payment.billingOptions}
+      pricesHidden={pricesHidden}
       currentPackageId={currentPackageId}
       currentBillingOptionId={currentBillingOptionId}
       currentPlanId={subscription?.packageId ?? null}
@@ -135,5 +147,12 @@ export default async function DashboardMembershipPage({
       cancellation={bookedCancellation(subscription)}
       openedFromApp={openedFromApp}
     />
+  );
+  if (!workplace) return view;
+  return (
+    <div className="space-y-8">
+      <WorkplacePanel view={workplace} />
+      {view}
+    </div>
   );
 }

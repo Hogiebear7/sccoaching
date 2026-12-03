@@ -27,6 +27,7 @@ import { cleanPaymentLink } from "@/lib/payment-link";
 import { isPurchaseCheckoutReusable } from "@/lib/payments";
 import { inTenant } from "@/lib/tenant-context";
 import { resolveTenantRequest } from "@/lib/tenant-request";
+import { noteFirstPaymentDate, workplacePurchaseRule } from "@/lib/workplace";
 
 // Catalog checkout: the member picked a billing option (a price) under a
 // package (the entitlement). Recurring → subscription checkout that the
@@ -82,6 +83,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, code: "app_plan_not_assignable", message: ENTITLEMENT_CONFLICT_MEMBER_MESSAGE.app_plan_not_assignable }, { status: 409 });
   }
 
+  // Workplace gyms (lib/workplace.ts): confirmed details, only the prices for the member's own answer, and an induction booked first.
+  const workplace = workplacePurchaseRule(user, option);
+  if (!workplace.ok) {
+    return NextResponse.json({ success: false, code: workplace.code, message: workplace.message }, { status: workplace.status });
+  }
+
   // Same resolution that just authorized this checkout, persisted onto the
   // money record it produces — see lib/gym-scope.ts's MoneyRecordOwnerGym
   // builders. ownedByMemberGym above already guarantees this resolves to a
@@ -94,6 +101,9 @@ export async function POST(request: NextRequest) {
   // every call and record. Otherwise it is paid on its own payment link, nothing is recorded here, and its staff record it afterwards.
   const platformMoney = paysThroughPlatformCheckout(user.gymId, ownerGym);
   const gymAccount = !platformMoney && stripeConnectEnabled() && ownerGym.scope === "gym" && ownerGym.gymId === user.gymId ? gymCheckoutAccount(user.gymId) : null;
+  if (workplace.needsInduction && !gymAccount && !platformMoney) {
+    return NextResponse.json({ success: false, code: "pay_at_gym", message: PAY_AT_GYM_MESSAGE }, { status: 409 });
+  }
   if (!platformMoney && !gymAccount) {
     if (isIntroPackage(pkg) && !introPassAvailableTo(user.id)) {
       return NextResponse.json({ success: false, message: INTRO_PASS_UNAVAILABLE_MESSAGE }, { status: 409 });
@@ -369,6 +379,7 @@ export async function POST(request: NextRequest) {
     productName: `${pkg.name} — ${option.name}`,
     reference: `${user.id}:${option.id}:${Date.now()}`,
     stripeAccount: gymAccount,
+    trialEnd: workplace.firstPaymentAt ? Math.floor(workplace.firstPaymentAt.getTime() / 1000) : null,
   });
 
   if (checkout.error || !checkout.sessionId) {
@@ -377,6 +388,7 @@ export async function POST(request: NextRequest) {
       { status: 502 }
     );
   }
+  if (workplace.needsInduction) noteFirstPaymentDate(user.id, workplace.firstPaymentAt);
 
   // The webhook finds this subscription by its setup-order (session) id.
   // Only the setup-order id is added, to the row as it is NOW (the Stripe call took a while).

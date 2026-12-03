@@ -372,7 +372,7 @@ function howPaid(option?: MembershipBillingOptionRecord, defaultOnce = false): H
   return "other";
 }
 
-export function PriceForm({ pkg, option, position, paidDirect = false, onSave, onCancel }: { paidDirect?: PaidDirect; pkg: MembershipPackageRecord; option?: MembershipBillingOptionRecord; position: number; onSave: Save; onCancel: () => void }) {
+export function PriceForm({ pkg, option, position, paidDirect = false, audiences = [], onSave, onCancel }: { paidDirect?: PaidDirect; /** Workplace gyms: the answers a price can be limited to. */ audiences?: string[]; pkg: MembershipPackageRecord; option?: MembershipBillingOptionRecord; position: number; onSave: Save; onCancel: () => void }) {
   const [how, setHow] = useState<HowPaid>(howPaid(option, pkg.packageType !== "membership"));
   const [priceEur, setPriceEur] = useState(option ? (option.amountCents / 100).toFixed(2) : "");
   const [name, setName] = useState(option?.name ?? "");
@@ -380,6 +380,7 @@ export function PriceForm({ pkg, option, position, paidDirect = false, onSave, o
   const [sortOrder, setSortOrder] = useState(String(option?.sortOrder ?? position));
   const [stripePriceId, setStripePriceId] = useState(option?.stripePriceId ?? "");
   const [paymentLink, setPaymentLink] = useState(option?.paymentLinkUrl ?? "");
+  const [audience, setAudience] = useState(option?.audience ?? "");
   const { busy, problem, setProblem, submit } = useSaving();
 
   function cadence() {
@@ -405,7 +406,7 @@ export function PriceForm({ pkg, option, position, paidDirect = false, onSave, o
         const link = cleanPaymentLink(paidDirect === "links" ? paymentLink : "");
         if (!link.ok) return setProblem(link.message);
         void submit(() =>
-          onSave({ id: option?.id, packageId: pkg.id, name: automatic ? defaultName : name.trim(), ...cadence(), priceEur: String(priceEur), currency: currency.trim().toLowerCase() || "eur", visible: option?.visible ?? true, sortOrder: Number(sortOrder), stripePriceId, ...(paidDirect === "links" ? { paymentLinkUrl: paymentLink } : {}) })
+          onSave({ id: option?.id, packageId: pkg.id, name: automatic ? defaultName : name.trim(), ...cadence(), priceEur: String(priceEur), currency: currency.trim().toLowerCase() || "eur", visible: option?.visible ?? true, sortOrder: Number(sortOrder), stripePriceId, ...(paidDirect === "links" ? { paymentLinkUrl: paymentLink } : {}), ...(audiences.length > 0 ? { audience: audience || null } : {}) })
         );
       }}
     >
@@ -423,6 +424,16 @@ export function PriceForm({ pkg, option, position, paidDirect = false, onSave, o
           </select>
         </Field>
       </div>
+      {audiences.length > 0 ? (
+        <Field label="Who is this price for?" hint="From your workplace sign-up question. People who answered differently never see it.">
+          <select className={input} value={audience} onChange={(e) => setAudience(e.target.value)}>
+            <option value="">Everyone</option>
+            {audiences.map((a) => (
+              <option key={a} value={a}>Only: {a}</option>
+            ))}
+          </select>
+        </Field>
+      ) : null}
       {paidDirect === "links" ? <PaymentLinkField value={paymentLink} onChange={setPaymentLink} /> : null}
       <MoreOptions>
         <Field label="Your own name for this price" hint="Left blank, it is named after how often members pay.">

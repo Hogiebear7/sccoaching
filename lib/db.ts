@@ -18,6 +18,7 @@ import type { MicroMap } from "@/lib/micronutrients";
 import { isStaffRole } from "@/lib/permissions";
 import { getConfiguredDataDir } from "@/lib/app-config";
 import { deletedOwnerId, MemberDeletionRefused } from "@/lib/member-deletion-guard";
+import type { WorkplaceMemberRecord } from "@/lib/workplace-shared";
 
 export type StoredUser = UserRecord & { passwordHash: string };
 
@@ -831,6 +832,10 @@ export interface ClassRecord {
   /** Optional alt text for the cover. Null/blank = decorative (image ignored
       by screen readers); a value = meaningful (used as the img alt). */
   imageAlt?: string | null;
+  /** Optional text about the class. */
+  description?: string | null;
+  /** Optional room name, or the Teams/Zoom (etc.) link of an online class. See lib/class-details. */
+  location?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -866,6 +871,9 @@ export interface ClassSeriesRecord {
   imageUrl?: string | null;
   /** Optional cover alt text propagated to generated occurrences. */
   imageAlt?: string | null;
+  /** Optional description and room/online link, propagated to generated occurrences. */
+  description?: string | null;
+  location?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -1260,6 +1268,8 @@ export interface MembershipBillingOptionRecord {
   /** A gym's OWN payment page for this price (Stripe, Revolut, SumUp...). Only for gyms other than S&C, which are paid directly:
       see lib/gym-payments.ts. Absent or null = members are told to pay at the gym. */
   paymentLinkUrl?: string | null;
+  /** Workplace gyms only (lib/workplace.ts): the one dropdown answer this price is for, e.g. "Contractor". Absent or null = anyone. */
+  audience?: string | null;
   /** Google Play Console subscription product id (set up in Monetize >
       Subscriptions) this option maps to — null for options not sold through
       Play. See lib/providers/google-play.ts. */
@@ -2421,6 +2431,8 @@ interface Database {
   pendingCancellationCredits: PendingCancellationCreditRecord[];
   recoveryLogs: RecoveryLogRecord[];
   waterLogs: WaterLogRecord[];
+  /** Locked sign-up details of members of workplace gyms (lib/workplace.ts). Empty unless a gym has switched that on. */
+  workplaceMembers: WorkplaceMemberRecord[];
   messages: MessageRecord[];
   notifications: NotificationRecord[];
   waitlistEntries: WaitlistEntryRecord[];
@@ -2580,6 +2592,7 @@ function normalizeDatabase(raw: string | null): Database {
       pendingCancellationCredits: [],
       recoveryLogs: [],
       waterLogs: [],
+      workplaceMembers: [],
       messages: [],
       notifications: [],
       waitlistEntries: [],
@@ -2777,6 +2790,7 @@ function normalizeDatabase(raw: string | null): Database {
     pendingCancellationCredits: parsed.pendingCancellationCredits ?? [],
     recoveryLogs: (parsed.recoveryLogs ?? []).map(normalizeRecoveryScale),
     waterLogs: parsed.waterLogs ?? [],
+    workplaceMembers: parsed.workplaceMembers ?? [],
     messages: (parsed.messages ?? []).map((m) => ({ ...m, readAt: m.readAt ?? null })),
     notifications: (parsed.notifications ?? []).map((n) => ({
       ...n,
@@ -3086,6 +3100,8 @@ const MEMBER_OWNED_COLLECTIONS = [
   "digitalEntitlements",
   "aiReservations",
   "aiTrialSlots",
+  // Locked workplace sign-up details. A listed leaver is first re-keyed without the account (see deleteUserAndOwnedRecords).
+  "workplaceMembers",
   // googlePlayPurchases and appStorePurchases are deliberately NOT here: purchase records are anonymised, never deleted (see deleteUserAndOwnedRecords).
 ] as const;
 
@@ -3157,6 +3173,19 @@ export function deleteUserAndOwnedRecords(userId: string): Record<string, number
     return { ...p, userId: owner, anonymizedAt: anonymisedAt, updatedAt: anonymisedAt };
   });
   if (appStoreAnonymised > 0) summary.appStorePurchasesAnonymised = appStoreAnonymised;
+
+  // A workplace gym has to remove a leaver's door access. If this person is on its starter list and it has not been told they left, a name,
+  // their answers and the dates are kept under an id that no longer points at the account, until the gym has been told (lib/workplace.ts).
+  const workplace = db.workplaceMembers.find((w) => w.userId === userId);
+  if (workplace?.startDate && !workplace.leftReportedAt) {
+    workplace.userId = owner;
+    workplace.removedName = db.profiles.find((p) => p.userId === userId)?.fullName || db.users.find((u) => u.id === userId)?.email || "Deleted account";
+    workplace.leftDate = workplace.leftDate ?? anonymisedAt.slice(0, 10);
+    workplace.changes = [];
+    workplace.induction = null;
+    workplace.chargeOn = null;
+    summary.workplaceLeaversKept = 1;
+  }
 
   const before = db.users.length;
   db.users = db.users.filter((u) => u.id !== userId);
@@ -3782,7 +3811,7 @@ export function deleteWorkoutSession(id: string): void {
 
 export function findClasses(): ClassRecord[] {
   const db = readDbShared();
-  return db.classes.sort(
+  return db.classes.slice().sort(
     (a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime)
   );
 }
@@ -3870,7 +3899,7 @@ export function findWorkoutSessionById(id: string): WorkoutSessionRecord | undef
 
 export function findClassCategories(): ClassCategoryRecord[] {
   const db = readDbShared();
-  return db.classCategories.sort((a, b) => a.name.localeCompare(b.name));
+  return db.classCategories.slice().sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export function findClassCategoryById(id: string): ClassCategoryRecord | undefined {
@@ -6371,6 +6400,7 @@ export function deleteUnpaidGymSetup(gymId: string): Record<string, number> | nu
   db.membershipBillingOptions = count(db.membershipBillingOptions, db.membershipBillingOptions.filter((o) => !pkgIds.has(o.packageId)), "billingOptions");
   db.membershipPackages = count(db.membershipPackages, db.membershipPackages.filter((p) => !catIds.has(p.categoryId)), "packages");
   db.membershipCategories = count(db.membershipCategories, db.membershipCategories.filter((c) => c.gymId !== gymId), "membershipCategories");
+  db.workplaceMembers = count(db.workplaceMembers, db.workplaceMembers.filter((w) => w.gymId !== gymId), "workplaceMembers");
   db.invites = count(db.invites, db.invites.filter((i) => !staffIds.includes(i.invitedByStaffId)), "invites");
   db.gyms = count(db.gyms, db.gyms.filter((g) => g.id !== gymId), "gyms");
   summary.staffAccounts = staffIds.length;
@@ -6627,4 +6657,40 @@ export function findSubscriptionByPendingSetupOrderId(
   sessionId: string
 ): SubscriptionRecord | undefined {
   return readDbShared().subscriptions.find((subscription) => subscription.pendingSetupOrderId === sessionId);
+}
+
+// ── Workplace sign-up details (lib/workplace.ts) ─────────────────────────
+
+export function findWorkplaceMember(userId: string): WorkplaceMemberRecord | undefined {
+  return readDbShared().workplaceMembers.find((w) => w.userId === userId);
+}
+
+export function findWorkplaceMembersByGym(gymId: string): WorkplaceMemberRecord[] {
+  return readDbShared().workplaceMembers.filter((w) => w.gymId === gymId);
+}
+
+export function saveWorkplaceMember(record: WorkplaceMemberRecord) {
+  const db = readDb();
+  const i = db.workplaceMembers.findIndex((w) => w.userId === record.userId);
+  if (i === -1) db.workplaceMembers.push(record);
+  else db.workplaceMembers[i] = record;
+  writeDb(db);
+}
+
+/** Changes the record as it is NOW, so nothing written during an await is lost. */
+export function updateWorkplaceMember(userId: string, change: (current: WorkplaceMemberRecord) => Partial<WorkplaceMemberRecord> | null): WorkplaceMemberRecord | undefined {
+  const db = readDb();
+  const i = db.workplaceMembers.findIndex((w) => w.userId === userId);
+  if (i === -1) return undefined;
+  const patch = change(db.workplaceMembers[i]);
+  if (!patch) return db.workplaceMembers[i];
+  db.workplaceMembers[i] = { ...db.workplaceMembers[i], ...patch };
+  writeDb(db);
+  return db.workplaceMembers[i];
+}
+
+export function deleteWorkplaceMember(userId: string) {
+  const db = readDb();
+  db.workplaceMembers = db.workplaceMembers.filter((w) => w.userId !== userId);
+  writeDb(db);
 }

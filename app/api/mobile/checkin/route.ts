@@ -10,6 +10,7 @@ import { verifyRequestSession } from "@/lib/mobile-auth";
 import { requireTenantAccess } from "@/lib/tenant-request";
 import { classData, memberData } from "@/lib/gym-webhook-data";
 import { emitUserEvent } from "@/lib/gym-webhooks";
+import { inductionBlock } from "@/lib/workplace";
 
 // A member scans their gym's poster code and is checked in to the class they have booked. See lib/class-checkin.ts for the rules.
 // The member comes from the session; the code only proves the poster belongs to the member's own gym.
@@ -57,6 +58,8 @@ export async function POST(request: NextRequest) {
   for (const booking of findBookingsByUserId(user.id)) {
     const cls = findClassById(booking.classId);
     if (!cls) continue;
+    // An induction is ticked by a coach, never by the new member themselves (lib/workplace.ts).
+    if (inductionBlock(user, cls.category) === "induction_booking") continue;
     candidates.push({
       bookingId: booking.id,
       classId: cls.id,

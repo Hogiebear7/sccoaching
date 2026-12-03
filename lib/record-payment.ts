@@ -21,6 +21,7 @@ import { isPlatformGym } from "./gym-payments";
 import { evaluateEntitlementConflict, packageScopeResolver, scopeOfPackage } from "./iap/entitlement-conflict";
 import { INTRO_PASS_UNAVAILABLE_MESSAGE, introPassAvailableTo, isIntroPackage } from "./intro-pass";
 import { applyPaidPassPurchase } from "./payments";
+import { markWorkplacePaid } from "@/lib/workplace";
 
 export type RecordPaymentResult =
   | { ok: true; message: string; kind: "passes" | "membership"; alreadyRecorded: boolean }
@@ -80,6 +81,7 @@ export function recordPayment(input: {
     };
     savePurchase(purchase);
     applyPaidPassPurchase(purchase, { passCount, name: pkg.name });
+    markWorkplacePaid(member.id, now);
     return { ok: true, kind: "passes", alreadyRecorded: false, message: `${passCount} pass${passCount === 1 ? "" : "es"} added (${pkg.name}).` };
   }
 
@@ -121,6 +123,7 @@ export function recordPayment(input: {
     updatedAt: nowIso,
   };
   saveSubscription(subscription);
+  markWorkplacePaid(member.id, now);
 
   // S&C's own books only (the Finances page is S&C's): another gym's money is never written into them.
   if (amountCents > 0 && isPlatformGym(member.gymId)) {

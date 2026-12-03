@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { MAX_DESCRIPTION, MAX_PLACE } from "@/lib/class-details";
 import type { ClassSeriesRecord } from "@/lib/db";
 
 type Preview = { lines: string[]; willChange: number; blocked: number };
@@ -14,12 +15,14 @@ export function SeriesEditPanel({ series, onClose }: { series: ClassSeriesRecord
   const [startTime, setStartTime] = useState(series.startTime);
   const [durationMins, setDurationMins] = useState(String(series.durationMins));
   const [capacity, setCapacity] = useState(String(series.capacity));
+  const [description, setDescription] = useState(series.description ?? "");
+  const [location, setLocation] = useState(series.location ?? "");
   const [preview, setPreview] = useState<Preview | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
-  const changes = { title, startTime, durationMins: Number(durationMins), capacity: Number(capacity) };
+  const changes = { title, startTime, durationMins: Number(durationMins), capacity: Number(capacity), description, location };
 
   async function send(mode: "preview" | "apply") {
     setBusy(true);
@@ -73,6 +76,14 @@ export function SeriesEditPanel({ series, onClose }: { series: ClassSeriesRecord
           Spaces
           <input className={field} inputMode="numeric" value={capacity} onChange={(e) => { setCapacity(e.target.value); setPreview(null); }} />
         </label>
+        <label className="text-xs font-medium sm:col-span-2">
+          Room or online link
+          <input className={field} maxLength={MAX_PLACE} value={location} onChange={(e) => { setLocation(e.target.value); setPreview(null); }} />
+        </label>
+        <label className="text-xs font-medium sm:col-span-2">
+          Description
+          <textarea className={field} rows={3} maxLength={MAX_DESCRIPTION} value={description} onChange={(e) => { setDescription(e.target.value); setPreview(null); }} />
+        </label>
       </div>
 
       {error ? <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p> : null}
@@ -82,7 +93,7 @@ export function SeriesEditPanel({ series, onClose }: { series: ClassSeriesRecord
         <div className="well space-y-1 p-3 text-sm">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">What will happen</p>
           {preview.lines.map((line) => (
-            <p key={line}>{line}</p>
+            <p key={line} className="break-words">{line}</p>
           ))}
         </div>
       ) : null}

@@ -48,6 +48,8 @@ const {
 }));
 
 vi.mock("@/lib/db", () => ({
+  findWorkplaceMember: () => undefined,
+  updateWorkplaceMember: () => undefined,
   findAllSubscriptions: mockFindAllSubscriptions,
   findPurchaseByProviderOrderId: mockFindPurchaseByProviderOrderId,
   findPurchaseById: mockFindPurchaseById,

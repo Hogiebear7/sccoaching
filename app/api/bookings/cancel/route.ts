@@ -24,6 +24,7 @@ import { removeSyncedWeeklyTrainingSession } from "@/lib/weekly-training-sync";
 import { requireTenantAccess } from "@/lib/tenant-request";
 import { classData, memberData } from "@/lib/gym-webhook-data";
 import { emitUserEvent } from "@/lib/gym-webhooks";
+import { inductionBlock } from "@/lib/workplace";
 
 export async function POST(request: NextRequest) {
   const userId = verifyRequestSession(request)?.userId ?? null;
@@ -98,6 +99,11 @@ export async function POST(request: NextRequest) {
       { success: false, message: "This booking no longer exists." },
       { status: 404 }
     );
+  }
+
+  // An induction still to be done carries the date of the first payment, so it is changed or cancelled on the Membership page (lib/workplace.ts).
+  if (classRecord && inductionBlock(user, classRecord.category) === "induction_booking") {
+    return NextResponse.json({ success: false, message: "Change or cancel your induction on the Membership page." }, { status: 409 });
   }
 
   let sessionRestored = false;

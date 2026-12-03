@@ -16,6 +16,7 @@ import { isGlobalCatalogPackage, staffAuthorizedForCatalogPackage } from "@/lib/
 import { verifyRequestSession } from "@/lib/mobile-auth";
 import { cleanPaymentLink } from "@/lib/payment-link";
 import { stripeConnectEnabled } from "@/lib/gym-stripe";
+import { checkPriceAudience } from "@/lib/workplace-settings";
 import { can } from "@/lib/permissions";
 import { requireTenantAccess } from "@/lib/tenant-request";
 
@@ -51,6 +52,7 @@ export async function POST(request: NextRequest) {
     sortOrder,
     stripePriceId,
     paymentLinkUrl,
+    audience,
   } = (body ?? {}) as Record<string, unknown>;
 
   if (typeof packageId !== "string") {
@@ -126,6 +128,14 @@ export async function POST(request: NextRequest) {
   // A payment link charges whatever was set up with the provider, so a changed price needs the link checked too.
   const linkMayBeOutOfDate = !stripeConnectEnabled() && !!link && !!existing && existing.paymentLinkUrl === link && existing.amountCents !== amountCents;
 
+  // Workplace gyms only: the one dropdown answer this price is for (lib/workplace.ts). Left out of the request = left as it is.
+  let limitedTo = existing?.audience ?? null;
+  if (audience !== undefined) {
+    const checked = checkPriceAudience(isGlobalCatalogPackage(targetPackage) ? null : targetCategory?.gymId ?? null, audience);
+    if (!checked.ok) return NextResponse.json({ success: false, message: checked.message }, { status: 400 });
+    limitedTo = checked.value;
+  }
+
   const now = new Date().toISOString();
   const option: MembershipBillingOptionRecord = {
     ...existing,
@@ -141,6 +151,7 @@ export async function POST(request: NextRequest) {
     sortOrder: Number.isFinite(Number(sortOrder)) ? Math.trunc(Number(sortOrder)) : existing?.sortOrder ?? 0,
     stripePriceId: !paidDirect && typeof stripePriceId === "string" && stripePriceId.trim() ? stripePriceId.trim() : null,
     paymentLinkUrl: link,
+    audience: limitedTo,
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
   };

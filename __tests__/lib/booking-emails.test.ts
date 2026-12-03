@@ -182,3 +182,17 @@ describe("sendBookingConfirmationEmail", () => {
     expect(payload.text).toContain("Add to Google Calendar:");
   });
 });
+
+describe("online class booking", () => {
+  it("sends the link in the email and in the calendar file", () => {
+    mockIsTransactionalEmailEnabled.mockReturnValue(true);
+    mockFindProfileByUserId.mockReturnValue({ fullName: "Alex", email: "alex@example.test" });
+    mockSendEmail.mockClear();
+    sendBookingConfirmationEmail("member-1", { ...CLASS, location: "https://zoom.us/j/123", description: "A lunchtime talk" });
+    const sent = mockSendEmail.mock.calls[0][0] as { text: string; attachments: { content: string }[] };
+    const ics = Buffer.from(sent.attachments[0].content, "base64").toString("utf8");
+    expect(sent.text).toContain("Join online: https://zoom.us/j/123");
+    expect(ics).toContain("LOCATION:https://zoom.us/j/123");
+    expect(ics).toContain("DESCRIPTION:A lunchtime talk\\n\\nJoin online: https://zoom.us/j/123");
+  });
+});

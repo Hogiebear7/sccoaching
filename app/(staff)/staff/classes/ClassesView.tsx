@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 
+import { ClassPlace } from "@/components/ClassPlace";
+import { MAX_DESCRIPTION, MAX_PLACE } from "@/lib/class-details";
 import { ClassMemberBrief } from "@/components/staff/ClassMemberBrief";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -54,6 +56,8 @@ type ClassFormValues = {
   repeatEndDate: string;
   imageUrl: string | null;
   imageAlt: string;
+  description: string;
+  location: string;
 };
 
 type FormErrors = Partial<Record<keyof ClassFormValues, string>>;
@@ -81,6 +85,8 @@ function emptyFormValues(defaultCategory = "general"): ClassFormValues {
     repeatEndDate: "",
     imageUrl: null,
     imageAlt: "",
+    description: "",
+    location: "",
   };
 }
 
@@ -105,6 +111,8 @@ function toFormValues(classRecord: ClassRecord): ClassFormValues {
     repeatEndDate: "",
     imageUrl: classRecord.imageUrl ?? null,
     imageAlt: classRecord.imageAlt ?? "",
+    description: classRecord.description ?? "",
+    location: classRecord.location ?? "",
   };
 }
 
@@ -792,6 +800,33 @@ export function ClassesView({
             />
           </FormField>
 
+          <div className="md:col-span-2">
+            <FormField label="Room or online link (optional)">
+              <input
+                type="text"
+                maxLength={MAX_PLACE}
+                value={values.location}
+                onChange={(e) => setValues((prev) => ({ ...prev, location: e.target.value }))}
+                className={inputClass(undefined)}
+                placeholder="e.g. Studio 2, or paste a Teams or Zoom link"
+              />
+            </FormField>
+            <p className="mt-1 text-xs text-muted-foreground">An online link is only shown to people who are booked in, and is sent in their booking email with a calendar invite.</p>
+          </div>
+
+          <div className="md:col-span-2">
+            <FormField label="Description (optional)">
+              <textarea
+                rows={3}
+                maxLength={MAX_DESCRIPTION}
+                value={values.description}
+                onChange={(e) => setValues((prev) => ({ ...prev, description: e.target.value }))}
+                className={inputClass(undefined)}
+                placeholder="What the class or talk is about, and anything to bring"
+              />
+            </FormField>
+          </div>
+
           {!isEditing ? (
             <FormField label="Repeat" error={undefined}>
               <select
@@ -1164,6 +1199,8 @@ export function ClassesView({
             <p className="mt-1 text-sm text-muted-foreground">
               Coach: {classRecord.coachEmail}
             </p>
+            <ClassPlace location={classRecord.location} className="mt-1 text-sm text-muted-foreground" />
+            {classRecord.description ? <p className="mt-1 max-w-prose whitespace-pre-line text-sm text-muted-foreground">{classRecord.description}</p> : null}
           </div>
 
           <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">

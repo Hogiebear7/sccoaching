@@ -80,6 +80,8 @@ export function generateOccurrencesForSeries(
       seriesId: series.id,
       imageUrl: series.imageUrl ?? null,
       imageAlt: series.imageAlt ?? null,
+      description: series.description ?? null,
+      location: series.location ?? null,
       createdAt: nowIso,
       updatedAt: nowIso,
     };

@@ -1,3 +1,4 @@
+import { ClassPlace } from "@/components/ClassPlace";
 import { formatFriendlyClassDate } from "@/lib/dates";
 import type { ResolvedBooking } from "@/lib/bookings";
 import { StatusBadge } from "@/components/member/ListGroup";
@@ -50,6 +51,8 @@ export function BookingCard({
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-400">{formatDayDate(booking.date)}</p>
             <h3 className={`mt-1 truncate font-semibold text-zinc-50 ${hero ? "text-lg" : "text-base"}`}>{booking.title}</h3>
             <p className="mt-1 truncate text-sm text-zinc-400">Coach: {booking.coachEmail}</p>
+            <ClassPlace location={booking.location} className="mt-1 text-sm text-zinc-400" />
+            {booking.description ? <p className="mt-1 whitespace-pre-line break-words text-sm text-zinc-300">{booking.description}</p> : null}
           </div>
 
           <div className="flex shrink-0 flex-row flex-wrap items-center gap-2 sm:flex-col sm:items-end">

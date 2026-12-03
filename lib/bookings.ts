@@ -12,6 +12,8 @@ export interface ResolvedBooking {
   durationMins: number;
   imageUrl: string | null;
   imageAlt: string | null;
+  description: string | null;
+  location: string | null;
   coachEmail: string;
   attended: boolean;
   isPast: boolean;
@@ -44,6 +46,8 @@ export function resolveBookingsForUser(userId: string, now: number = Date.now())
         durationMins: classRecord.durationMins,
         imageUrl: classRecord.imageUrl ?? null,
         imageAlt: classRecord.imageAlt ?? null,
+        description: classRecord.description ?? null,
+        location: classRecord.location ?? null,
         coachEmail: findUserById(classRecord.coachUserId)?.email ?? "Unknown coach",
         attended: booking.attendedAt !== null,
         isPast: classDateTime.getTime() < now,

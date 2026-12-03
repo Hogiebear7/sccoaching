@@ -47,6 +47,8 @@ import {
 import { ownerGymForCatalogPackage } from "@/lib/gym-scope";
 import { evaluateProviderTransition, evaluateReferenceMismatch, type EntitlementConflict } from "@/lib/iap/entitlement-conflict";
 import { recordProviderConflict } from "@/lib/iap/provider-guard";
+import { markWorkplacePaid } from "@/lib/workplace";
+import { findWorkplaceMember } from "@/lib/db";
 
 // A membership subscription doesn't itself carry ownerGym (out of scope for
 // this hardening pass — see docs/tenant-boundary-audit-2026-09.md follow-up
@@ -136,6 +138,8 @@ export function applyStripeMemberEvent(event: StripeMemberEvent, source: StripeE
 
       const paid = transitionPurchase(purchase, "paid");
       if (!paid) return ack("No transition applied.", purchaseOwnerGym);
+
+      markWorkplacePaid(purchase.userId);
 
       const withRef: PurchaseRecord = {
         ...paid,
@@ -274,6 +278,11 @@ export function applyStripeMemberEvent(event: StripeMemberEvent, source: StripeE
         typeof object.subscription === "string" ? object.subscription : subscription.providerSubscriptionId;
       const plan = resolveSubscriptionEntitlement(subscription);
       const isFreshPeriod = subscription.status !== "active";
+      // A workplace member whose first payment waits for their induction (lib/workplace.ts): nothing has been paid, and the period runs to
+      // that date (plus a day, so the membership doesn't look lapsed while Stripe takes the payment).
+      const chargeOn = findWorkplaceMember(subscription.userId)?.chargeOn;
+      const waitingUntil = paymentStatus === "no_payment_required" && chargeOn && new Date(chargeOn).getTime() > Date.now() ? chargeOn : null;
+      if (paymentStatus === "paid") markWorkplacePaid(subscription.userId);
       saveSubscription({
         ...subscription,
         provider: "stripe",
@@ -282,9 +291,9 @@ export function applyStripeMemberEvent(event: StripeMemberEvent, source: StripeE
         providerSubscriptionId: newSubId,
         providerCustomerId:
           typeof object.customer === "string" ? object.customer : subscription.providerCustomerId,
-        currentPeriodEnd: addIntervalToNow(
-          plan?.billingInterval === "annual" ? 365 : plan?.billingInterval === "quarterly" ? 90 : 30
-        ),
+        currentPeriodEnd: waitingUntil
+          ? new Date(new Date(waitingUntil).getTime() + 86_400_000).toISOString()
+          : addIntervalToNow(plan?.billingInterval === "annual" ? 365 : plan?.billingInterval === "quarterly" ? 90 : 30),
         sessionsUsedThisPeriod: isFreshPeriod ? 0 : subscription.sessionsUsedThisPeriod,
         extraSessionGrants: isFreshPeriod ? [] : subscription.extraSessionGrants,
         periodLapsedNotifiedAt: isFreshPeriod ? null : subscription.periodLapsedNotifiedAt,
@@ -409,6 +418,8 @@ export function applyStripeMemberEvent(event: StripeMemberEvent, source: StripeE
         ownerGym: subscription.ownerGym ?? { scope: "unresolved" },
       });
     }
+
+    if (amountPaid > 0) markWorkplacePaid(subscription.userId);
 
     const paidPeriodEnd = readInvoicePeriodEnd(object);
     const now = new Date().toISOString();

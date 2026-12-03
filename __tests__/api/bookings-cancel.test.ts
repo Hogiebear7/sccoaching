@@ -34,6 +34,8 @@ const {
 }));
 
 vi.mock("@/lib/db", () => ({
+  // Workplace gyms (lib/workplace.ts) are looked up by gym id; these tests use gyms without it.
+  findGymById: () => undefined,
   findUserById: mockFindUserById,
   // Booking-cancellation email helper reads the member profile; undefined here
   // makes the fire-and-forget email a no-op (these tests assert cancel logic).

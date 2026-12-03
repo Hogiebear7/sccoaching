@@ -11,7 +11,9 @@
 // (bookingCancellationEmail, classCancelledEmail) still exist in
 // lib/email-templates.ts in case that policy changes back.
 
+import { onlineLink } from "@/lib/class-details";
 import {
+  findGymById,
   findProfileByUserId,
   findUserById,
   isTransactionalEmailEnabled,
@@ -19,10 +21,20 @@ import {
 } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { bookingConfirmationEmail } from "@/lib/email-templates";
+import { isPlatformGym } from "@/lib/gym-payments";
 import { buildClassIcsEvent, googleCalendarUrl, outlookCalendarUrl } from "@/lib/ics";
 import { getCancellationCutoffHours } from "@/lib/scheduling";
 
 const GYM_LOCATION = "S&C Performance Coaching, Navan, Co. Meath";
+
+// What goes in the calendar entry: the online link, or the room and the gym's own name.
+function calendarPlace(classRecord: ClassRecord): { location: string; description?: string } {
+  const link = onlineLink(classRecord.location);
+  const gym = isPlatformGym(classRecord.gymId) ? GYM_LOCATION : findGymById(classRecord.gymId!)?.name ?? GYM_LOCATION;
+  const room = link ? null : classRecord.location?.trim();
+  const description = [classRecord.description?.trim(), link ? `Join online: ${link}` : null].filter(Boolean).join("\n\n");
+  return { location: link ?? (room ? `${room}, ${gym}` : gym), ...(description ? { description } : {}) };
+}
 
 function formatClassDate(date: string): string {
   return new Date(date).toLocaleDateString("en-IE", {
@@ -51,12 +63,13 @@ export function sendBookingConfirmationEmail(userId: string, classRecord: ClassR
   const recipient = memberRecipient(userId);
   if (!recipient) return;
 
+  const place = calendarPlace(classRecord);
   const calendarEvent = {
     title: classRecord.title,
     date: classRecord.date,
     startTime: classRecord.startTime,
     durationMins: classRecord.durationMins,
-    location: GYM_LOCATION,
+    ...place,
   };
   const template = bookingConfirmationEmail({
     memberName: recipient.name,
@@ -66,17 +79,12 @@ export function sendBookingConfirmationEmail(userId: string, classRecord: ClassR
     durationLabel: `${classRecord.durationMins} min`,
     coachName: resolveCoachName(classRecord.coachUserId),
     cancellationCutoffHours: getCancellationCutoffHours(),
+    description: classRecord.description,
+    place: classRecord.location,
     calendarLinks: { google: googleCalendarUrl(calendarEvent), outlook: outlookCalendarUrl(calendarEvent) },
   });
 
-  const ics = buildClassIcsEvent({
-    uid: `${classRecord.id}-${userId}@sandccoaching.com`,
-    title: classRecord.title,
-    date: classRecord.date,
-    startTime: classRecord.startTime,
-    durationMins: classRecord.durationMins,
-    location: GYM_LOCATION,
-  });
+  const ics = buildClassIcsEvent({ uid: `${classRecord.id}-${userId}@sandccoaching.com`, ...calendarEvent });
 
   void sendEmail({
     to: recipient.email,
