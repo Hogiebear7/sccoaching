@@ -11,15 +11,20 @@ import { hasActiveMembership, membershipIsRequired } from "./membership";
 import { resolveSubscriptionEntitlement } from "./membership-entitlement";
 import { purchasedPassBalance } from "./payments";
 import { isClassEligibleForPlan, remainingSessions } from "./scheduling-status";
+import { inductionBlock } from "./workplace";
 
 export type BookingCover =
   | { ok: true; source: "pass" | "plan" | "open" }
-  | { ok: false; reason: "no_membership" | "pass_other_classes" }
+  | { ok: false; reason: "no_membership" | "pass_other_classes" | "induction_needed" | "induction_booking" }
   | { ok: false; reason: "not_in_plan" | "no_sessions"; planName: string };
 
 export type BookingDenied = Extract<BookingCover, { ok: false }>;
 
 export function bookingCover(member: { id: string; gymId?: string | null }, classType: string, { countSessions = true }: { countSessions?: boolean } = {}): BookingCover {
+  // A workplace gym's new member books nothing but their induction until a coach has ticked it (lib/workplace.ts).
+  const induction = inductionBlock(member, classType);
+  if (induction) return { ok: false, reason: induction };
+
   const subscription = findSubscriptionByUserId(member.id);
   const plan = resolveSubscriptionEntitlement(subscription);
   const hasPassForClass = () => purchasedPassBalance(member.id, new Date(), classType) > 0;
@@ -46,6 +51,10 @@ export function bookingCover(member: { id: string; gymId?: string | null }, clas
 /** Why a member can't book, as the member reads it. */
 export function bookingRefusal(denied: BookingDenied, action: "book classes" | "join a waitlist" = "book classes"): string {
   switch (denied.reason) {
+    case "induction_needed":
+      return "You can book classes once your induction is done. Pick or check your induction date on the Membership page.";
+    case "induction_booking":
+      return "Book your induction on the Membership page.";
     case "no_membership":
       return `An active membership or class pass is required to ${action}. Choose one on the Membership page.`;
     case "pass_other_classes":
@@ -60,6 +69,10 @@ export function bookingRefusal(denied: BookingDenied, action: "book classes" | "
 /** The same, for a staff member booking someone else in. */
 export function staffBookingRefusal(denied: BookingDenied): string {
   switch (denied.reason) {
+    case "induction_needed":
+      return "This member hasn't done their induction yet. Tick them as attending it first.";
+    case "induction_booking":
+      return "This member books their induction themselves, on their Membership page.";
     case "no_membership":
       return "This member needs an active membership or a class pass to be booked into classes.";
     case "pass_other_classes":
@@ -74,6 +87,10 @@ export function staffBookingRefusal(denied: BookingDenied): string {
 /** The short line shown on a class in the timetable. */
 export function bookingBlockLabel(denied: BookingDenied): string {
   switch (denied.reason) {
+    case "induction_needed":
+      return "Induction needed first";
+    case "induction_booking":
+      return "Book on the Membership page";
     case "no_membership":
       return "No active membership";
     case "pass_other_classes":

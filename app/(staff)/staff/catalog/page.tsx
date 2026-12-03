@@ -9,6 +9,8 @@ import { sameGym, staffAuthorizedForCatalogPackage } from "@/lib/gym-scope";
 import { currentGymStripeStatus, stripeConnectEnabled } from "@/lib/gym-stripe";
 import { can } from "@/lib/permissions";
 import { requireStaffPage } from "@/lib/staff-auth";
+import { workplaceGym } from "@/lib/workplace";
+import { priceQuestion } from "@/lib/workplace-shared";
 import { CatalogView } from "./CatalogView";
 
 export const dynamic = "force-dynamic";
@@ -56,6 +58,10 @@ export default async function StaffCatalogPage({ searchParams }: { searchParams:
       classCategories={findClassCategories().filter((c) => sameGym(me, c))}
       ownPublicSite={!me.gymId}
       paidDirect={paidDirect}
+      audiences={(() => {
+        const gym = workplaceGym(me.gymId);
+        return gym ? priceQuestion(gym.workplace)?.options ?? [] : [];
+      })()}
       stripe={paidDirect === "connect" ? { status: stripeStatus, canConnect: can(me.role, "gym.manageBranding") } : null}
     />
   );

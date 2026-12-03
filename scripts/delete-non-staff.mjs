@@ -83,7 +83,7 @@ const BY_USER_ID = [
   "purchases", "passLedger", "pendingCancellationCredits", "coachNotes", "staffMemberStars", "weeklyTrainingSchedules",
   "nutritionTargets", "foodEntries", "foodIdentificationOverrides", "foodSubmissions",
   "recipes", "shoppingListItems",
-  "digitalEntitlements",
+  "digitalEntitlements", "workplaceMembers",
 ];
 
 // Compute deletion counts without mutating (for the dry-run report).

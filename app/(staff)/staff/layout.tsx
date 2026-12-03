@@ -35,12 +35,16 @@ interface StaffNavItem {
   hint: string;
   /** Shown only to S&C's own staff and the platform operator (platform-wide things). */
   platformOnly?: boolean;
+  /** Only for gyms the platform operator has unlocked it for (lib/workplace.ts). */
+  workplace?: boolean;
 }
 
 interface StaffNavSection {
   title: string;
   items: StaffNavItem[];
 }
+
+import { workplaceGym, workplaceUnlocked } from "@/lib/workplace";
 
 const navSections: StaffNavSection[] = [
   // Grouped by what an owner is doing: the day to day (top), the people and classes, money and what you sell, the numbers, then settings and things to review.
@@ -57,6 +61,7 @@ const navSections: StaffNavSection[] = [
       { label: "Classes",    href: "/staff/classes",    capability: NAV_CAPABILITY["/staff/classes"], icon: "classes", hint: "Timetable, bookings and class workouts" },
       { label: "Check-in", href: "/staff/checkin-poster", capability: NAV_CAPABILITY["/staff/checkin-poster"], icon: "attendance", hint: "Let members check in by scanning a code" },
       { label: "Members",    href: "/staff/members",    capability: NAV_CAPABILITY["/staff/members"], icon: "members", hint: "Every member, plans, access and invites" },
+      { label: "Workplace sign-ups", href: "/staff/workplace", capability: NAV_CAPABILITY["/staff/workplace"], icon: "members", hint: "Inductions, starters and leavers", workplace: true },
       { label: "Attendance", href: "/staff/attendance", capability: NAV_CAPABILITY["/staff/attendance"], icon: "attendance", hint: "Who came, who has gone quiet" },
       { label: "Workouts",   href: "/staff/workouts",   capability: NAV_CAPABILITY["/staff/workouts"], icon: "workouts", hint: "Workout templates" },
       // The standalone "Exercises" destination (hand-curated section list) still exists at /staff/exercises for staff who already know it's there, but it's no longer a first-class
@@ -122,7 +127,9 @@ export default async function StaffLayout({ children }: { children: ReactNode })
     .map((section) => ({
       title: section.title,
       items: section.items
+        // Workplace sign-ups: another gym's admins can always find it to switch it on; its coaches only once it is on.
         .filter((item) => can(user.role, item.capability) && (!item.platformOnly || isPlatformLevelStaff(user)))
+        .filter((item) => !item.workplace || (workplaceUnlocked(user.gymId) && (can(user.role, "catalog.manage") || !!workplaceGym(user.gymId))))
         .map(({ label, href, icon, hint }) => ({ label, href, icon, hint })),
     }))
     .filter((section) => section.items.length > 0);

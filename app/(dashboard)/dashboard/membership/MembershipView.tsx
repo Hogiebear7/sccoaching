@@ -79,6 +79,7 @@ export function MembershipView({
   manageCard = false,
   cancellation = null,
   openedFromApp = false,
+  pricesHidden = false,
 }: {
   categories: MembershipCategoryRecord[];
   packages: MembershipPackageRecord[];
@@ -113,6 +114,8 @@ export function MembershipView({
   /** Set when the card subscription has been cancelled and is running out the time already paid for. */
   cancellation?: { endsAt: string | null } | null;
   openedFromApp?: boolean;
+  /** A workplace gym member who has still to give details or pick an induction: no prices yet. */
+  pricesHidden?: boolean;
 }) {
   const pendingIsStale =
     subscriptionStatus === "pending" &&
@@ -206,7 +209,7 @@ export function MembershipView({
             </>
           ) : (
             <p className="text-sm text-muted-foreground">
-              You haven&apos;t joined yet. Browse the options below.
+              {pricesHidden ? "You haven't joined yet. Finish the steps above to see your prices." : "You haven't joined yet. Browse the options below."}
             </p>
           )}
 
@@ -231,7 +234,7 @@ export function MembershipView({
                 ? "You have passes you've bought, shown below. They work without a membership."
                 : currentPlanId
                   ? "Your membership isn't active right now — its classes appear here once it is."
-                  : "Join or buy a pass below to book classes."}
+                  : pricesHidden ? "Your passes and classes appear here once you have joined." : "Join or buy a pass below to book classes."}
             </p>
           ) : passBalance.remaining === null ? (
             <>
@@ -291,7 +294,7 @@ export function MembershipView({
       {/* Catalog — browse categories → packages → billing options. Secondary
           to the hero above: something reached for occasionally, not
           something checked daily. */}
-      <div>
+      {pricesHidden ? null : <div>
         <CatalogBrowser
           categories={categories}
           packages={packages}
@@ -301,7 +304,7 @@ export function MembershipView({
           payDirectTo={payDirectTo}
           paidTo={paidTo}
         />
-      </div>
+      </div>}
     </section>
   );
 }

@@ -15,6 +15,8 @@ export interface TenantRow {
   payUrl: string;
   stripeCustomerId: string;
   billed: boolean;
+  workplaceAllowed: boolean;
+  workplaceOn: boolean;
   /** Last day of the 14-day money-back, or null when the gym has not paid. */
   refundUntil: string | null;
 }
@@ -75,6 +77,41 @@ function RemoveGym({ row }: { row: TenantRow }) {
         </div>
       )}
       {note ? <p className="mt-2 text-sm text-zinc-300">{note}</p> : null}
+    </div>
+  );
+}
+
+// Workplace sign-ups are locked for every gym until unlocked here.
+function WorkplaceUnlock({ row }: { row: TenantRow }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+
+  async function set(allowed: boolean) {
+    if (!allowed && row.workplaceOn && !window.confirm(`${row.name} is using workplace sign-ups. Locking stops its sign-up questions, inductions and starter emails until you unlock it again. Lock it?`)) return;
+    setBusy(true);
+    setNote(null);
+    try {
+      const res = await fetch(`/api/staff/gyms/${encodeURIComponent(row.id)}/workplace`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ allowed }) });
+      const json = (await res.json().catch(() => null)) as { message?: string } | null;
+      setNote(json?.message ?? (res.ok ? "Saved." : "Could not save."));
+      if (res.ok) router.refresh();
+    } catch {
+      setNote("Could not reach the server.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-white/10 pt-3 text-sm">
+      <p className="text-zinc-300">
+        Workplace sign-ups: <strong className="text-zinc-100">{!row.workplaceAllowed ? "Locked" : row.workplaceOn ? "Unlocked and in use" : "Unlocked, not switched on yet"}</strong>
+      </p>
+      <button type="button" disabled={busy} onClick={() => void set(!row.workplaceAllowed)} className="rounded-md border border-white/20 px-3 py-1.5 font-semibold text-zinc-100 disabled:opacity-60">
+        {busy ? "Saving…" : row.workplaceAllowed ? "Lock again" : "Unlock for this gym"}
+      </button>
+      {note ? <p role="status" className="text-zinc-300">{note}</p> : null}
     </div>
   );
 }
@@ -175,6 +212,7 @@ function Row({ row }: { row: TenantRow }) {
         ) : null}
         {message ? <p className="text-sm text-zinc-300">{message}</p> : null}
       </div>
+      {row.slug !== "sc-performance-coaching" ? <WorkplaceUnlock row={row} /> : null}
       {row.slug !== "sc-performance-coaching" ? <RemoveGym row={row} /> : null}
     </li>
   );

@@ -11,6 +11,7 @@ import {
   findWaitlistEntriesByClassId,
   type ClassCategoryRecord,
 } from "./db";
+import { placeForViewer } from "@/lib/class-details";
 import { classStartMs } from "@/lib/class-time";
 import { resolveBookingsForUser } from "./bookings";
 import { sameGym } from "./gym-scope";
@@ -31,6 +32,11 @@ export interface ScheduleClass {
   coachEmail: string;
   imageUrl: string | null;
   imageAlt: string | null;
+  description: string | null;
+  /** The room, or (only once booked) the online link. */
+  location: string | null;
+  isOnline: boolean;
+  colour: string | null;
   bookedCount: number;
   isBookedByMe: boolean;
   isWaitlistedByMe: boolean;
@@ -51,6 +57,10 @@ export interface ScheduleUpcomingBooking {
   startTime: string;
   durationMins: number;
   attended: boolean;
+  description: string | null;
+  /** The room or the online link: these are the member's own bookings. */
+  location: string | null;
+  colour: string | null;
 }
 
 // Past bookings carry the same shape as upcoming ones — `attended` only
@@ -99,6 +109,9 @@ export function getScheduleData(userId: string | undefined): ScheduleData | null
       startTime: b.startTime,
       durationMins: b.durationMins,
       attended: b.attended,
+      description: b.description,
+      location: b.location,
+      colour: b.colour,
     }));
 
   const pastBookings: SchedulePastBooking[] = resolvedBookings
@@ -113,6 +126,9 @@ export function getScheduleData(userId: string | undefined): ScheduleData | null
       startTime: b.startTime,
       durationMins: b.durationMins,
       attended: b.attended,
+      description: b.description,
+      location: b.location,
+      colour: b.colour,
     }));
 
   // Only classes in the viewer's own gym are listed. Ownership is class ->
@@ -159,6 +175,9 @@ export function getScheduleData(userId: string | undefined): ScheduleData | null
         coachEmail: coach?.email ?? "Unknown coach",
         imageUrl: classRecord.imageUrl ?? null,
         imageAlt: classRecord.imageAlt ?? null,
+        description: classRecord.description ?? null,
+        ...placeForViewer(classRecord.location, isBookedByMe),
+        colour: classRecord.colour ?? null,
         bookedCount,
         isBookedByMe,
         isWaitlistedByMe,

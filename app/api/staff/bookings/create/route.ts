@@ -35,6 +35,7 @@ import { syncBookingToWeeklyTraining } from "@/lib/weekly-training-sync";
 import { requireTenantAccess } from "@/lib/tenant-request";
 import { classData, memberData } from "@/lib/gym-webhook-data";
 import { emitUserEvent } from "@/lib/gym-webhooks";
+import { noteStaffInduction } from "@/lib/workplace";
 
 // MUST equal MAX_WAITLIST_SIZE in app/api/bookings/waitlist/join/route.ts (a test asserts they match).
 const MAX_WAITLIST_SIZE = 2;
@@ -116,7 +117,9 @@ export async function POST(request: NextRequest) {
   }
 
   const cover = bookingCover(member, classRecord.category);
-  if (!cover.ok) {
+  // Staff may book a new workplace member onto their induction for them (lib/workplace.ts): nothing is counted against any plan.
+  const isInduction = !cover.ok && cover.reason === "induction_booking";
+  if (!cover.ok && !isInduction) {
     return NextResponse.json({ success: false, message: staffBookingRefusal(cover) }, { status: 403 });
   }
   const subscription = findSubscriptionByUserId(member.id);
@@ -127,6 +130,9 @@ export async function POST(request: NextRequest) {
 
   // Full class: waitlist (same cap as a member joining; a live offer adds one bonus slot).
   if (currentBookings + offeredCount >= classRecord.capacity) {
+    if (isInduction) {
+      return NextResponse.json({ success: false, message: "That induction is full." }, { status: 409 });
+    }
     if (classInProgress) {
       return NextResponse.json(
         { success: false, message: "This class has already started and is full, so this member can't be added." },
@@ -190,7 +196,10 @@ export async function POST(request: NextRequest) {
     // Non-critical; the booking has already succeeded.
   }
 
-  if (cover.source === "pass") {
+  if (!cover.ok) {
+    // Not awaited: the induction is noted at once; moving a payment date at Stripe finishes on its own and the workplace job retries it.
+    void noteStaffInduction(member.id, booking.id, classRecord);
+  } else if (cover.source === "pass") {
     consumePurchasedPass({ userId: member.id, bookingId: booking.id, classType: classRecord.category });
   } else if (subscription) {
     saveSubscription({

@@ -1,4 +1,5 @@
 import { getConfiguredAppUrl } from "@/lib/app-config";
+import { onlineLink } from "@/lib/class-details";
 import { appStoreListingUrl, playStoreListingUrl } from "@/lib/app-links";
 
 // APP_URL is used to build action links in emails. Must be set in production.
@@ -257,6 +258,10 @@ export interface BookingConfirmationEmailOpts {
   coachName?: string | null;
   /** Hours before class a member can cancel and keep their session credit. */
   cancellationCutoffHours: number;
+  /** The class's own description, if it has one. */
+  description?: string | null;
+  /** Its room, or the link of an online class. */
+  place?: string | null;
   /** One-click add-to-calendar links (Google and Outlook). Apple Calendar and others use the attached .ics file. */
   calendarLinks?: { google: string; outlook: string };
 }
@@ -266,7 +271,9 @@ export function bookingConfirmationEmail(opts: BookingConfirmationEmailOpts): {
   html: string;
   text: string;
 } {
-  const { memberName, className, classDate, startTime, durationLabel, coachName, cancellationCutoffHours, calendarLinks } = opts;
+  const { memberName, className, classDate, startTime, durationLabel, coachName, cancellationCutoffHours, calendarLinks, description, place } = opts;
+  const joinLink = onlineLink(place);
+  const room = joinLink ? null : place?.trim() || null;
   const eName = escapeHtml(memberName);
   const eClass = escapeHtml(className);
   const eDate = escapeHtml(classDate);
@@ -295,7 +302,10 @@ export function bookingConfirmationEmail(opts: BookingConfirmationEmailOpts): {
         <td style="font-size:14px;color:#a1a1aa;padding-top:2px;">${eTime} · ${eDur}</td>
       </tr>
       ${eCoach ? `<tr><td style="font-size:13px;color:#71717a;padding-top:10px;">Coach: ${eCoach}</td></tr>` : ""}
+      ${room ? `<tr><td style="font-size:13px;color:#a1a1aa;padding-top:10px;">Where: ${escapeHtml(room)}</td></tr>` : ""}
+      ${joinLink ? `<tr><td style="font-size:13px;color:#a1a1aa;padding-top:10px;word-break:break-all;">Online: <a href="${escapeHtml(joinLink)}" style="color:#e4c55a;font-weight:600;">Join online</a><br><span style="font-size:12px;color:#71717a;">${escapeHtml(joinLink)}</span></td></tr>` : ""}
     </table>
+    ${description?.trim() ? `<p style="margin:12px 0 0;font-size:13px;color:#a1a1aa;white-space:pre-line;">${escapeHtml(description.trim())}</p>` : ""}
     <p style="margin:16px 0 0;font-size:12px;color:#71717a;">${escapeHtml(cancellationPolicy)}</p>
     ${
       calendarLinks
@@ -313,6 +323,9 @@ export function bookingConfirmationEmail(opts: BookingConfirmationEmailOpts): {
     ``,
     `When: ${classDate} at ${startTime} (${durationLabel})`,
     ...(coachName ? [`Coach: ${coachName}`] : []),
+    ...(room ? [`Where: ${room}`] : []),
+    ...(joinLink ? [`Join online: ${joinLink}`] : []),
+    ...(description?.trim() ? [``, description.trim()] : []),
     ``,
     cancellationPolicy,
     ``,

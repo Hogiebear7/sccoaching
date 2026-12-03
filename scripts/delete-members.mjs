@@ -90,7 +90,7 @@ const BY_USER_ID = [
   "purchases", "passLedger", "pendingCancellationCredits", "coachNotes", "staffMemberStars", "weeklyTrainingSchedules",
   "nutritionTargets", "nutritionDayStatuses", "foodEntries", "foodIdentificationOverrides", "foodSubmissions",
   "recipes", "shoppingListItems", "foodFavorites", "bugReports",
-  "digitalEntitlements", "aiReservations", "aiTrialSlots",
+  "digitalEntitlements", "aiReservations", "aiTrialSlots", "workplaceMembers",
 ];
 
 const report = {};

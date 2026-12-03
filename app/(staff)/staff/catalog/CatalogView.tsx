@@ -24,6 +24,7 @@ export function CatalogView({
   ownPublicSite = false,
   paidDirect = false,
   stripe = null,
+  audiences = [],
 }: {
   categories: MembershipCategoryRecord[];
   packages: MembershipPackageRecord[];
@@ -34,6 +35,8 @@ export function CatalogView({
   /** Every gym but S&C is paid directly (lib/gym-payments.ts): on its own payment links, or on its connected Stripe account. */
   paidDirect?: PaidDirect;
   stripe?: { status: GymStripeStatus; canConnect: boolean } | null;
+  /** Workplace gyms: the answers a price can be limited to (lib/workplace.ts). */
+  audiences?: string[];
 }) {
   const router = useRouter();
   const [closed, setClosed] = useState<Set<string>>(new Set());
@@ -222,6 +225,7 @@ export function CatalogView({
                                     <span className="text-sm text-muted-foreground">{opt.billingType === "one_time" ? "paid once" : formatBillingOptionCadence(opt)}</span>
                                     <span className="text-sm text-foreground">{opt.name}</span>
                                     {!opt.visible ? <Status shown={false} why="Hidden" /> : null}
+                                    {opt.audience ? <span className="text-sm font-medium text-foreground">Only: {opt.audience}</span> : null}
                                     {paidDirect === "links" && pkg.deliveryChannel !== "app_only" ? (
                                       opt.paymentLinkUrl ? <Status shown why="Payment link added" /> : <Status shown={false} why="No payment link: pay at the gym" warn />
                                     ) : null}
@@ -236,13 +240,13 @@ export function CatalogView({
                                 </div>
                                 {form === `price:${opt.id}` ? (
                                   <div className="mt-2">
-                                    <PriceForm paidDirect={paidDirect} pkg={pkg} option={opt} position={opt.sortOrder} onCancel={() => setForm(null)} onSave={saver(PRICE_URL, at)} />
+                                    <PriceForm audiences={audiences} paidDirect={paidDirect} pkg={pkg} option={opt} position={opt.sortOrder} onCancel={() => setForm(null)} onSave={saver(PRICE_URL, at)} />
                                   </div>
                                 ) : null}
                               </div>
                             ))}
                             {form === `new-price:${pkg.id}` ? (
-                              <PriceForm paidDirect={paidDirect} pkg={pkg} position={nextPosition(prices)} onCancel={() => setForm(null)} onSave={saver(PRICE_URL, at)} />
+                              <PriceForm audiences={audiences} paidDirect={paidDirect} pkg={pkg} position={nextPosition(prices)} onCancel={() => setForm(null)} onSave={saver(PRICE_URL, at)} />
                             ) : (
                               <AddButton onClick={() => setForm(`new-price:${pkg.id}`)}>+ Add a price or subscription</AddButton>
                             )}

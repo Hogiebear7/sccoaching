@@ -58,6 +58,8 @@ import { WorkoutHistoryPanel } from "@/components/staff/WorkoutHistoryPanel";
 import { CyclePhaseCard } from "@/components/member/CyclePhaseCard";
 import { DietaryRequirementsSummary } from "@/components/profile/DietaryRequirementsSummary";
 import { ParqSummary } from "@/components/staff/ParqSummary";
+import { WorkplaceMemberPanel } from "@/components/staff/WorkplaceMemberPanel";
+import { staffWorkplaceView } from "@/lib/workplace";
 import { StaffMemberEditor } from "./StaffMemberEditor";
 
 function CycleInfoRow({ label, value }: { label: string; value: string }) {
@@ -159,6 +161,9 @@ export default async function StaffMemberDetailPage({
       </section>
     );
   }
+
+  // Workplace gyms only (lib/workplace.ts); null otherwise. The gym's own sign-up details, so shown whatever the member's plan.
+  const workplace = can(staffUser.role, "members.edit") ? staffWorkplaceView(user) : null;
 
   // Free and App Subscription tier members' owned data stays fully behind
   // this wall until they hold a Membership-tier subscription — see
@@ -285,6 +290,8 @@ export default async function StaffMemberDetailPage({
       {!walled ? <CoachSummaryPanel memberId={user.id} /> : null}
 
       {!walled ? <AiUsagePanel memberId={user.id} /> : null}
+
+      {workplace ? <WorkplaceMemberPanel memberId={user.id} {...workplace} /> : null}
 
       {/* Membership & access is admin-only. A coach never sees this panel, and its API routes (tier / pause / subscription /
           extra-sessions) enforce the same capabilities server-side: granting needs members.grantTier, the rest members.billing. */}

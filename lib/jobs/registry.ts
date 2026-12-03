@@ -32,6 +32,7 @@ import { sendCheckinPromptsJob } from "./send-checkin-prompts";
 import { sendClassRemindersJob } from "./send-class-reminders";
 import { sendProgrammeCheckinsJob } from "./send-programme-checkins";
 import { sendProgrammeRemindersJob } from "./send-programme-reminders";
+import { workplaceSignupsJob } from "./workplace-signups";
 import type { JobDefinition } from "./types";
 
 // Execution order:
@@ -53,6 +54,7 @@ export const ALL_JOBS: JobDefinition[] = [
   resumePausedMembershipsJob,
   generateClassSeriesJob,
   processWaitlistOffersJob,
+  workplaceSignupsJob,
   sendClassRemindersJob,
   sendCheckinPromptsJob,
   sendProgrammeRemindersJob,

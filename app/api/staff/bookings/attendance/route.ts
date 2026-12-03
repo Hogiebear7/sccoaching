@@ -8,6 +8,7 @@ import { can } from "@/lib/permissions";
 import { requireTenantAccess } from "@/lib/tenant-request";
 import { classData, memberData } from "@/lib/gym-webhook-data";
 import { emitUserEvent } from "@/lib/gym-webhooks";
+import { refreshStarters, workplaceGym } from "@/lib/workplace";
 
 export async function POST(request: NextRequest) {
   const sessionUserId = verifyRequestSession(request)?.userId ?? null;
@@ -79,6 +80,9 @@ export async function POST(request: NextRequest) {
   }
 
   updateBookingAttendance(bookingId, attended);
+  // A ticked induction may put someone on a workplace gym's starter list.
+  const workplace = workplaceGym(findUserById(booking.userId)?.gymId);
+  if (workplace && bookingClass.category === workplace.workplace.inductionClassType) refreshStarters(workplace);
   if (attended) emitUserEvent(staffUser, "class.checked_in", () => ({ bookingId, member: memberData(booking.userId), class: classData(booking.classId) }));
 
   return NextResponse.json(

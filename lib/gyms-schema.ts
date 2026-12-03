@@ -8,6 +8,8 @@
 // profile-schema.ts's precedent — this is genuinely new, separately-evolving
 // surface area (moderation status, geo, ownership) rather than a small
 // addition to an existing collection.
+import type { WorkplaceSettings } from "./workplace-shared";
+
 export type GymStatus = "pending" | "active" | "suspended";
 
 /** What the gym owes S&C for the platform (see lib/tenant-billing.ts). Absent = not billed = never restricted (the primary gym, and any gym not yet on a plan). */
@@ -149,6 +151,10 @@ export interface GymRecord {
   acceptingNewEnquiries?: boolean;
   /** The gym's own Stripe account, made from "Connect Stripe" (lib/gym-stripe.ts). cardPaymentsActive is what Stripe last said. */
   stripeConnect?: { accountId: string; cardPaymentsActive: boolean; startedAt: string; checkedAt: string | null };
+  /** Set by the platform operator only: this gym may use workplace sign-ups. Absent = locked. */
+  workplaceAllowed?: boolean;
+  /** Workplace sign-up questions, inductions and the starter spreadsheet (lib/workplace.ts). Absent or off = ordinary sign-up. */
+  workplace?: WorkplaceSettings;
   /** Platform billing for this tenant. Set only by a platform operator; see lib/tenant-billing.ts. */
   platformBilling?: GymPlatformBilling;
   /** A Stripe customer made when the gym started checkout but has not paid yet. A gym with only this is NOT billed (no paid-through date, so no free days): the first paid invoice turns it into platformBilling. */

@@ -1,4 +1,5 @@
 import { resolveSubscriptionEntitlement } from "@/lib/membership-entitlement";
+import { placeForViewer } from "@/lib/class-details";
 import { cookies } from "next/headers";
 
 import {
@@ -107,6 +108,8 @@ export default async function DashboardSchedulePage() {
 
       return {
         ...classRecord,
+        // Never send an online link to the browser of someone who is not booked in.
+        ...placeForViewer(classRecord.location, isBookedByMe),
         coachEmail: coach?.email ?? "Unknown coach",
         bookedCount,
         isBookedByMe,

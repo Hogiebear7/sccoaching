@@ -26,6 +26,8 @@ const h = vi.hoisted(() => ({
   resolveSubscriptionEntitlement: vi.fn(),
 }));
 vi.mock("@/lib/db", () => ({
+  // Workplace gyms (lib/workplace.ts) are looked up by gym id; these tests use gyms without it.
+  findGymById: () => undefined,
   findUserById: h.findUserById,
   findProfileByUserId: h.findProfileByUserId,
   findSubscriptionByUserId: h.findSubscriptionByUserId,

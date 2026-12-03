@@ -27,7 +27,8 @@ const h = vi.hoisted(() => ({
   findWaitlistEntriesByClassId: vi.fn(),
   createWaitlistEntry: vi.fn(),
 }));
-vi.mock("@/lib/db", () => h);
+// Workplace gyms (lib/workplace.ts) are looked up by gym id; these tests use gyms without it.
+vi.mock("@/lib/db", () => ({ ...h, findGymById: () => undefined }));
 vi.mock("@/lib/membership", () => ({ membershipIsRequired: () => false, hasActiveMembership: () => true }));
 vi.mock("@/lib/membership-entitlement", () => ({ resolveSubscriptionEntitlement: () => undefined }));
 

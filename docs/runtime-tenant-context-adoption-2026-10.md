@@ -1,6 +1,6 @@
 # Runtime tenant context: adoption status (2026-10-07)
 
-**Status:** partially adopted. **This is not a full migration.** Thirty-two routes derive their tenant through
+**Status:** partially adopted. **This is not a full migration.** Thirty-seven routes derive their tenant through
 `lib/tenant-request.ts` at runtime. The other 221 routes still rely on the existing `sameGym` family of checks, which are
 tested route by route but are not funnelled through one boundary.
 
@@ -60,6 +60,11 @@ route's one 404 never confirms that a guessed id exists elsewhere.
 | `membership/billing-portal` | self | session; the card subscription is the session member's own, S&C members only (added 2026-12-02) |
 | `staff/members/[userId]/record-payment` | tenant-staff | session and capability, then `loadTenantUser` for the target and `sameGym` for the price (added 2026-12-02) |
 | `staff/gym/stripe-connect` | own-tenant | session and capability; the gym is the caller's own; blocked while locked (added 2026-12-02, off unless STRIPE_CONNECT_ENABLED) |
+| `workplace/details` | self | session; confirms the session member's own workplace sign-up details (added 2026-12-03) |
+| `workplace/induction` | self-tenant-checked | session, then `sameGymAsStaff` for the induction class (added 2026-12-03) |
+| `staff/workplace/settings` | own-tenant | session and capability; the gym is the caller's own (added 2026-12-03) |
+| `staff/workplace/member` | tenant-staff | session and capability, then `loadTenantUser` for the target (added 2026-12-03) |
+| `staff/workplace/export` | own-tenant | session and capability; the gym is the caller's own (added 2026-12-03) |
 <!-- converted:end -->
 
 `__tests__/api/runtime-tenant-context.test.ts` proves, with the real handlers and a real temporary datastore, that the helper is
