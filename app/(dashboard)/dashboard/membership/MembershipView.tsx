@@ -77,6 +77,7 @@ export function MembershipView({
   paidTo = null,
   subscriptionProvider = null,
   manageCard = false,
+  cancellation = null,
   openedFromApp = false,
 }: {
   categories: MembershipCategoryRecord[];
@@ -109,6 +110,8 @@ export function MembershipView({
   subscriptionProvider?: BillingProvider | null;
   /** True when there is a card subscription here that the member can manage on Stripe's own page. */
   manageCard?: boolean;
+  /** Set when the card subscription has been cancelled and is running out the time already paid for. */
+  cancellation?: { endsAt: string | null } | null;
   openedFromApp?: boolean;
 }) {
   const pendingIsStale =
@@ -185,7 +188,15 @@ export function MembershipView({
                 </div>
               )}
 
-              {isActiveNotLapsed && subscriptionCurrentPeriodEnd && (
+              {cancellation && !periodLapsed && (
+                <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+                  <span className="font-semibold">Cancelled.</span> Your membership
+                  {cancellation.endsAt ? ` ends on ${formatMembershipDate(cancellation.endsAt)}` : " ends when the time you have paid for runs out"} and won&rsquo;t renew.
+                  {manageCard ? " Changed your mind? Press “Manage my card or cancel” below to keep it." : ""}
+                </div>
+              )}
+
+              {isActiveNotLapsed && !cancellation && subscriptionCurrentPeriodEnd && (
                 <p className="mt-2 text-xs text-muted-foreground">
                   {subscriptionProvider === "none"
                     ? `Paid up to ${formatMembershipDate(subscriptionCurrentPeriodEnd)}.`

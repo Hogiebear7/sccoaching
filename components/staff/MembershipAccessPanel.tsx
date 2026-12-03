@@ -95,6 +95,7 @@ export function MembershipAccessPanel({
   currentUpdatedAt,
   currentPeriodEnd,
   currentPausedUntil,
+  cancellation = null,
   passBalance,
   purchasedPasses,
   passLedger,
@@ -114,6 +115,8 @@ export function MembershipAccessPanel({
   currentProvider: BillingProvider | null;
   currentUpdatedAt: string | null;
   currentPeriodEnd: string | null;
+  /** Set when their card subscription has been cancelled and is running out the time already paid for. */
+  cancellation?: { endsAt: string | null } | null;
   /** Only meaningful while currentStatus is "paused". */
   currentPausedUntil: string | null;
   passBalance: ClassPassBalance | null;
@@ -379,6 +382,11 @@ export function MembershipAccessPanel({
               <p className="mt-1 text-xs text-muted-foreground">
                 {gymEnd ? `Active until ${gymEnd} — classes, passes and coach messaging.` : "Active — classes, passes and coach messaging."}
               </p>
+              {cancellation ? (
+                <p className="mt-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+                  Cancelled{cancellation.endsAt ? `, ends ${formatDate(cancellation.endsAt)}` : ""}. It stays active until then and won&rsquo;t renew.
+                </p>
+              ) : null}
               {canGrant ? (
                 <button type="button" onClick={() => sendTier("free")} disabled={tierPending !== null} className={`mt-3 ${smallButton}`}>
                   {tierPending === "free" ? "Saving…" : "End gym Membership"}

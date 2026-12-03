@@ -8,6 +8,7 @@ import {
   findUserById,
 } from "@/lib/db";
 import { isBillingProviderConfigured } from "@/lib/billing";
+import { bookedCancellation } from "@/lib/booked-cancellation";
 import { sellableWhenOpenedFromApp } from "@/lib/catalog";
 import { memberPaymentView } from "@/lib/gym-stripe";
 import { isGlobalCatalogPackage, sameGym } from "@/lib/gym-scope";
@@ -131,6 +132,7 @@ export default async function DashboardMembershipPage({
       paidTo={payment.paidTo}
       subscriptionProvider={subscription?.provider ?? null}
       manageCard={canManageCard(user, subscription)}
+      cancellation={bookedCancellation(subscription)}
       openedFromApp={openedFromApp}
     />
   );

@@ -74,6 +74,8 @@ export type StripeEventSource = { account: null } | { account: string; gymId: st
 export interface StripeMemberEvent {
   id: string;
   type: string;
+  /** When Stripe made the event, in epoch seconds. */
+  created?: number;
   data: { object: Record<string, unknown> };
 }
 
@@ -432,6 +434,32 @@ export function applyStripeMemberEvent(event: StripeMemberEvent, source: StripeE
     });
 
     return ack(advancesPeriod ? "Billing period rolled." : "Payment confirmed.", subscriptionOwnerGym);
+  }
+
+  // ── Booked cancellations ──────────────────────────────────────────────
+  // A cancellation made on Stripe takes effect at the end of the paid period. Only that fact is recorded here: status and dates are
+  // still driven by the invoice and deleted events. The same event also reports a cancellation being undone.
+  if (event.type === "customer.subscription.updated") {
+    const subscriptionId = typeof object.id === "string" ? object.id : null;
+    const subscription = subscriptionId ? onThisAccount(findSubscriptionByProviderOrderId(subscriptionId)) : undefined;
+    if (!subscriptionId || !subscription || subscription.providerSubscriptionId !== subscriptionId) return ack("No matching subscription.");
+    const mismatch = evaluateReferenceMismatch(subscription, "stripe");
+    if (mismatch) return refuse(subscription, mismatch, subscriptionId);
+
+    const cancelAt = typeof object.cancel_at === "number" ? object.cancel_at : null;
+    const cancelling = object.cancel_at_period_end === true || cancelAt !== null;
+    const previous = subscription.bookedCancellation?.subscriptionId === subscriptionId ? subscription.bookedCancellation : null;
+    const eventAt = event.created ?? Math.floor(Date.now() / 1000);
+    const ownerGym = ownerGymForSubscription(subscription);
+    if (previous && eventAt < previous.eventAt) return ack("An older change: ignored.", ownerGym);
+    if (!cancelling && !previous?.cancelling) return ack("Nothing to record.", ownerGym);
+
+    saveSubscription({
+      ...subscription,
+      bookedCancellation: { subscriptionId, cancelling, endsAt: cancelAt !== null ? new Date(cancelAt * 1000).toISOString() : null, eventAt },
+      updatedAt: new Date().toISOString(),
+    });
+    return ack(cancelling ? "Cancellation noted." : "Cancellation withdrawn.", ownerGym);
   }
 
   // ── Subscription lifecycle ────────────────────────────────────────────

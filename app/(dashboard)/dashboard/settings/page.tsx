@@ -1,3 +1,4 @@
+import { bookedCancellation } from "@/lib/booked-cancellation";
 import { resolveSubscriptionEntitlement } from "@/lib/membership-entitlement";
 import { cookies } from "next/headers";
 
@@ -32,6 +33,8 @@ export default async function SettingsPage() {
   const subscription = findSubscriptionByUserId(user.id);
   const plan = resolveSubscriptionEntitlement(subscription);
 
+  const cancellation = bookedCancellation(subscription);
+
   return (
     <SettingsView
       email={user.email}
@@ -41,7 +44,8 @@ export default async function SettingsPage() {
         statusLabel: subscription ? SUBSCRIPTION_STATUS_LABEL[subscription.status] : null,
         statusIsActive: subscription?.status === "active",
         startedAt: subscription?.createdAt ?? null,
-        renewsAt: subscription?.currentPeriodEnd ?? null,
+        renewsAt: cancellation ? cancellation.endsAt : subscription?.currentPeriodEnd ?? null,
+        cancelled: !!cancellation,
       }}
       supportEmail={resolveSupportEmail(user.gymId)}
       canDeleteAccount={user.role === "member"}
