@@ -1,4 +1,4 @@
-// Joining a gym at website sign-up: by its code, by an emailed invite, or (with neither) S&C. REAL route, REAL temporary datastore, fake accounts.
+// Which gym a website sign-up joins: the code from a gym's own sign-up link, an emailed invite, or (with neither) S&C. REAL route, REAL temporary datastore, fake accounts.
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -40,23 +40,5 @@ describe("website sign-up and gyms", () => {
       expect((await signUp("nobody@example.test", { gymCode })).status).toBe(400);
     }
     expect(fx.db.findUserByEmail("nobody@example.test")).toBeUndefined();
-  });
-
-  it("search finds a live gym by name, address or code, and gives no contact details", async () => {
-    const { code } = await makeGym({ name: "Béal Strength", addressLine: "Main Street, Trim", eircode: "C15 A2B3" });
-    const { GET } = await import("@/app/api/gyms/search/route");
-    const find = async (q: string) => (await (await GET(new NextRequest(`http://localhost/api/gyms/search?q=${encodeURIComponent(q)}`))).json()).data;
-    for (const q of ["beal", "strength trim", "c15a2b3", code.toUpperCase()]) {
-      expect(await find(q)).toEqual([{ code, name: "Béal Strength", area: "Main Street, Trim" }]);
-    }
-    for (const q of ["b", "nowhere", "strength dublin", ""]) expect(await find(q)).toEqual([]);
-  });
-
-  it("search leaves out gyms that are not live or not taking members, and S&C (the form offers it itself)", async () => {
-    await makeGym({ id: "gym-a", slug: "a", name: "Hidden Gym", acceptingNewEnquiries: false });
-    await makeGym({ id: "gym-b", slug: "b", name: "Waiting Gym", status: "pending" });
-    const { searchSignupGyms } = await import("@/lib/signup-gym");
-    expect(searchSignupGyms("gym")).toEqual([]);
-    expect(searchSignupGyms("S&C Performance")).toEqual([]);
   });
 });
