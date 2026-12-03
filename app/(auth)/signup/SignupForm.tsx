@@ -66,7 +66,6 @@ function getPasswordStrengthError(password: string): string | null {
 }
 
 const OWN_GYM_NAME = "S&C Performance Coaching";
-type GymChoice = { code: string; name: string; area: string };
 
 export function SignupForm({
   invite = null,
@@ -74,21 +73,14 @@ export function SignupForm({
   linkProblem = null,
 }: {
   invite?: { token: string; gymName: string; email: string } | null;
-  linkedGym?: GymChoice | null;
+  linkedGym?: { code: string; name: string } | null;
   linkProblem?: string | null;
 }) {
   const router = useRouter();
   const startValues: SignupFormValues = invite ? { ...DEFAULT_SIGNUP_VALUES, email: invite.email } : DEFAULT_SIGNUP_VALUES;
   const [values, setValues] = useState<SignupFormValues>(startValues);
-  // Which gym: an invite fixes it; otherwise S&C, or another gym picked from a search (a gym's own link picks it).
-  const [otherGym, setOtherGym] = useState(Boolean(linkedGym || linkProblem));
-  const [pickedGym, setPickedGym] = useState<GymChoice | null>(linkedGym);
-  const [gymQuery, setGymQuery] = useState("");
-  const [gymResults, setGymResults] = useState<{ query: string; list: GymChoice[] } | null>(null);
-  const [gymError, setGymError] = useState<string | null>(null);
-  const query = gymQuery.trim();
-  const matches = gymResults && gymResults.query === query ? gymResults.list : null; // null: nothing to show yet
-  const gymName = invite ? invite.gymName : otherGym ? (pickedGym?.name ?? null) : OWN_GYM_NAME;
+  // The gym is never chosen here: it is S&C unless the person arrived through another gym's invite or sign-up link.
+  const gymName = invite?.gymName ?? linkedGym?.name ?? OWN_GYM_NAME;
   const [errors, setErrors] = useState<FormErrors>({});
   const [step, setStep] = useState(0);
   const [formError, setFormError] = useState<string | null>(null);
@@ -142,27 +134,6 @@ export function SignupForm({
     };
   }, [values.email]);
 
-  // Search as the person types, after a short pause.
-  useEffect(() => {
-    if (!otherGym || pickedGym || query.length < 2) return;
-    const controller = new AbortController();
-    const timer = setTimeout(() => {
-      fetch(`/api/gyms/search?q=${encodeURIComponent(query)}`, { signal: controller.signal })
-        .then(async (res) => {
-          const data = await res.json().catch(() => null);
-          if (res.ok) setGymResults({ query, list: data?.data ?? [] });
-          else setGymError(data?.message ?? "Couldn't search just now. Please try again.");
-        })
-        .catch(() => {
-          if (!controller.signal.aborted) setGymError("Couldn't search just now. Please try again.");
-        });
-    }, 300);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [otherGym, pickedGym, query]);
-
   const sportVisible = shouldShowSportPlayed(values);
   const cycleEligible = shouldShowCycleTracking(values);
   const cycleFieldsVisible = shouldShowCycleFields(values);
@@ -200,7 +171,7 @@ export function SignupForm({
     () => ({
       account: {
         email: values.email,
-        gym: gymName ?? "—",
+        gym: gymName,
       },
       profile: {
         fullName: values.fullName,
@@ -347,11 +318,8 @@ export function SignupForm({
       }
     }
 
-    const gymProblem = currentStep === 0 && !invite && otherGym && !pickedGym ? "Search for your gym and pick it from the list." : null;
-
     setErrors(nextErrors);
-    setGymError(gymProblem);
-    const valid = Object.keys(nextErrors).length === 0 && !gymProblem;
+    const valid = Object.keys(nextErrors).length === 0;
     // Move focus to the first field that needs attention once it renders.
     if (!valid) {
       requestAnimationFrame(() => document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
@@ -399,7 +367,7 @@ export function SignupForm({
       const res = await fetch("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, marketingOptIn, ...(invite ? { inviteToken: invite.token } : otherGym ? { gymCode: pickedGym?.code } : {}) }),
+        body: JSON.stringify({ ...values, marketingOptIn, ...(invite ? { inviteToken: invite.token } : linkedGym ? { gymCode: linkedGym.code } : {}) }),
       });
 
       const data = await res.json().catch(() => null);
@@ -424,7 +392,7 @@ export function SignupForm({
     <AuthShell
       wide
       label="Create account"
-      title={gymName && gymName !== OWN_GYM_NAME ? `Join ${gymName}.` : otherGym && !invite ? "Join your gym." : "Join S&C."}
+      title={gymName !== OWN_GYM_NAME ? `Join ${gymName}.` : "Join S&C."}
       intro="Set up your profile so your coach can plan around you. It takes a few minutes, and you can change anything later."
       footer={
         <p className="text-sm text-zinc-400">
@@ -469,101 +437,12 @@ export function SignupForm({
 
           {isAccountStep && (
             <>
-              {invite ? (
+              {linkProblem ? <FormMessage tone="warning">{linkProblem}</FormMessage> : null}
+              {invite || linkedGym ? (
                 <p className="rounded-[3px] border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-zinc-200">
-                  You&apos;re joining <strong>{invite.gymName}</strong>. Use the email address the invite was sent to.
+                  You&apos;re joining <strong>{gymName}</strong>.{invite ? " Use the email address the invite was sent to." : ""}
                 </p>
-              ) : (
-                <div className="grid gap-4">
-                  {linkProblem ? <FormMessage tone="warning">{linkProblem}</FormMessage> : null}
-                  <fieldset>
-                    <legend className="mb-2 text-sm font-semibold text-zinc-200">Which gym are you joining?</legend>
-                    <div className="grid gap-2">
-                      {[
-                        { other: false, label: OWN_GYM_NAME },
-                        { other: true, label: "Another gym" },
-                      ].map((choice) => (
-                        <label
-                          key={choice.label}
-                          className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-[3px] border px-4 text-sm text-zinc-100 ${otherGym === choice.other ? "border-primary bg-primary/10" : "border-white/[0.14]"}`}
-                        >
-                          <input
-                            type="radio"
-                            name="signup-gym"
-                            checked={otherGym === choice.other}
-                            onChange={() => {
-                              setOtherGym(choice.other);
-                              setGymError(null);
-                            }}
-                            className="h-4 w-4 accent-[var(--primary)]"
-                          />
-                          {choice.label}
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-                  {otherGym && pickedGym ? (
-                    <div role="status" className="flex items-center justify-between gap-3 rounded-[3px] border border-primary/30 bg-primary/10 px-4 py-3">
-                      <p className="min-w-0 text-sm text-zinc-200">
-                        You&apos;re joining <strong>{pickedGym.name}</strong>
-                        <span className="block text-zinc-400">{pickedGym.area}</span>
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setPickedGym(null);
-                          setGymQuery("");
-                        }}
-                        className="min-h-11 shrink-0 text-sm font-semibold text-gold underline underline-offset-2"
-                      >
-                        Change
-                      </button>
-                    </div>
-                  ) : otherGym ? (
-                    <div>
-                      <AuthField label="Find your gym" id="signup-gym-search" hint="Type its name, town, Eircode or gym code." error={gymError ?? undefined}>
-                        <input
-                          id="signup-gym-search"
-                          type="search"
-                          autoComplete="off"
-                          spellCheck={false}
-                          maxLength={80}
-                          value={gymQuery}
-                          onChange={(e) => {
-                            setGymQuery(e.target.value);
-                            setGymError(null);
-                          }}
-                          onKeyDown={(e) => {
-                            // Enter searches; it must not jump the form to the next step.
-                            if (e.key === "Enter") e.preventDefault();
-                          }}
-                          {...fieldA11y("signup-gym-search", gymError ?? undefined, true)}
-                          className={inputClass(Boolean(gymError))}
-                        />
-                      </AuthField>
-                      <div aria-live="polite" className="mt-2 grid gap-2">
-                        {matches?.map((gym) => (
-                          <button
-                            key={gym.code}
-                            type="button"
-                            onClick={() => {
-                              setPickedGym(gym);
-                              setGymError(null);
-                            }}
-                            className="min-h-12 rounded-[3px] border border-white/[0.14] px-4 py-2.5 text-left text-sm text-zinc-100 transition-colors duration-150 hover:border-primary/60 hover:bg-primary/10"
-                          >
-                            <span className="block font-semibold">{gym.name}</span>
-                            <span className="block text-zinc-400">{gym.area}</span>
-                          </button>
-                        ))}
-                        {matches && matches.length === 0 ? (
-                          <p className="text-sm text-zinc-400">No gym found. Check the spelling, try the town, or ask your gym for its sign-up link.</p>
-                        ) : null}
-                      </div>
-                    </div>
-                  ) : null}
-                </div>
-              )}
+              ) : null}
 
               <AuthField label="Email" id="signup-email" error={emailTaken ? undefined : errors.email}>
                 <input

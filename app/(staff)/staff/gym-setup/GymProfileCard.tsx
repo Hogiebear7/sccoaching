@@ -103,7 +103,7 @@ export function GymProfileCard({ initial }: { initial: { tagline: string; descri
             {linkCopied ? "Link copied" : "Copy sign-up link"}
           </button>
         </div>
-        <p className="mt-1 text-xs text-zinc-400">Anyone can type this code into the app (Find a gym) to find your gym straight away. Put it on your posters and social media. It never changes. New members can use your sign-up link, or choose &quot;Another gym&quot; when they create an account on the website and search for your name or type this code.</p>
+        <p className="mt-1 text-xs text-zinc-400">Anyone can type this code into the app (Find a gym) to find your gym straight away. Put it on your posters and social media. It never changes. To sign new members up on the web, put your sign-up link on your own website: it adds them straight to your gym.</p>
       </div>
       <button type="button" disabled={saving} onClick={() => void save()} className="btn-primary px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-60">
         {saving ? "Saving…" : "Save details"}

@@ -1,14 +1,14 @@
 import { readSearchCode } from "@/lib/gym-search-code";
-import { gymForSignupCode, searchSignupGyms, signupInviteDetails } from "@/lib/signup-gym";
+import { gymForSignupCode, signupInviteDetails } from "@/lib/signup-gym";
 import { SignupForm } from "./SignupForm";
 
-// A sign-up link can name the gym: ?invite=TOKEN (the emailed invite) or ?gym=CODE (the gym's own link). With neither, the form asks.
+// This is S&C's sign-up page. Another gym is joined only through its own link: ?invite=TOKEN (the emailed invite) or ?gym=CODE (the link it puts on its website).
 export default async function SignupPage({ searchParams }: { searchParams: Promise<{ invite?: string; gym?: string }> }) {
   const { invite, gym } = await searchParams;
   const invited = typeof invite === "string" && invite ? signupInviteDetails(invite) : null;
-  const linked = !invite && typeof gym === "string" && gym ? (searchSignupGyms(gym).find((g) => g.code.replace("-", "") === readSearchCode(gym)) ?? null) : null;
-  // S&C's own link needs no pick: it is the form's default.
-  const ownLink = !invite && typeof gym === "string" && gymForSignupCode(gym)?.gymId === null;
+  const coded = !invite && typeof gym === "string" && gym ? gymForSignupCode(gym) : null;
+  // S&C's own link needs nothing: it is what the page does anyway.
+  const linked = coded && coded.gymId !== null ? { code: readSearchCode(gym) ?? "", name: coded.name } : null;
 
   return (
     <SignupForm
@@ -16,9 +16,9 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
       linkedGym={linked}
       linkProblem={
         invite && !invited
-          ? "That invite link can no longer be used. Ask your gym for a new one, or find your gym below."
-          : !invite && gym && !linked && !ownLink
-            ? "That gym link doesn't match a gym. Find your gym below."
+          ? "That invite link can no longer be used. Ask your gym for a new one. If you carry on, you'll be joining S&C Performance Coaching."
+          : !invite && gym && !coded
+            ? "That gym link doesn't work. Ask your gym for a new one. If you carry on, you'll be joining S&C Performance Coaching."
             : null
       }
     />
