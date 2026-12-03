@@ -197,8 +197,11 @@ export async function createStripeTreatmentCheckout(input: {
   customerEmail: string;
   account: string;
   expiresAt: number;
+  /** Booked from the phone app: the browser it pays in isn't signed in, so it comes back to a page that doesn't need to be. */
+  fromApp?: boolean;
 }): Promise<StripeOk | StripeErr> {
   const base = getAppBaseUrl();
+  const back = `${base}${input.fromApp ? "/treatments-paid" : "/dashboard/treatments"}`;
   return createCheckoutSession(
     {
       mode: "payment",
@@ -211,8 +214,8 @@ export async function createStripeTreatmentCheckout(input: {
       "payment_intent_data[metadata][treatment_booking_id]": input.bookingId,
       customer_email: input.customerEmail,
       expires_at: String(input.expiresAt),
-      success_url: `${base}/dashboard/treatments?paid=pending`,
-      cancel_url: `${base}/dashboard/treatments?paid=cancelled`,
+      success_url: `${back}?paid=pending`,
+      cancel_url: `${back}?paid=cancelled`,
     },
     `treatment:${input.bookingId}`,
     input.account

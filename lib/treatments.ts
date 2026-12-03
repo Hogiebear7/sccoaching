@@ -189,6 +189,7 @@ export async function bookTreatment(member: StoredUser, input: unknown, now = ne
     customerEmail: member.email,
     account: account!,
     expiresAt: Math.floor(nowMs / 1000) + 31 * 60,
+    fromApp: (input as { fromApp?: unknown } | null)?.fromApp === true,
   });
   if (!session.ok) {
     updateTreatmentBooking(booking.id, () => ({ status: "cancelled", cancelledAt: new Date().toISOString(), cancelledBy: "system", holdExpiresAt: null }));

@@ -1,6 +1,6 @@
 # Runtime tenant context: adoption status (2026-10-07)
 
-**Status:** partially adopted. **This is not a full migration.** Forty-two routes derive their tenant through
+**Status:** partially adopted. **This is not a full migration.** Forty-three routes derive their tenant through
 `lib/tenant-request.ts` at runtime. The other 221 routes still rely on the existing `sameGym` family of checks, which are
 tested route by route but are not funnelled through one boundary.
 
@@ -65,6 +65,7 @@ route's one 404 never confirms that a guessed id exists elsewhere.
 | `staff/workplace/settings` | own-tenant | session and capability; the gym is the caller's own (added 2026-12-03) |
 | `staff/workplace/member` | tenant-staff | session and capability, then `loadTenantUser` for the target (added 2026-12-03) |
 | `staff/workplace/export` | own-tenant | session and capability; the gym is the caller's own (added 2026-12-03) |
+| `mobile/treatments` | self | session; the session member's own gym's treatments and own appointments (added 2026-12-03) |
 | `treatments/book` | self | session; only the session member's own gym's treatments (added 2026-12-03) |
 | `treatments/cancel` | self | session; the session member's own appointment (added 2026-12-03) |
 | `staff/treatments` | own-tenant | session and capability; the gym is the caller's own (added 2026-12-03) |

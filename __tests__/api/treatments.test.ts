@@ -267,6 +267,59 @@ describe("booking", () => {
   });
 });
 
+describe("the phone app", () => {
+  const view = async (userId: string) => {
+    const { GET } = await import("@/app/api/mobile/treatments/route");
+    const res = await GET(new NextRequest("http://localhost/api", { headers: { Cookie: `session=${signSession({ userId }, MEMBER_SESSION_LIFETIME_MS)}` } }));
+    return (await res.json()) as { data: { gymName: string; hasDetails: boolean; detailsForm: { questions: unknown[]; warning: string } | null } | null };
+  };
+
+  it("shows its own gym's treatments, and asks for details first from someone new", async () => {
+    expect((await view(ids.bob)).data).toMatchObject({ gymName: "Works Gym", hasDetails: true, detailsForm: null });
+    const newcomer = person("new@w.test", "New Starter", "member", "work");
+    expect((await view(newcomer)).data).toMatchObject({ hasDetails: false, detailsForm: { warning: "w" } });
+    expect((await view(ids.sncAdmin)).data).toBeNull();
+    const { getScheduleData } = await import("@/lib/schedule-data");
+    expect(getScheduleData(ids.bob)!.offersTreatments).toBe(true);
+    expect(getScheduleData(ids.sncAdmin)!.offersTreatments).toBe(false);
+  });
+
+  it("comes back from paying to a page that needs no sign-in", async () => {
+    const day = addDays(today, 8);
+    const dee = person("dee@w.test", "Dee Staff", "member", "work");
+    db.saveWorkplaceMember({ userId: dee, gymId: "work", answers: { status: "Contractor" }, confirmedAt: NOW, warningText: "w", inductionExempt: true, changes: [], paidAt: null });
+    const free = db.findTreatmentsByGym("work")[0];
+    const price = free.prices.find((p) => p.audience === "Contractor")!.cents;
+    const res = await post(BOOK, dee, { treatmentId, date: day, startTime: "10:00", priceCents: price, fromApp: true });
+    expect(res.status).toBeLessThan(300);
+    expect(calls.at(-1)!.body.get("success_url")).toBe("https://example.test/treatments-paid?paid=pending");
+    expect(calls.at(-1)!.body.get("cancel_url")).toBe("https://example.test/treatments-paid?paid=cancelled");
+  });
+
+  it("can check a gym code before there is an account", async () => {
+    const { GET } = await import("@/app/api/mobile/gyms/signup-code/route");
+    const { gymSearchCode } = await import("@/lib/gym-search-code");
+    db.saveGym({ ...db.findGymById("work")!, status: "active" });
+    const look = async (code: string) => {
+      const res = await GET(new Request(`http://localhost/api/mobile/gyms/signup-code?code=${code}`));
+      return { status: res.status, body: (await res.json()) as { data?: { name: string } } };
+    };
+    expect((await look("zzzz-zzzz")).status).toBe(404);
+    expect((await look(gymSearchCode({ id: "work" }))).body.data).toEqual({ name: "Works Gym" });
+  });
+
+  it("creates an account in the gym the code names, and refuses a wrong code", async () => {
+    const { POST } = await import("@/app/api/mobile/auth/signup/route");
+    const { gymSearchCode } = await import("@/lib/gym-search-code");
+    const join = async (email: string, gymCode: string) =>
+      (await POST(new Request("http://localhost/api/mobile/auth/signup", { method: "POST", body: JSON.stringify({ email, gymCode, password: "Passw0rd!x", fullName: "App Person", phone: "083 000 0000", dateOfBirth: "1990-01-01", gender: "Male", primaryGoal: "General Health" }) }))).status;
+    expect(await join("wrong@app.test", "zzzz-zzzz")).toBe(400);
+    expect(db.findUserByEmail("wrong@app.test")).toBeUndefined();
+    expect(await join("right@app.test", gymSearchCode({ id: "work" }))).toBe(201);
+    expect(db.findUserByEmail("right@app.test")!.gymId).toBe("work");
+  });
+});
+
 describe("deleting an account", () => {
   it("keeps a paid appointment without the account and drops the rest", () => {
     const paidBefore = bookings().filter((b) => b.userId === ids.ann && b.paidAt).length;
