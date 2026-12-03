@@ -7,6 +7,7 @@ import {
   findClassCategories,
   findClasses,
   findDeletedCategoryLabels,
+  findGymById,
   findMembers,
   findProfileByUserId,
   findStaffUsers,
@@ -96,6 +97,7 @@ export default async function StaffClassesPage() {
 
   return (
     <ClassesView
+      gymColour={staff.gymId ? findGymById(staff.gymId)?.branding?.accentColor ?? null : null}
       members={members}
       classes={classes}
       categories={categories}

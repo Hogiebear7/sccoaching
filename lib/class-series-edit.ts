@@ -1,6 +1,6 @@
 // Editing a repeating class for ALL its upcoming sessions at once, with a plain preview first.
 // Pure planning only: the route loads the rows, calls planSeriesEdit, and (on apply) saves what the plan says.
-import { resolveDescriptionInput, resolvePlaceInput } from "./class-details";
+import { resolveColourInput, resolveDescriptionInput, resolvePlaceInput } from "./class-details";
 import { classStartMs } from "./class-time";
 import type { ClassRecord, ClassSeriesRecord } from "./db";
 
@@ -12,6 +12,7 @@ export interface SeriesChanges {
   /** "" clears it. */
   description?: string;
   location?: string;
+  colour?: string;
 }
 
 export interface PlannedOccurrence {
@@ -47,7 +48,7 @@ export function cleanSeriesChanges(input: unknown): { changes: SeriesChanges; er
     if (typeof raw.startTime !== "string" || !TIME.test(raw.startTime.trim())) return { changes, error: "Start time must look like 18:30." };
     changes.startTime = raw.startTime.trim();
   }
-  for (const [key, resolve] of [["description", resolveDescriptionInput], ["location", resolvePlaceInput]] as const) {
+  for (const [key, resolve] of [["description", resolveDescriptionInput], ["location", resolvePlaceInput], ["colour", resolveColourInput]] as const) {
     if (raw[key] === undefined) continue;
     const field = resolve(raw[key]);
     if (!field.ok) return { changes, error: field.message };
@@ -81,7 +82,7 @@ export function planSeriesEdit(
   if (cleaned.changes.startTime !== undefined && cleaned.changes.startTime !== series.startTime) changes.startTime = cleaned.changes.startTime;
   if (cleaned.changes.durationMins !== undefined && cleaned.changes.durationMins !== series.durationMins) changes.durationMins = cleaned.changes.durationMins;
   if (cleaned.changes.capacity !== undefined && cleaned.changes.capacity !== series.capacity) changes.capacity = cleaned.changes.capacity;
-  for (const key of ["description", "location"] as const) {
+  for (const key of ["description", "location", "colour"] as const) {
     if (cleaned.changes[key] !== undefined && cleaned.changes[key] !== (series[key] ?? "")) changes[key] = cleaned.changes[key];
   }
   if (Object.keys(changes).length === 0) return { ...empty, error: "Nothing has been changed yet." };
@@ -112,6 +113,7 @@ export function planSeriesEdit(
   if (changes.capacity) lines.push(`Spaces become ${changes.capacity}.`);
   if (changes.description !== undefined) lines.push(changes.description ? "The description changes." : "The description is removed.");
   if (changes.location !== undefined) lines.push(changes.location ? `Room or online link becomes ${changes.location}` : "The room or online link is removed.");
+  if (changes.colour !== undefined) lines.push(changes.colour ? "The colour changes." : "The colour is removed.");
   if (changes.location !== undefined && bookedMembers > 0) {
     lines.push("People already booked are not emailed again. They see the new one in My bookings.");
   }

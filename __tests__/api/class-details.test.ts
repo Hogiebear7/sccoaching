@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { onlineLink, placeForViewer, resolveDescriptionInput, resolvePlaceInput } from "@/lib/class-details";
+import { classTint, onlineLink, placeForViewer, resolveColourInput, resolveDescriptionInput, resolvePlaceInput } from "@/lib/class-details";
 import { planSeriesEdit } from "@/lib/class-series-edit";
 import type { ClassSeriesRecord } from "@/lib/db";
 import { bookingConfirmationEmail } from "@/lib/email-templates";
@@ -20,6 +20,14 @@ describe("room or online link", () => {
     expect(resolvePlaceInput(undefined)).toEqual({ ok: true, value: undefined });
     expect(resolvePlaceInput(`Join here ${TEAMS}`).ok).toBe(false);
     expect(resolveDescriptionInput("x".repeat(1001)).ok).toBe(false);
+  });
+
+  it("accepts only a real colour, and tints nothing without one", () => {
+    expect(resolveColourInput("#3B82F6")).toEqual({ ok: true, value: "#3b82f6" });
+    expect(resolveColourInput("")).toEqual({ ok: true, value: null });
+    expect(resolveColourInput("red; background:url(x)").ok).toBe(false);
+    expect(classTint(null)).toBeUndefined();
+    expect(classTint("#3b82f6")?.borderColor).toBe("#3b82f68c");
   });
 
   it("gives an online link only to someone who is booked in", () => {

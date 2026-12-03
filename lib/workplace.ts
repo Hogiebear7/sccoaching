@@ -60,11 +60,16 @@ export function memberName(userId: string): string {
   return findProfileByUserId(userId)?.fullName || findUserById(userId)?.email || "Member";
 }
 
+/** Whether the platform operator has unlocked workplace sign-ups for this gym. Never S&C's own gym. */
+export function workplaceUnlocked(gymId: string | null | undefined): boolean {
+  return !!gymId && !isPlatformGym(gymId) && findGymById(gymId)?.workplaceAllowed === true;
+}
+
 /** The gym, when it has workplace sign-ups switched on. Never S&C's own gym. */
 export function workplaceGym(gymId: string | null | undefined): (GymRecord & { workplace: WorkplaceSettings }) | null {
   if (!gymId || isPlatformGym(gymId)) return null;
   const gym = findGymById(gymId);
-  return gym?.workplace?.enabled ? (gym as GymRecord & { workplace: WorkplaceSettings }) : null;
+  return gym?.workplaceAllowed && gym.workplace?.enabled ? (gym as GymRecord & { workplace: WorkplaceSettings }) : null;
 }
 
 function recordFor(userId: string, gymId: string): WorkplaceMemberRecord | undefined {

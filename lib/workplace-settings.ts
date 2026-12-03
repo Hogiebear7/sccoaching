@@ -30,7 +30,7 @@ export function paymentsNotReady(gymId: string): string | null {
 
 export function saveWorkplaceSettings(gymId: string | null, input: unknown, now = new Date()): { ok: true; message: string } | { ok: false; status: number; message: string } {
   const gym = gymId && !isPlatformGym(gymId) ? findGymById(gymId) : undefined;
-  if (!gym) return { ok: false, status: 404, message: "Workplace sign-ups aren't available for this gym." };
+  if (!gym?.workplaceAllowed) return { ok: false, status: 404, message: "Workplace sign-ups aren't available for this gym." };
   const checked = checkWorkplaceSettings(input, () => randomUUID());
   if (!checked.ok) return { ok: false, status: 400, message: checked.message };
   const next = checked.value;
@@ -65,7 +65,7 @@ export function saveWorkplaceSettings(gymId: string | null, input: unknown, now 
 export function checkPriceAudience(gymId: string | null, audience: unknown): { ok: true; value: string | null } | { ok: false; message: string } {
   if (audience === null || audience === "") return { ok: true, value: null };
   const gym = gymId && !isPlatformGym(gymId) ? findGymById(gymId) : undefined;
-  const question = gym?.workplace ? priceQuestion(gym.workplace) : null;
+  const question = gym?.workplaceAllowed && gym.workplace ? priceQuestion(gym.workplace) : null;
   if (typeof audience !== "string" || !question?.options.includes(audience)) return { ok: false, message: "Choose who this price is for from the list." };
   return { ok: true, value: audience };
 }

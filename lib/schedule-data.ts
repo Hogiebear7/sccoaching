@@ -36,6 +36,7 @@ export interface ScheduleClass {
   /** The room, or (only once booked) the online link. */
   location: string | null;
   isOnline: boolean;
+  colour: string | null;
   bookedCount: number;
   isBookedByMe: boolean;
   isWaitlistedByMe: boolean;
@@ -59,6 +60,7 @@ export interface ScheduleUpcomingBooking {
   description: string | null;
   /** The room or the online link: these are the member's own bookings. */
   location: string | null;
+  colour: string | null;
 }
 
 // Past bookings carry the same shape as upcoming ones — `attended` only
@@ -109,6 +111,7 @@ export function getScheduleData(userId: string | undefined): ScheduleData | null
       attended: b.attended,
       description: b.description,
       location: b.location,
+      colour: b.colour,
     }));
 
   const pastBookings: SchedulePastBooking[] = resolvedBookings
@@ -125,6 +128,7 @@ export function getScheduleData(userId: string | undefined): ScheduleData | null
       attended: b.attended,
       description: b.description,
       location: b.location,
+      colour: b.colour,
     }));
 
   // Only classes in the viewer's own gym are listed. Ownership is class ->
@@ -173,6 +177,7 @@ export function getScheduleData(userId: string | undefined): ScheduleData | null
         imageAlt: classRecord.imageAlt ?? null,
         description: classRecord.description ?? null,
         ...placeForViewer(classRecord.location, isBookedByMe),
+        colour: classRecord.colour ?? null,
         bookedCount,
         isBookedByMe,
         isWaitlistedByMe,

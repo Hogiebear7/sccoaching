@@ -15,11 +15,11 @@ export const dynamic = "force-dynamic";
 export default async function StaffWorkplacePage() {
   const me = await requireStaffPage("classes.manage");
   const gym = me.gymId && !isPlatformGym(me.gymId) ? findGymById(me.gymId) : undefined;
-  if (!gym) {
+  if (!gym?.workplaceAllowed) {
     return (
       <div className="max-w-xl space-y-3">
         <h1 className="text-xl font-semibold text-foreground">Workplace sign-ups</h1>
-        <p className="text-sm text-muted-foreground">This is for other gyms set up on the platform, such as a company&apos;s own staff gym.</p>
+        <p className="text-sm text-muted-foreground">This isn&apos;t switched on for your gym. It is for gyms such as a company&apos;s own staff gym: contact S&amp;C Performance Coaching to ask for it.</p>
       </div>
     );
   }

@@ -143,7 +143,7 @@ beforeAll(async () => {
   wp = await import("@/lib/workplace");
   report = await import("@/lib/workplace-report");
   for (const [id, account] of [["work", "acct_work"], ["other", "acct_other"]]) {
-    db.createGym({ id, slug: id, name: id === "work" ? "Works Gym" : "Other", tagline: null, description: null, ownerUserId: "", contactEmail: `${id}@x.test`, contactPhone: null, addressLine: "x", latitude: 0, longitude: 0, status: "active", stripeConnect: { accountId: account, cardPaymentsActive: true, startedAt: NOW, checkedAt: NOW }, createdAt: NOW, updatedAt: NOW });
+    db.createGym({ id, slug: id, name: id === "work" ? "Works Gym" : "Other", tagline: null, description: null, ownerUserId: "", contactEmail: `${id}@x.test`, contactPhone: null, addressLine: "x", latitude: 0, longitude: 0, status: "active", workplaceAllowed: id === "work", stripeConnect: { accountId: account, cardPaymentsActive: true, startedAt: NOW, checkedAt: NOW }, createdAt: NOW, updatedAt: NOW });
   }
   ids.admin = person("admin@work.test", "Wanda Admin", "admin", "work");
   ids.coach = person("coach@work.test", "Colm Coach", "coach", "work");
@@ -354,5 +354,29 @@ describe("the spreadsheet and email", () => {
     expect(wp.memberWorkplaceView(db.findUserById(ids.dan)!)).toBeNull();
     expect((await post(CHECKOUT, ids.dan, { billingOptionId: "opt-staff" })).status).toBe(404);
     expect((await post(CHECKOUT, ids.dan, { billingOptionId: "opt-day" })).status).toBe(200);
+  });
+});
+
+describe("unlocking", () => {
+  it("can't be switched on for a gym the platform has not unlocked, and locking stops it without losing anything", async () => {
+    expect((await post(SETTINGS, ids.otherCoach, settings())).status).not.toBe(200);
+    expect(wp.workplaceUnlocked("other")).toBe(false);
+    const before = db.findGymById("work")!;
+    const work = { ...before, workplace: { ...before.workplace!, enabled: true } };
+    db.saveGym({ ...work, workplaceAllowed: false });
+    expect(wp.workplaceGym("work")).toBeNull();
+    db.saveGym({ ...work, workplaceAllowed: true });
+    expect(wp.workplaceGym("work")?.workplace.questions).toEqual(work.workplace?.questions);
+  });
+
+  it("is unlocked only by the platform operator", async () => {
+    const operator = db.createUserWithRole("operator@platform.test", "hash", "platform_operator", null).id;
+    const { POST } = await import("@/app/api/staff/gyms/[gymId]/workplace/route");
+    const call = (userId: string, gymId: string) => POST(new NextRequest("http://localhost/api", { method: "POST", headers: { "Content-Type": "application/json", Cookie: `session=${signSession({ userId }, MEMBER_SESSION_LIFETIME_MS)}` }, body: JSON.stringify({ allowed: true }) }), { params: Promise.resolve({ gymId }) });
+    expect((await call(ids.admin, "other")).status).toBe(403);
+    expect(db.findGymById("other")?.workplaceAllowed).toBe(false);
+    expect((await call(operator, "other")).status).toBe(200);
+    expect(db.findGymById("other")?.workplaceAllowed).toBe(true);
+    expect(wp.workplaceGym("other")).toBeNull();
   });
 });

@@ -151,6 +151,8 @@ export interface GymRecord {
   acceptingNewEnquiries?: boolean;
   /** The gym's own Stripe account, made from "Connect Stripe" (lib/gym-stripe.ts). cardPaymentsActive is what Stripe last said. */
   stripeConnect?: { accountId: string; cardPaymentsActive: boolean; startedAt: string; checkedAt: string | null };
+  /** Set by the platform operator only: this gym may use workplace sign-ups. Absent = locked. */
+  workplaceAllowed?: boolean;
   /** Workplace sign-up questions, inductions and the starter spreadsheet (lib/workplace.ts). Absent or off = ordinary sign-up. */
   workplace?: WorkplaceSettings;
   /** Platform billing for this tenant. Set only by a platform operator; see lib/tenant-billing.ts. */

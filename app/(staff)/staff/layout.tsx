@@ -35,7 +35,7 @@ interface StaffNavItem {
   hint: string;
   /** Shown only to S&C's own staff and the platform operator (platform-wide things). */
   platformOnly?: boolean;
-  /** Only for gyms other than S&C (lib/workplace.ts). */
+  /** Only for gyms the platform operator has unlocked it for (lib/workplace.ts). */
   workplace?: boolean;
 }
 
@@ -44,8 +44,7 @@ interface StaffNavSection {
   items: StaffNavItem[];
 }
 
-import { isPlatformGym } from "@/lib/gym-payments";
-import { workplaceGym } from "@/lib/workplace";
+import { workplaceGym, workplaceUnlocked } from "@/lib/workplace";
 
 const navSections: StaffNavSection[] = [
   // Grouped by what an owner is doing: the day to day (top), the people and classes, money and what you sell, the numbers, then settings and things to review.
@@ -130,7 +129,7 @@ export default async function StaffLayout({ children }: { children: ReactNode })
       items: section.items
         // Workplace sign-ups: another gym's admins can always find it to switch it on; its coaches only once it is on.
         .filter((item) => can(user.role, item.capability) && (!item.platformOnly || isPlatformLevelStaff(user)))
-        .filter((item) => !item.workplace || (!isPlatformGym(user.gymId) && (can(user.role, "catalog.manage") || !!workplaceGym(user.gymId))))
+        .filter((item) => !item.workplace || (workplaceUnlocked(user.gymId) && (can(user.role, "catalog.manage") || !!workplaceGym(user.gymId))))
         .map(({ label, href, icon, hint }) => ({ label, href, icon, hint })),
     }))
     .filter((section) => section.items.length > 0);

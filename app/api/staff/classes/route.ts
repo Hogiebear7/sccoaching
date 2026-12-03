@@ -13,7 +13,7 @@ import {
   type ClassRecord,
   type ClassSeriesRecord,
 } from "@/lib/db";
-import { resolveDescriptionInput, resolvePlaceInput } from "@/lib/class-details";
+import { resolveColourInput, resolveDescriptionInput, resolvePlaceInput } from "@/lib/class-details";
 import { generateOccurrencesForSeries } from "@/lib/class-series";
 import { sameGym, sameGymAsStaff } from "@/lib/gym-scope";
 import { resolveCoverAltInput, resolveCoverImageInput } from "@/lib/image-upload";
@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { id, title, category, date, startTime, durationMins, capacity, repeat, weekdays, repeatEndDate, imageUrl, imageAlt, description, location } =
+  const { id, title, category, date, startTime, durationMins, capacity, repeat, weekdays, repeatEndDate, imageUrl, imageAlt, description, location, colour } =
     (body ?? {}) as Record<string, unknown>;
 
   if (typeof title !== "string" || !title.trim()) {
@@ -165,6 +165,9 @@ export async function POST(request: NextRequest) {
   const place = resolvePlaceInput(location);
   if (!place.ok) return NextResponse.json({ success: false, message: place.message }, { status: 400 });
 
+  const tint = resolveColourInput(colour);
+  if (!tint.ok) return NextResponse.json({ success: false, message: tint.message }, { status: 400 });
+
   const existingClass = typeof id === "string" && id.trim() ? findClassById(id) : undefined;
   const now = new Date().toISOString();
 
@@ -210,6 +213,7 @@ export async function POST(request: NextRequest) {
       imageAlt: coverAlt.value === undefined ? existingClass.imageAlt ?? null : coverAlt.value,
       description: about.value === undefined ? existingClass.description ?? null : about.value,
       location: place.value === undefined ? existingClass.location ?? null : place.value,
+      colour: tint.value === undefined ? existingClass.colour ?? null : tint.value,
       updatedAt: now,
     };
     saveClass(classRecord);
@@ -249,6 +253,7 @@ export async function POST(request: NextRequest) {
       imageAlt: coverAlt.value ?? null,
       description: about.value ?? null,
       location: place.value ?? null,
+      colour: tint.value ?? null,
       createdAt: now,
       updatedAt: now,
     };

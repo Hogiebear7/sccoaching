@@ -4,11 +4,13 @@ import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
 import type { ClassCategoryRecord } from "@/lib/db";
+import { classTint } from "@/lib/class-details";
 import { classCategoryLabel } from "@/lib/scheduling-status";
 
 export type CalendarClass = {
   id: string;
   title: string;
+  colour?: string | null;
   category: string;
   date: string; // YYYY-MM-DD
   startTime: string;
@@ -198,7 +200,7 @@ export function ClassesCalendar({
         ) : (
           <div className="mt-3 space-y-2">
             {selectedClasses.map((c) => (
-              <div key={c.id} className="well flex flex-col gap-3 p-3 sm:flex-row sm:items-start sm:justify-between">
+              <div key={c.id} className="well flex flex-col gap-3 p-3 sm:flex-row sm:items-start sm:justify-between" style={classTint(c.colour)}>
                 <div>
                   <p className="text-sm font-medium">{c.title}</p>
                   <p className="text-xs text-muted-foreground">

@@ -28,6 +28,8 @@ export default async function StaffTenantsPage() {
         payUrl: g.platformBilling?.payUrl ?? "",
         stripeCustomerId: g.platformBilling?.stripeCustomerId ?? "",
         billed: !!g.platformBilling,
+        workplaceAllowed: g.workplaceAllowed === true,
+        workplaceOn: !!g.workplace?.enabled,
         refundUntil: refundableUntil(g.platformBilling?.firstPaidAt),
       };
     });

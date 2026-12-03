@@ -1,6 +1,7 @@
 "use client";
 
 import { ClassPlace } from "@/components/ClassPlace";
+import { classTint } from "@/lib/class-details";
 import { formatFriendlyClassDate } from "@/lib/dates";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -238,6 +239,7 @@ export function ScheduleView({
       <article
         key={classRecord.id}
         className="surface-card relative overflow-hidden transition-colors duration-200 hover:border-white/[0.18]"
+        style={classTint(classRecord.colour)}
       >
         <div className="flex items-stretch gap-0">
           {/* Image-forward accent rail with the time overlaid */}

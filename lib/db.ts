@@ -836,6 +836,8 @@ export interface ClassRecord {
   description?: string | null;
   /** Optional room name, or the Teams/Zoom (etc.) link of an online class. See lib/class-details. */
   location?: string | null;
+  /** Optional colour (#rrggbb), shown as a faint tint on the class box. */
+  colour?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -871,9 +873,10 @@ export interface ClassSeriesRecord {
   imageUrl?: string | null;
   /** Optional cover alt text propagated to generated occurrences. */
   imageAlt?: string | null;
-  /** Optional description and room/online link, propagated to generated occurrences. */
+  /** Optional description, room/online link and colour, propagated to generated occurrences. */
   description?: string | null;
   location?: string | null;
+  colour?: string | null;
   createdAt: string;
   updatedAt: string;
 }

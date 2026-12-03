@@ -46,7 +46,7 @@ const h = vi.hoisted(() => ({
   findExercises: vi.fn(),
   ensureSeriesOccurrences: vi.fn(),
 }));
-vi.mock("@/lib/db", () => h);
+vi.mock("@/lib/db", () => ({ ...h, findGymById: () => undefined }));
 vi.mock("@/lib/class-series", () => ({ ensureSeriesOccurrences: h.ensureSeriesOccurrences }));
 vi.mock("@/app/(staff)/staff/classes/ClassesView", () => ({ ClassesView: () => null }));
 vi.mock("@/app/(staff)/staff/classes/[classId]/workout/ClassWorkoutView", () => ({ ClassWorkoutView: () => null }));

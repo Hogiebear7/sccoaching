@@ -50,3 +50,32 @@ export function placeForViewer(place: string | null | undefined, booked: boolean
   if (link) return { location: booked ? link : null, isOnline: true };
   return { location: place?.trim() || null, isOnline: false };
 }
+
+// ── Colour ──
+// An optional colour per class so a busy timetable doesn't blend together. Only ever shown as a faint tint and border, so any colour stays readable.
+
+export const CLASS_COLOURS = [
+  { name: "Blue", value: "#3b82f6" },
+  { name: "Teal", value: "#14b8a6" },
+  { name: "Green", value: "#22c55e" },
+  { name: "Gold", value: "#eab308" },
+  { name: "Orange", value: "#f97316" },
+  { name: "Red", value: "#ef4444" },
+  { name: "Pink", value: "#ec4899" },
+  { name: "Purple", value: "#8b5cf6" },
+];
+
+const HEX = /^#[0-9a-f]{6}$/i;
+
+export function resolveColourInput(input: unknown): Field {
+  if (input === undefined) return { ok: true, value: undefined };
+  if (input === null || input === "") return { ok: true, value: null };
+  if (typeof input !== "string" || !HEX.test(input.trim())) return { ok: false, message: "That colour isn't valid." };
+  return { ok: true, value: input.trim().toLowerCase() };
+}
+
+/** Inline style for a class box. Undefined when the class has no colour. */
+export function classTint(colour: string | null | undefined): { borderColor: string; borderStyle: "solid"; borderWidth: number; backgroundImage: string } | undefined {
+  if (!colour || !HEX.test(colour)) return undefined;
+  return { borderColor: `${colour}8c`, borderStyle: "solid", borderWidth: 1, backgroundImage: `linear-gradient(${colour}24, ${colour}24)` };
+}

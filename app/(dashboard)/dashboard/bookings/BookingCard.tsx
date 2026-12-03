@@ -1,4 +1,5 @@
 import { ClassPlace } from "@/components/ClassPlace";
+import { classTint } from "@/lib/class-details";
 import { formatFriendlyClassDate } from "@/lib/dates";
 import type { ResolvedBooking } from "@/lib/bookings";
 import { StatusBadge } from "@/components/member/ListGroup";
@@ -33,7 +34,7 @@ export function BookingCard({
   onCancel?: () => void;
 }) {
   return (
-    <div className={hero ? "surface-card surface-card--accent overflow-hidden" : "surface-card overflow-hidden"}>
+    <div className={hero ? "surface-card surface-card--accent overflow-hidden" : "surface-card overflow-hidden"} style={classTint(booking.colour)}>
       <div className="flex items-stretch">
         <div
           className={`flex shrink-0 flex-col items-center justify-center border-r border-white/[0.06] bg-[var(--bg-0)] px-2 py-4 ${

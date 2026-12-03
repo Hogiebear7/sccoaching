@@ -3,7 +3,8 @@
 import Link from "next/link";
 
 import { ClassPlace } from "@/components/ClassPlace";
-import { MAX_DESCRIPTION, MAX_PLACE } from "@/lib/class-details";
+import { ClassColourPicker } from "@/components/ClassColourPicker";
+import { classTint, MAX_DESCRIPTION, MAX_PLACE } from "@/lib/class-details";
 import { ClassMemberBrief } from "@/components/staff/ClassMemberBrief";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -58,6 +59,7 @@ type ClassFormValues = {
   imageAlt: string;
   description: string;
   location: string;
+  colour: string;
 };
 
 type FormErrors = Partial<Record<keyof ClassFormValues, string>>;
@@ -87,6 +89,7 @@ function emptyFormValues(defaultCategory = "general"): ClassFormValues {
     imageAlt: "",
     description: "",
     location: "",
+    colour: "",
   };
 }
 
@@ -113,6 +116,7 @@ function toFormValues(classRecord: ClassRecord): ClassFormValues {
     imageAlt: classRecord.imageAlt ?? "",
     description: classRecord.description ?? "",
     location: classRecord.location ?? "",
+    colour: classRecord.colour ?? "",
   };
 }
 
@@ -123,7 +127,9 @@ export function ClassesView({
   series,
   coaches,
   members,
+  gymColour,
 }: {
+  gymColour?: string | null;
   members: { userId: string; label: string }[];
   classes: ClassWithRoster[];
   categories: ClassCategoryRecord[];
@@ -827,6 +833,10 @@ export function ClassesView({
             </FormField>
           </div>
 
+          <div className="md:col-span-2">
+            <ClassColourPicker value={values.colour} gymColour={gymColour} onChange={(colour) => setValues((prev) => ({ ...prev, colour }))} />
+          </div>
+
           {!isEditing ? (
             <FormField label="Repeat" error={undefined}>
               <select
@@ -1003,7 +1013,7 @@ export function ClassesView({
                     </button>
                   </div>
                 )}
-                {editSeriesId === sr.id ? <SeriesEditPanel series={sr} onClose={() => setEditSeriesId(null)} /> : null}
+                {editSeriesId === sr.id ? <SeriesEditPanel series={sr} gymColour={gymColour} onClose={() => setEditSeriesId(null)} /> : null}
               </div>
             ))}
           </div>
@@ -1040,6 +1050,7 @@ export function ClassesView({
           classes={classes.map((c) => ({
             id: c.id,
             title: c.title,
+            colour: c.colour,
             category: c.category,
             date: c.date,
             startTime: c.startTime,
@@ -1189,7 +1200,7 @@ export function ClassesView({
 
   function renderClassCard(classRecord: ClassWithRoster, canDelete: boolean) {
     return (
-      <div key={classRecord.id} className="well p-4">
+      <div key={classRecord.id} className="well p-4" style={classTint(classRecord.colour)}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p className="text-xs text-muted-foreground">

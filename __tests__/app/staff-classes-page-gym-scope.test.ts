@@ -36,6 +36,7 @@ const h = vi.hoisted(() => ({
   ensureSeriesOccurrences: vi.fn(),
 }));
 vi.mock("@/lib/db", () => ({
+  findGymById: () => undefined,
   findUserById: h.findUserById,
   findClasses: h.findClasses,
   findClassSeries: h.findClassSeries,
