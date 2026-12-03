@@ -22,6 +22,7 @@ import { isAiConfigured } from "@/lib/ai";
 import { getResolvedNutritionTarget } from "@/lib/nutrition-target-data";
 import { verifySession } from "@/lib/session";
 import { NutritionView } from "./NutritionView";
+import { aiLockCopy } from "@/lib/ai-lock-copy";
 import { hasAccess } from "@/lib/member-access";
 import { resolveMemberAccessForUser } from "@/lib/membership-entitlement";
 
@@ -120,6 +121,7 @@ export default async function NutritionPage() {
     <NutritionView
       resolvedTarget={resolvedTarget}
       targetsLocked={targetsLocked}
+      aiCoachLock={hasAccess(resolveMemberAccessForUser(user.id), "aiNutritionCoachChat") ? null : aiLockCopy()}
       bodyWeightKg={resolveCurrentWeightKg(
         profile.currentWeightKg,
         findBodyWeightLogsByUserId(user.id)

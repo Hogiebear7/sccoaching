@@ -36,6 +36,7 @@ import { IconBadge } from "@/components/graphics/IconBadge";
 import { IconSelect } from "@/components/ui/IconSelect";
 import { NutrientFunctionIcon, type NutrientFunction } from "@/components/graphics/NutrientFunctionIcon";
 import { NutritionAiCoach } from "./NutritionAiCoach";
+import { LockedFeature } from "@/components/member/LockedFeature";
 import { ScreenHeader } from "@/components/member/ScreenHeader";
 
 const EXERTION_OPTIONS: Exertion[] = ["low", "medium", "high", "match"];
@@ -261,6 +262,7 @@ function Segmented<T extends string | number>({
 export function NutritionView({
   resolvedTarget,
   targetsLocked = false,
+  aiCoachLock = null,
   bodyWeightKg,
   goalBias,
   primaryGoal,
@@ -281,6 +283,8 @@ export function NutritionView({
   resolvedTarget: ResolvedNutritionTarget | null;
   /** The member has no App Subscription: the target is part of it, so none is shown. */
   targetsLocked?: boolean;
+  /** Set when this member's plan has no AI nutrition coach. */
+  aiCoachLock?: { body: string; membershipLink: boolean } | null;
   bodyWeightKg: number | null;
   goalBias: WeightGoalBias;
   primaryGoal: string;
@@ -788,6 +792,9 @@ export function NutritionView({
 
       {/* AI Nutrition Coach — a premium layer on top of the tab, not a
           separate chatbot: same page, same targets, opens in place. */}
+      {aiCoachLock ? (
+        <LockedFeature title="Nutrition Coach is locked on your plan" body={aiCoachLock.body} membershipLink={aiCoachLock.membershipLink} />
+      ) : (
       <NutritionAiCoach
         initialMessages={initialAiNutritionMessages}
         configured={aiNutritionCoachConfigured}
@@ -800,6 +807,7 @@ export function NutritionView({
         onPrefillConsumed={() => setAiCoachPrefill(null)}
         onTargetApplied={refetchTarget}
       />
+      )}
 
       {/* Sports Performance Drink — a secondary tool for training/match
           days, deliberately a notch behind the daily fuel hero: everyone
@@ -1020,6 +1028,7 @@ export function NutritionView({
               <p className="mt-2.5 text-xs leading-relaxed text-[var(--warning)]">{plan.extra}</p>
             ) : null}
 
+            {aiCoachLock ? null : (
             <button
               type="button"
               onClick={() => {
@@ -1033,6 +1042,7 @@ export function NutritionView({
                 <path d="M9 18l6-6-6-6" />
               </svg>
             </button>
+            )}
           </div>
 
           {/* Ingredient benefits — collapsible, pure reference content */}

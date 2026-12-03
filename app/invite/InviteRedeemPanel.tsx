@@ -71,15 +71,15 @@ export function InviteRedeemPanel({ token }: { token: string }) {
     return (
       <div className="space-y-4">
         <p className="text-sm text-zinc-400">
-          Sign in or create an account with the email this invite was sent to, then come back to
-          this same link — your access will apply automatically.
+          New here? Create your account with the email this invite was sent to and you&apos;ll join
+          the gym straight away. Already have an account? Sign in, then open this link again.
         </p>
         <div className="flex flex-col gap-3 sm:flex-row">
           <Link href="/login" className="flex-1 btn-primary px-5 py-2.5 text-center">
             Sign in
           </Link>
           <Link
-            href="/signup"
+            href={`/signup?invite=${encodeURIComponent(token)}`}
             className="flex-1 rounded-xl border border-zinc-700 px-5 py-2.5 text-center text-sm font-medium text-zinc-200 transition hover:bg-white/[0.04]"
           >
             Create account

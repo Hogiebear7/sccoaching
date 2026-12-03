@@ -723,10 +723,10 @@ export function inviteEmail(opts: InviteEmailOpts): {
       ${gym} has invited you to join on the S&amp;C app, with ${tierLabel} access.
     </p>
     <ol style="margin:0 0 16px;padding-left:20px;font-size:14px;color:#a1a1aa;line-height:1.7;">
-      <li>Get the app (links below).</li>
-      <li>Open it and create your account with <strong>this email address</strong>, or sign in if you already have one.</li>
-      <li>Tap the button below to apply your access. This link expires in 7 days and can only be used once.</li>
+      <li>Tap the button below and create your account with <strong>this email address</strong>, or sign in if you already have one.</li>
+      <li>Get the app (links below) and sign in with the same details.</li>
     </ol>
+    <p style="margin:0 0 16px;font-size:14px;color:#a1a1aa;">Please use the button first, so your account is with the right gym. This link expires in 7 days and can only be used once.</p>
     ${ctaButton("Accept invite →", actionUrl)}
     <p style="margin:24px 0 8px;font-size:12px;color:#71717a;">Get the app:</p>
     <p style="margin:0;">
@@ -738,12 +738,11 @@ export function inviteEmail(opts: InviteEmailOpts): {
   const text = [
     `${gymName} has invited you to join on the S&C app, with ${tierLabel} access.`,
     ``,
-    `1. Get the app:`,
+    `1. Open this link first, and create your account with this email address (or sign in if you already have one). It expires in 7 days and can only be used once:`,
+    `   ${actionUrl}`,
+    `2. Get the app and sign in with the same details:`,
     `   App Store: ${appStoreUrl}`,
     `   Google Play: ${playStoreUrl}`,
-    `2. Open it and create your account with this email address, or sign in if you already have one.`,
-    `3. Open this link to apply your access. It expires in 7 days and can only be used once:`,
-    `   ${actionUrl}`,
     ``,
     `— ${gymName}`,
   ].join("\n");

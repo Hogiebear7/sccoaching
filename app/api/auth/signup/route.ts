@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { checkClientRateLimit } from "@/lib/client-ip";
 import { createUserWithRole, findUserByEmail, saveProfile, saveCycleSettings, saveCyclePrivacy } from "@/lib/db";
 import { redeemInviteForUser, resolveInviteGymId } from "@/lib/invites";
+import { gymForSignupCode } from "@/lib/signup-gym";
 import { hashPassword, validatePasswordStrength } from "@/lib/password";
 import { MEMBER_SESSION_LIFETIME_MS, signSession } from "@/lib/session";
 import {
@@ -79,6 +80,7 @@ export async function POST(request: Request) {
     shareExactDatesWithCoach,
     shareNotesWithCoach,
     inviteToken,
+    gymCode,
   } = (body ?? {}) as Record<string, unknown>;
 
   if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password.trim()) {
@@ -225,12 +227,19 @@ export async function POST(request: Request) {
     );
   }
 
+  // Without an invite, a gym code says which gym this is. A code that matches no gym is refused rather than quietly making an S&C account: the gym is set once and never moved.
+  const codeGiven = inviteResolution.kind === "none" && typeof gymCode === "string" && gymCode.trim() !== "";
+  const codeGym = codeGiven ? gymForSignupCode(gymCode) : null;
+  if (codeGiven && !codeGym) {
+    return NextResponse.json({ success: false, message: "No gym matches that gym code. Check it and try again." }, { status: 400 });
+  }
+
   const passwordHash = hashPassword(password);
   const user = createUserWithRole(
     email,
     passwordHash,
     "member",
-    inviteResolution.kind === "valid" ? inviteResolution.gymId : null
+    inviteResolution.kind === "valid" ? inviteResolution.gymId : (codeGym?.gymId ?? null)
   );
 
   const cycleEligible = isFemaleGender(genderValue);
