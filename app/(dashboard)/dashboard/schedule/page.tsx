@@ -20,6 +20,7 @@ import { purchasedPassBalance } from "@/lib/payments";
 import { getCancellationCutoffHours } from "@/lib/scheduling";
 import { remainingSessions } from "@/lib/scheduling-status";
 import { verifySession } from "@/lib/session";
+import { treatmentsOpen } from "@/lib/treatments";
 import { ScheduleView } from "./ScheduleView";
 
 export default async function DashboardSchedulePage() {
@@ -125,6 +126,7 @@ export default async function DashboardSchedulePage() {
 
   return (
     <ScheduleView
+      offersTreatments={user.role === "member" && treatmentsOpen(user.gymId)}
       classes={classes}
       categories={findClassCategories()}
       deletedLabels={findDeletedCategoryLabels()}

@@ -179,6 +179,7 @@ export const NAV_CAPABILITY: Record<string, Capability> = {
   "/staff/members": "members.view",
   "/staff/attendance": "members.view",
   "/staff/workplace": "classes.manage",
+  "/staff/treatments": "catalog.manage",
   "/staff/messages": "members.view",
   "/staff/catalog": "catalog.manage",
   "/staff/exercises": "exercises.manage",

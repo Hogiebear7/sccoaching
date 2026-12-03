@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import { getConfiguredStripeSecretKey } from "@/lib/app-config";
-import { hasPaymentEvent } from "@/lib/db";
+import { hasPaymentEvent, recordPaymentEvent } from "@/lib/db";
 import { connectWebhookSecret, findGymByStripeAccount, refreshGymStripe } from "@/lib/gym-stripe";
 import { verifyStripeSignatureWithSecret } from "@/lib/providers/stripe-webhook";
 import { applyStripeMemberEvent } from "@/lib/stripe-member-events";
+import { applyTreatmentStripeEvent } from "@/lib/treatments";
 
 // Events from gyms' OWN Stripe accounts (the "connected accounts" webhook in Stripe, with its own signing secret). This is what makes their
 // members' passes, memberships, renewals and cancellations happen by themselves. It keeps working when STRIPE_CONNECT_ENABLED is turned off,
@@ -43,5 +44,11 @@ export async function POST(request: NextRequest) {
   }
 
   if (hasPaymentEvent(event.id)) return ignored("Event already processed.");
+  // Treatment appointments (lib/treatments.ts) are paid on the same account and have their own rules.
+  const treatment = await applyTreatmentStripeEvent({ type: event.type, data: { object: event.data.object } }, { account: event.account, gymId: gym.id });
+  if (treatment) {
+    recordPaymentEvent({ key: event.id, provider: "stripe", type: event.type, entityId: typeof event.data.object.id === "string" ? event.data.object.id : null, receivedAt: new Date().toISOString(), ownerGym: { scope: "gym", gymId: gym.id } });
+    return ignored(treatment.message);
+  }
   return applyStripeMemberEvent({ id: event.id, type: event.type, created: typeof event.created === "number" ? event.created : undefined, data: { object: event.data.object } }, { account: event.account, gymId: gym.id });
 }

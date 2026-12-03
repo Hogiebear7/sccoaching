@@ -113,6 +113,8 @@ export const COLLECTION_SCOPE = {
   pendingCancellationCredits: user(),
   recoveryLogs: user(),
   waterLogs: user(),
+  treatments: gym("A workplace gym's treatments and provider details. Read and written by the gym's own id."),
+  treatmentBookings: user("userId", "An appointment, also stamped with gymId. A member reaches their own; gym staff only those of their own gym. A paid one is anonymised, not deleted."),
   workplaceMembers: user("userId", "A workplace gym's locked sign-up details. Staff reach one only after proving the member is in their own gym; the gym's list is read by its own gymId."),
   nutritionDayStatuses: user(),
   messages: user("memberId", "Thread belongs to the member; staff access is same-gym only."),

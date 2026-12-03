@@ -52,6 +52,7 @@ export function ScheduleView({
   noActiveMembership,
   upcomingBookings,
   cancellationCutoffHours,
+  offersTreatments = false,
 }: {
   classes: ScheduleClass[];
   categories: ClassCategoryRecord[];
@@ -60,6 +61,8 @@ export function ScheduleView({
   noActiveMembership: boolean;
   upcomingBookings: ResolvedBooking[];
   cancellationCutoffHours: number;
+  /** A workplace gym with treatments to book (lib/treatments.ts). */
+  offersTreatments?: boolean;
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<"browse" | "calendar" | "bookings">("browse");
@@ -397,6 +400,12 @@ export function ScheduleView({
           </>
         }
       />
+
+      {offersTreatments ? (
+        <Link href="/dashboard/treatments" className="surface-card flex min-h-12 items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-zinc-50">
+          Book a treatment <span aria-hidden="true">→</span>
+        </Link>
+      ) : null}
 
       {noActiveMembership && (
         <div className="flex items-start gap-2 rounded-lg border border-[var(--warning)]/25 bg-[var(--warning-weak)] p-3 text-sm text-[var(--warning)]">

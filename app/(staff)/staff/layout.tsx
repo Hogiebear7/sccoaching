@@ -62,6 +62,7 @@ const navSections: StaffNavSection[] = [
       { label: "Check-in", href: "/staff/checkin-poster", capability: NAV_CAPABILITY["/staff/checkin-poster"], icon: "attendance", hint: "Let members check in by scanning a code" },
       { label: "Members",    href: "/staff/members",    capability: NAV_CAPABILITY["/staff/members"], icon: "members", hint: "Every member, plans, access and invites" },
       { label: "Workplace sign-ups", href: "/staff/workplace", capability: NAV_CAPABILITY["/staff/workplace"], icon: "members", hint: "Inductions, starters and leavers", workplace: true },
+      { label: "Treatments", href: "/staff/treatments", capability: NAV_CAPABILITY["/staff/treatments"], icon: "members", hint: "Appointments, times and prices", workplace: true },
       { label: "Attendance", href: "/staff/attendance", capability: NAV_CAPABILITY["/staff/attendance"], icon: "attendance", hint: "Who came, who has gone quiet" },
       { label: "Workouts",   href: "/staff/workouts",   capability: NAV_CAPABILITY["/staff/workouts"], icon: "workouts", hint: "Workout templates" },
       // The standalone "Exercises" destination (hand-curated section list) still exists at /staff/exercises for staff who already know it's there, but it's no longer a first-class

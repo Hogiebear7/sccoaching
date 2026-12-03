@@ -153,6 +153,8 @@ export interface GymRecord {
   stripeConnect?: { accountId: string; cardPaymentsActive: boolean; startedAt: string; checkedAt: string | null };
   /** Set by the platform operator only: this gym may use workplace sign-ups. Absent = locked. */
   workplaceAllowed?: boolean;
+  /** The gym's cancellation rules for treatments (lib/treatments.ts). Absent = the defaults. */
+  treatmentSettings?: import("./treatments-shared").TreatmentSettings;
   /** Workplace sign-up questions, inductions and the starter spreadsheet (lib/workplace.ts). Absent or off = ordinary sign-up. */
   workplace?: WorkplaceSettings;
   /** Platform billing for this tenant. Set only by a platform operator; see lib/tenant-billing.ts. */

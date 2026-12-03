@@ -188,6 +188,57 @@ export async function createStripeCatalogCheckout(input: {
   );
 }
 
+// One appointment at a gym (lib/treatments.ts): paid once, on the gym's own account only, with no application fee. The page closes itself after
+// half an hour, as long as the time is held for.
+export async function createStripeTreatmentCheckout(input: {
+  amountCents: number;
+  productName: string;
+  bookingId: string;
+  customerEmail: string;
+  account: string;
+  expiresAt: number;
+}): Promise<StripeOk | StripeErr> {
+  const base = getAppBaseUrl();
+  return createCheckoutSession(
+    {
+      mode: "payment",
+      "line_items[0][quantity]": "1",
+      "line_items[0][price_data][currency]": getCurrency(),
+      "line_items[0][price_data][unit_amount]": String(input.amountCents),
+      "line_items[0][price_data][product_data][name]": input.productName,
+      client_reference_id: input.bookingId,
+      "metadata[treatment_booking_id]": input.bookingId,
+      "payment_intent_data[metadata][treatment_booking_id]": input.bookingId,
+      customer_email: input.customerEmail,
+      expires_at: String(input.expiresAt),
+      success_url: `${base}/dashboard/treatments?paid=pending`,
+      cancel_url: `${base}/dashboard/treatments?paid=cancelled`,
+    },
+    `treatment:${input.bookingId}`,
+    input.account
+  );
+}
+
+/** Gives the whole of one payment back, on the account it was paid into. Already refunded counts as done. */
+export async function refundStripePayment(paymentIntent: string, account: string, key: string): Promise<boolean> {
+  const secretKey = getSecretKey();
+  if (!secretKey) return false;
+  try {
+    const res = await fetch(`${STRIPE_API_BASE}/refunds`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${secretKey}`, "Content-Type": "application/x-www-form-urlencoded", "Idempotency-Key": key, ...onAccount(account) },
+      body: new URLSearchParams({ payment_intent: paymentIntent }).toString(),
+    });
+    if (res.ok) return true;
+    const body = (await res.json().catch(() => null)) as { error?: { code?: string } } | null;
+    if (body?.error?.code === "charge_already_refunded") return true;
+    console.warn(`[stripe] refund failed (${res.status})`);
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 // Pauses billing on a Stripe subscription (POST /v1/subscriptions/{id} with
 // pause_collection). behavior "void" means Stripe generates no invoices at
 // all for the paused period — nothing to reconcile when it resumes.

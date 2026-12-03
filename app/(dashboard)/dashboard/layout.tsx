@@ -12,6 +12,7 @@ import { PushServiceWorkerRegister } from "@/components/PushServiceWorkerRegiste
 import { NavLink } from "./nav-link";
 import { BottomNavBar } from "./bottom-nav";
 import { userInLockedGym } from "@/lib/tenant-lockout";
+import { treatmentsOpen } from "@/lib/treatments";
 import { redirect } from "next/navigation";
 
 type DashboardLayoutProps = {
@@ -67,7 +68,11 @@ export default async function DashboardLayout({
 
   const navGroups = [
     { title: "Training", items: trainingItems },
-    { title: "Club", items: CLUB_NAV_ITEMS },
+    {
+      title: "Club",
+      // Treatments: only at a workplace gym that offers them.
+      items: user?.role === "member" && treatmentsOpen(user.gymId) ? [CLUB_NAV_ITEMS[0], { label: "Treatments", href: "/dashboard/treatments" }, ...CLUB_NAV_ITEMS.slice(1)] : CLUB_NAV_ITEMS,
+    },
     { title: "Account", items: ACCOUNT_NAV_ITEMS },
   ];
 

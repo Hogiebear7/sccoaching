@@ -19,6 +19,7 @@ import { isStaffRole } from "@/lib/permissions";
 import { getConfiguredDataDir } from "@/lib/app-config";
 import { deletedOwnerId, MemberDeletionRefused } from "@/lib/member-deletion-guard";
 import type { WorkplaceMemberRecord } from "@/lib/workplace-shared";
+import type { TreatmentBookingRecord, TreatmentRecord } from "@/lib/treatments-shared";
 
 export type StoredUser = UserRecord & { passwordHash: string };
 
@@ -2436,6 +2437,9 @@ interface Database {
   waterLogs: WaterLogRecord[];
   /** Locked sign-up details of members of workplace gyms (lib/workplace.ts). Empty unless a gym has switched that on. */
   workplaceMembers: WorkplaceMemberRecord[];
+  /** Treatments at workplace gyms, and their appointments (lib/treatments.ts). */
+  treatments: TreatmentRecord[];
+  treatmentBookings: TreatmentBookingRecord[];
   messages: MessageRecord[];
   notifications: NotificationRecord[];
   waitlistEntries: WaitlistEntryRecord[];
@@ -2596,6 +2600,8 @@ function normalizeDatabase(raw: string | null): Database {
       recoveryLogs: [],
       waterLogs: [],
       workplaceMembers: [],
+      treatments: [],
+      treatmentBookings: [],
       messages: [],
       notifications: [],
       waitlistEntries: [],
@@ -2794,6 +2800,8 @@ function normalizeDatabase(raw: string | null): Database {
     recoveryLogs: (parsed.recoveryLogs ?? []).map(normalizeRecoveryScale),
     waterLogs: parsed.waterLogs ?? [],
     workplaceMembers: parsed.workplaceMembers ?? [],
+    treatments: parsed.treatments ?? [],
+    treatmentBookings: parsed.treatmentBookings ?? [],
     messages: (parsed.messages ?? []).map((m) => ({ ...m, readAt: m.readAt ?? null })),
     notifications: (parsed.notifications ?? []).map((n) => ({
       ...n,
@@ -3189,6 +3197,18 @@ export function deleteUserAndOwnedRecords(userId: string): Record<string, number
     workplace.chargeOn = null;
     summary.workplaceLeaversKept = 1;
   }
+
+  // Treatment appointments: a paid one is a money record, so it is kept under an id that no longer points at the account (and one still to come is
+  // cancelled; any refund already owed is still made). Unpaid ones go with the account.
+  const treatmentsBefore = db.treatmentBookings.length;
+  db.treatmentBookings = db.treatmentBookings.filter((b) => b.userId !== userId || !!b.paidAt);
+  for (const b of db.treatmentBookings) {
+    if (b.userId !== userId) continue;
+    b.userId = owner;
+    if (b.status !== "cancelled" && b.date >= anonymisedAt.slice(0, 10)) Object.assign(b, { status: "cancelled", cancelledAt: anonymisedAt, cancelledBy: "system" });
+    summary.treatmentBookingsKept = (summary.treatmentBookingsKept ?? 0) + 1;
+  }
+  if (db.treatmentBookings.length < treatmentsBefore) summary.treatmentBookings = treatmentsBefore - db.treatmentBookings.length;
 
   const before = db.users.length;
   db.users = db.users.filter((u) => u.id !== userId);
@@ -6404,6 +6424,8 @@ export function deleteUnpaidGymSetup(gymId: string): Record<string, number> | nu
   db.membershipPackages = count(db.membershipPackages, db.membershipPackages.filter((p) => !catIds.has(p.categoryId)), "packages");
   db.membershipCategories = count(db.membershipCategories, db.membershipCategories.filter((c) => c.gymId !== gymId), "membershipCategories");
   db.workplaceMembers = count(db.workplaceMembers, db.workplaceMembers.filter((w) => w.gymId !== gymId), "workplaceMembers");
+  db.treatments = count(db.treatments, db.treatments.filter((t) => t.gymId !== gymId), "treatments");
+  db.treatmentBookings = count(db.treatmentBookings, db.treatmentBookings.filter((b) => b.gymId !== gymId), "treatmentBookings");
   db.invites = count(db.invites, db.invites.filter((i) => !staffIds.includes(i.invitedByStaffId)), "invites");
   db.gyms = count(db.gyms, db.gyms.filter((g) => g.id !== gymId), "gyms");
   summary.staffAccounts = staffIds.length;
@@ -6696,4 +6718,62 @@ export function deleteWorkplaceMember(userId: string) {
   const db = readDb();
   db.workplaceMembers = db.workplaceMembers.filter((w) => w.userId !== userId);
   writeDb(db);
+}
+
+// ── Treatments (lib/treatments.ts) ───────────────────────────────────────
+
+export function findTreatment(id: string): TreatmentRecord | undefined {
+  return readDbShared().treatments.find((t) => t.id === id);
+}
+
+export function findTreatmentsByGym(gymId: string): TreatmentRecord[] {
+  return readDbShared().treatments.filter((t) => t.gymId === gymId);
+}
+
+export function saveTreatment(record: TreatmentRecord) {
+  const db = readDb();
+  const i = db.treatments.findIndex((t) => t.id === record.id);
+  if (i === -1) db.treatments.push(record);
+  else db.treatments[i] = record;
+  writeDb(db);
+}
+
+export function deleteTreatment(id: string) {
+  const db = readDb();
+  db.treatments = db.treatments.filter((t) => t.id !== id);
+  writeDb(db);
+}
+
+export function findTreatmentBooking(id: string): TreatmentBookingRecord | undefined {
+  return readDbShared().treatmentBookings.find((b) => b.id === id);
+}
+
+export function findTreatmentBookings(): readonly TreatmentBookingRecord[] {
+  return readDbShared().treatmentBookings;
+}
+
+export function findTreatmentBookingsByGym(gymId: string): TreatmentBookingRecord[] {
+  return readDbShared().treatmentBookings.filter((b) => b.gymId === gymId);
+}
+
+export function findTreatmentBookingsByUser(userId: string): TreatmentBookingRecord[] {
+  return readDbShared().treatmentBookings.filter((b) => b.userId === userId);
+}
+
+export function createTreatmentBooking(record: TreatmentBookingRecord) {
+  const db = readDb();
+  db.treatmentBookings.push(record);
+  writeDb(db);
+}
+
+/** Changes the booking as it is NOW, so nothing written during an await is lost. */
+export function updateTreatmentBooking(id: string, change: (current: TreatmentBookingRecord) => Partial<TreatmentBookingRecord> | null): TreatmentBookingRecord | undefined {
+  const db = readDb();
+  const i = db.treatmentBookings.findIndex((b) => b.id === id);
+  if (i === -1) return undefined;
+  const patch = change(db.treatmentBookings[i]);
+  if (!patch) return db.treatmentBookings[i];
+  db.treatmentBookings[i] = { ...db.treatmentBookings[i], ...patch };
+  writeDb(db);
+  return db.treatmentBookings[i];
 }
