@@ -1106,6 +1106,9 @@ export interface SubscriptionRecord {
   // member about a lapsed period, so it doesn't re-notify on every run.
   // Reset to null whenever a fresh period begins, alongside sessionsUsedThisPeriod.
   periodLapsedNotifiedAt: string | null;
+  /** The last thing Stripe said about a booked cancellation (see lib/booked-cancellation.ts). It only counts while subscriptionId is
+      still this row's providerSubscriptionId, so a new subscription never inherits it. */
+  bookedCancellation?: { subscriptionId: string; cancelling: boolean; endsAt: string | null; eventAt: number } | null;
   /** Immutable historical provenance — see MoneyRecordOwnerGym below (the
       same type, reused: this record predates any tenant concept exactly
       like the commerce records do — see docs/tenant-boundary-audit-2026-09.md

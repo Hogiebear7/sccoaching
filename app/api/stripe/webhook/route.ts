@@ -47,6 +47,7 @@ export async function POST(request: NextRequest) {
   const event = (payload ?? {}) as {
     id?: string;
     type?: string;
+    created?: number;
     account?: unknown;
     data?: { object?: Record<string, unknown> };
   };
@@ -66,5 +67,5 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true, message: "Connected account event ignored here." }, { status: 200 });
   }
 
-  return applyStripeMemberEvent({ id: event.id, type: event.type, data: { object: event.data.object } }, { account: null });
+  return applyStripeMemberEvent({ id: event.id, type: event.type, created: event.created, data: { object: event.data.object } }, { account: null });
 }

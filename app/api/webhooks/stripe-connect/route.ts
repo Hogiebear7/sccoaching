@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, message: "Invalid webhook signature." }, { status: 401 });
   }
 
-  let event: { id?: unknown; type?: unknown; account?: unknown; livemode?: unknown; data?: { object?: Record<string, unknown> } };
+  let event: { id?: unknown; type?: unknown; account?: unknown; livemode?: unknown; created?: unknown; data?: { object?: Record<string, unknown> } };
   try {
     event = JSON.parse(rawBody) ?? {};
   } catch {
@@ -43,5 +43,5 @@ export async function POST(request: NextRequest) {
   }
 
   if (hasPaymentEvent(event.id)) return ignored("Event already processed.");
-  return applyStripeMemberEvent({ id: event.id, type: event.type, data: { object: event.data.object } }, { account: event.account, gymId: gym.id });
+  return applyStripeMemberEvent({ id: event.id, type: event.type, created: typeof event.created === "number" ? event.created : undefined, data: { object: event.data.object } }, { account: event.account, gymId: gym.id });
 }

@@ -1,3 +1,4 @@
+import { bookedCancellation } from "@/lib/booked-cancellation";
 import { resolveSubscriptionEntitlement } from "@/lib/membership-entitlement";
 import { AGE_BRACKETS, AGE_BRACKET_LABEL, ageBracketForAge, ageFromDateOfBirth } from "@/lib/finance-shared";
 import { sameGym, staffAuthorizedForCatalogPackage } from "@/lib/gym-scope";
@@ -53,6 +54,7 @@ export default async function StaffMembersPage() {
       currentPlanName: isStaffRow ? null : (plan?.name ?? null),
       currentStatus: isStaffRow ? null : (sub?.status ?? null),
       currentPeriodEnd: isStaffRow ? null : (sub?.currentPeriodEnd ?? null),
+      cancellation: bookedCancellation(sub),
       currentRemainingSessions: isStaffRow ? null : (plan && sub ? remainingSessions(plan, sub) : null),
       // Staff rows are always listed; for members the group decides whether they show by default (lib/member-list-group.ts).
       membershipGroup: isStaffRow ? null : memberListGroup(sub, findMembershipPackageById),

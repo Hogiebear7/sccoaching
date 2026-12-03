@@ -214,6 +214,33 @@ describe("a gym member paying by card", () => {
     expect(db.findSubscriptionByUserId(ids.aMember)!.status).toBe("past_due");
   });
 
+  it("shows a cancellation booked on Stripe, and takes it away if it is undone, without touching access", async () => {
+    const { bookedCancellation } = await import("@/lib/booked-cancellation");
+    const row = () => db.findSubscriptionByUserId(ids.aMember)!;
+    const end = Math.floor(Date.now() / 1000) + 30 * 86_400;
+    const updated = (account: string, created: number, object: Record<string, unknown>) =>
+      webhook("connect", { type: "customer.subscription.updated", account, created, data: { object: { id: "sub_a", ...object } } });
+
+    await updated("acct_gym2", 100, { cancel_at_period_end: true, cancel_at: end });
+    expect(bookedCancellation(row())).toBeNull();
+
+    await updated("acct_gym1", 200, { cancel_at_period_end: true, cancel_at: end });
+    expect(bookedCancellation(row())).toEqual({ endsAt: new Date(end * 1000).toISOString() });
+    expect(row().status).toBe("past_due");
+
+    // A change Stripe made earlier but delivered late does not win.
+    await updated("acct_gym1", 150, { cancel_at_period_end: false, cancel_at: null });
+    expect(bookedCancellation(row())).not.toBeNull();
+
+    // With no date from Stripe, the paid-up date is shown. A new subscription never inherits the old one's cancellation.
+    await updated("acct_gym1", 300, { cancel_at_period_end: true });
+    expect(bookedCancellation(row())).toEqual({ endsAt: row().currentPeriodEnd });
+    expect(bookedCancellation({ ...row(), providerSubscriptionId: "sub_next" })).toBeNull();
+
+    await updated("acct_gym1", 400, { cancel_at_period_end: false, cancel_at: null });
+    expect(bookedCancellation(row())).toBeNull();
+  });
+
   it("manages their card on their gym's account", async () => {
     const res = await post(PORTAL, ids.aMember, {});
     expect(res.body.url).toBe("https://billing.stripe.com/p/x");

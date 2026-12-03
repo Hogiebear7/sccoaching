@@ -29,6 +29,8 @@ export type MemberRow = {
   currentPlanName: string | null;
   currentStatus: SubscriptionStatus | null;
   currentPeriodEnd: string | null;
+  /** Set when their card subscription has been cancelled and is running out. */
+  cancellation?: { endsAt: string | null } | null;
   currentRemainingSessions: number | null;
   /** Members only (null for staff rows): which list group they are in (lib/member-list-group.ts). */
   membershipGroup: "current" | "paused" | "past" | "none" | null;
@@ -703,7 +705,11 @@ function MemberCard({
               </span>
             ) : null}
 
-            {row.currentPeriodEnd ? (
+            {row.cancellation ? (
+              <span className="text-xs font-medium text-amber-300">
+                Cancelled{row.cancellation.endsAt ? `, ends ${formatMembershipDate(row.cancellation.endsAt)}` : ""}
+              </span>
+            ) : row.currentPeriodEnd ? (
               <span className="text-xs text-muted-foreground">
                 Period ends {formatMembershipDate(row.currentPeriodEnd)}
               </span>

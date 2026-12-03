@@ -61,6 +61,8 @@ interface MembershipInfo {
   statusIsActive: boolean;
   startedAt: string | null;
   renewsAt: string | null;
+  /** Cancelled and running out: renewsAt is then the day it ends. */
+  cancelled?: boolean;
 }
 
 // Settings — same IA-first standard as elsewhere, but this screen's own
@@ -450,7 +452,7 @@ export function SettingsView({
             <p className="text-sm font-medium text-zinc-100 tabular-nums">{formatDate(membership.startedAt)}</p>
           </div>
           <div className="flex items-center justify-between gap-4 px-5 py-4">
-            <p className="text-sm text-zinc-400">Renews on</p>
+            <p className="text-sm text-zinc-400">{membership.cancelled ? "Cancelled, ends on" : "Renews on"}</p>
             <p className="text-sm font-medium text-zinc-100 tabular-nums">{formatDate(membership.renewsAt)}</p>
           </div>
         </div>

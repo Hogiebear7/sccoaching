@@ -1,3 +1,4 @@
+import { bookedCancellation } from "@/lib/booked-cancellation";
 import { describeDigitalPlan } from "@/lib/digital-entitlement";
 import { resolveMemberAccessForUser, resolveSubscriptionEntitlement } from "@/lib/membership-entitlement";
 import { staffCanViewMemberData } from "@/lib/member-tier-wall";
@@ -301,6 +302,7 @@ export default async function StaffMemberDetailPage({
           currentProvider={subscription?.provider ?? null}
           currentUpdatedAt={subscription?.updatedAt ?? null}
           currentPeriodEnd={subscription?.currentPeriodEnd ?? null}
+          cancellation={bookedCancellation(subscription)}
           currentPausedUntil={subscription?.pausedUntil ?? null}
           passBalance={subscriptionPlan && subscription ? classPassBalance(subscriptionPlan, subscription) : null}
           purchasedPasses={purchasedPassBalance(user.id)}
