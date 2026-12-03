@@ -11,7 +11,10 @@ export function MessagesThread({
   currentUserRole,
   memberId,
   variant = "default",
+  readOnlyNote = null,
 }: {
+  /** When set, the messages can be read but not answered, and this says why. */
+  readOnlyNote?: string | null;
   messages: MessageRecord[];
   currentUserRole: "member" | "staff";
   memberId?: string;
@@ -164,6 +167,9 @@ export function MessagesThread({
         )}
       </div>
 
+      {readOnlyNote ? (
+        <p className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-sm text-zinc-300">{readOnlyNote}</p>
+      ) : (
       <form
         onSubmit={handleSubmit}
         className="rounded-xl border border-zinc-800 bg-zinc-900 p-4"
@@ -216,6 +222,7 @@ export function MessagesThread({
           </div>
         </div>
       </form>
+      )}
     </div>
   );
 }

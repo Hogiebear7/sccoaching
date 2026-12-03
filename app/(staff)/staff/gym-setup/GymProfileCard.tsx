@@ -15,6 +15,7 @@ export function GymProfileCard({ initial }: { initial: { tagline: string; descri
   const [contactPhone, setContactPhone] = useState(initial.contactPhone);
   const [eircode, setEircode] = useState(initial.eircode);
   const [copied, setCopied] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   const [hideEmail, setHideEmail] = useState(initial.hideContactEmail);
   const [hidePhone, setHidePhone] = useState(initial.hideContactPhone);
   const [saving, setSaving] = useState(false);
@@ -92,8 +93,17 @@ export function GymProfileCard({ initial }: { initial: { tagline: string; descri
           >
             {copied ? "Copied" : "Copy"}
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              void navigator.clipboard?.writeText(`${window.location.origin}/signup?gym=${initial.searchCode}`).then(() => { setLinkCopied(true); setTimeout(() => setLinkCopied(false), 2000); }).catch(() => undefined);
+            }}
+            className="rounded-md border border-white/15 px-3 py-1.5 text-xs font-semibold text-zinc-100"
+          >
+            {linkCopied ? "Link copied" : "Copy sign-up link"}
+          </button>
         </div>
-        <p className="mt-1 text-xs text-zinc-400">Anyone can type this code into the app (Find a gym) to find your gym straight away. Put it on your posters and social media. It never changes.</p>
+        <p className="mt-1 text-xs text-zinc-400">Anyone can type this code into the app (Find a gym) to find your gym straight away. Put it on your posters and social media. It never changes. New members should use your sign-up link, or choose &quot;Another gym&quot; and type this code when they create an account on the website.</p>
       </div>
       <button type="button" disabled={saving} onClick={() => void save()} className="btn-primary px-4 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-60">
         {saving ? "Saving…" : "Save details"}

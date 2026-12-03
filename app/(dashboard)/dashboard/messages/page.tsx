@@ -13,6 +13,9 @@ import { resolveBookingsForUser } from "@/lib/bookings";
 import { buildCoachingContext, type CoachingContextDisplay } from "@/lib/ai-context";
 import { ScreenHeader } from "@/components/member/ScreenHeader";
 import { isAiConfigured } from "@/lib/ai";
+import { aiLockCopy } from "@/lib/ai-lock-copy";
+import { hasAccess } from "@/lib/member-access";
+import { resolveMemberAccessForUser } from "@/lib/membership-entitlement";
 import { verifySession } from "@/lib/session";
 import { MessagesView } from "./MessagesView";
 
@@ -44,6 +47,8 @@ export default async function DashboardMessagesPage({
     );
   }
 
+  const access = resolveMemberAccessForUser(user.id);
+  const aiLock = hasAccess(access, "aiCoachChat") ? null : aiLockCopy();
   const aiMessages = findAiMessagesByUserId(user.id);
   const coachMessages = findMessagesByMemberId(user.id);
 
@@ -70,6 +75,8 @@ export default async function DashboardMessagesPage({
       />
 
       <MessagesView
+        aiLock={aiLock}
+        coachLocked={!hasAccess(access, "coachMessaging")}
         aiMessages={aiMessages}
         coachMessages={coachMessages}
         aiConfigured={isAiConfigured()}
