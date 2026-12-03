@@ -258,8 +258,9 @@ export function MembershipView({
                 </p>
               ) : null}
               <p className="mt-3 border-t border-white/[0.06] pt-3 text-[11px] text-muted-foreground">
-                Passes reset when your billing period renews
-                {subscriptionCurrentPeriodEnd ? ` on ${formatMembershipDate(subscriptionCurrentPeriodEnd)}` : ""}.
+                {cancellation
+                  ? `Use these passes before your membership ends${cancellation.endsAt ? ` on ${formatMembershipDate(cancellation.endsAt)}` : ""}.`
+                  : `Passes reset when your billing period renews${subscriptionCurrentPeriodEnd ? ` on ${formatMembershipDate(subscriptionCurrentPeriodEnd)}` : ""}.`}
               </p>
             </>
           )}
