@@ -83,7 +83,7 @@ export const ROUTE_SCOPE_MANIFEST: readonly RouteScopeEntry[] = [
   { route: "exercise-library/[slug]", scope: "self", lockoutEnforced: true },
   { route: "exercise-library/favorites", scope: "self", lockoutEnforced: true },
   { route: "exercise-library/names", scope: "self", lockoutEnforced: true },
-  { route: "gyms/lookup-code", scope: "public", note: "Anonymous, rate-limited: the website sign-up form asks which gym an 8-character code belongs to. Returns the name only." },
+  { route: "gyms/search", scope: "public", note: "Anonymous, rate-limited: the website sign-up form searches live gyms by name, address, Eircode or gym code. Returns name, address and gym code only." },
   { route: "gyms/signup", scope: "public", note: "Anonymous self-serve tenant creation; the new gym starts unapproved and only a platform operator can approve it." },
   { route: "invites/redeem", scope: "self-tenant-checked", evidence: ["sameGymAsStaff", "resolveInviteGymId"], lockoutEnforced: true },
   { route: "membership/billing-portal", scope: "self", note: "Opens Stripe's own card and cancellation page for the session member's subscription; S&C members only (lib/member-card.ts).", runtimeTenantContext: true, lockoutEnforced: true },

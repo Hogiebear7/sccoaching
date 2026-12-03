@@ -66,7 +66,7 @@ function getPasswordStrengthError(password: string): string | null {
 }
 
 const OWN_GYM_NAME = "S&C Performance Coaching";
-const CODE_RE = /^[0-9a-f]{8}$/i;
+type GymChoice = { code: string; name: string; area: string };
 
 export function SignupForm({
   invite = null,
@@ -74,20 +74,21 @@ export function SignupForm({
   linkProblem = null,
 }: {
   invite?: { token: string; gymName: string; email: string } | null;
-  linkedGym?: { code: string; name: string } | null;
+  linkedGym?: GymChoice | null;
   linkProblem?: string | null;
 }) {
   const router = useRouter();
   const startValues: SignupFormValues = invite ? { ...DEFAULT_SIGNUP_VALUES, email: invite.email } : DEFAULT_SIGNUP_VALUES;
   const [values, setValues] = useState<SignupFormValues>(startValues);
-  // Which gym: an invite fixes it; otherwise S&C or another gym by its code (a gym's own link fills the code in).
+  // Which gym: an invite fixes it; otherwise S&C, or another gym picked from a search (a gym's own link picks it).
   const [otherGym, setOtherGym] = useState(Boolean(linkedGym || linkProblem));
-  const [gymCode, setGymCode] = useState(linkedGym?.code ?? "");
-  const [gymFound, setGymFound] = useState<{ code: string; name: string | null } | null>(linkedGym ?? null);
+  const [pickedGym, setPickedGym] = useState<GymChoice | null>(linkedGym);
+  const [gymQuery, setGymQuery] = useState("");
+  const [gymResults, setGymResults] = useState<{ query: string; list: GymChoice[] } | null>(null);
   const [gymError, setGymError] = useState<string | null>(null);
-  const cleanCode = gymCode.replace(/[\s-]+/g, "").toLowerCase();
-  const foundName = gymFound?.code === cleanCode ? gymFound.name : undefined; // undefined: not looked up yet
-  const gymName = invite ? invite.gymName : otherGym ? (foundName ?? null) : OWN_GYM_NAME;
+  const query = gymQuery.trim();
+  const matches = gymResults && gymResults.query === query ? gymResults.list : null; // null: nothing to show yet
+  const gymName = invite ? invite.gymName : otherGym ? (pickedGym?.name ?? null) : OWN_GYM_NAME;
   const [errors, setErrors] = useState<FormErrors>({});
   const [step, setStep] = useState(0);
   const [formError, setFormError] = useState<string | null>(null);
@@ -141,22 +142,26 @@ export function SignupForm({
     };
   }, [values.email]);
 
-  // Look the gym up as the code is typed, so the person sees its name before going on.
+  // Search as the person types, after a short pause.
   useEffect(() => {
-    if (!otherGym || !CODE_RE.test(cleanCode) || gymFound?.code === cleanCode) return;
+    if (!otherGym || pickedGym || query.length < 2) return;
     const controller = new AbortController();
-    fetch(`/api/gyms/lookup-code?code=${cleanCode}`, { signal: controller.signal })
-      .then(async (res) => {
-        const data = await res.json().catch(() => null);
-        if (res.ok) setGymFound({ code: cleanCode, name: data?.data?.name ?? null });
-        else if (res.status === 404) setGymFound({ code: cleanCode, name: null });
-        else setGymError(data?.message ?? "Couldn't check that code. Please try again.");
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setGymError("Couldn't check that code. Please try again.");
-      });
-    return () => controller.abort();
-  }, [otherGym, cleanCode, gymFound]);
+    const timer = setTimeout(() => {
+      fetch(`/api/gyms/search?q=${encodeURIComponent(query)}`, { signal: controller.signal })
+        .then(async (res) => {
+          const data = await res.json().catch(() => null);
+          if (res.ok) setGymResults({ query, list: data?.data ?? [] });
+          else setGymError(data?.message ?? "Couldn't search just now. Please try again.");
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setGymError("Couldn't search just now. Please try again.");
+        });
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [otherGym, pickedGym, query]);
 
   const sportVisible = shouldShowSportPlayed(values);
   const cycleEligible = shouldShowCycleTracking(values);
@@ -342,14 +347,7 @@ export function SignupForm({
       }
     }
 
-    let gymProblem: string | null = null;
-    if (currentStep === 0 && !invite && otherGym && !foundName) {
-      gymProblem = !CODE_RE.test(cleanCode)
-        ? "Enter your gym's 8-character code, like 1a2b-3c4d."
-        : foundName === null
-          ? "No gym matches that code. Check it and try again."
-          : "Still checking that code. Try again in a moment.";
-    }
+    const gymProblem = currentStep === 0 && !invite && otherGym && !pickedGym ? "Search for your gym and pick it from the list." : null;
 
     setErrors(nextErrors);
     setGymError(gymProblem);
@@ -401,7 +399,7 @@ export function SignupForm({
       const res = await fetch("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, marketingOptIn, ...(invite ? { inviteToken: invite.token } : otherGym ? { gymCode: cleanCode } : {}) }),
+        body: JSON.stringify({ ...values, marketingOptIn, ...(invite ? { inviteToken: invite.token } : otherGym ? { gymCode: pickedGym?.code } : {}) }),
       });
 
       const data = await res.json().catch(() => null);
@@ -483,7 +481,7 @@ export function SignupForm({
                     <div className="grid gap-2">
                       {[
                         { other: false, label: OWN_GYM_NAME },
-                        { other: true, label: "Another gym (I have its gym code)" },
+                        { other: true, label: "Another gym" },
                       ].map((choice) => (
                         <label
                           key={choice.label}
@@ -504,28 +502,65 @@ export function SignupForm({
                       ))}
                     </div>
                   </fieldset>
-                  {otherGym ? (
-                    <AuthField label="Gym code" id="signup-gym-code" hint="Your gym gives you this. It looks like 1a2b-3c4d." error={gymError ?? (foundName === null ? "No gym matches that code. Check it and try again." : undefined)}>
-                      <input
-                        id="signup-gym-code"
-                        autoCapitalize="none"
-                        autoComplete="off"
-                        spellCheck={false}
-                        maxLength={12}
-                        value={gymCode}
-                        onChange={(e) => {
-                          setGymCode(e.target.value);
-                          setGymError(null);
+                  {otherGym && pickedGym ? (
+                    <div role="status" className="flex items-center justify-between gap-3 rounded-[3px] border border-primary/30 bg-primary/10 px-4 py-3">
+                      <p className="min-w-0 text-sm text-zinc-200">
+                        You&apos;re joining <strong>{pickedGym.name}</strong>
+                        <span className="block text-zinc-400">{pickedGym.area}</span>
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPickedGym(null);
+                          setGymQuery("");
                         }}
-                        {...fieldA11y("signup-gym-code", gymError ?? undefined, true)}
-                        className={inputClass(Boolean(gymError) || foundName === null)}
-                      />
-                      {foundName ? (
-                        <p role="status" className="mt-2 text-sm text-zinc-200">
-                          You&apos;re joining <strong>{foundName}</strong>.
-                        </p>
-                      ) : null}
-                    </AuthField>
+                        className="min-h-11 shrink-0 text-sm font-semibold text-gold underline underline-offset-2"
+                      >
+                        Change
+                      </button>
+                    </div>
+                  ) : otherGym ? (
+                    <div>
+                      <AuthField label="Find your gym" id="signup-gym-search" hint="Type its name, town, Eircode or gym code." error={gymError ?? undefined}>
+                        <input
+                          id="signup-gym-search"
+                          type="search"
+                          autoComplete="off"
+                          spellCheck={false}
+                          maxLength={80}
+                          value={gymQuery}
+                          onChange={(e) => {
+                            setGymQuery(e.target.value);
+                            setGymError(null);
+                          }}
+                          onKeyDown={(e) => {
+                            // Enter searches; it must not jump the form to the next step.
+                            if (e.key === "Enter") e.preventDefault();
+                          }}
+                          {...fieldA11y("signup-gym-search", gymError ?? undefined, true)}
+                          className={inputClass(Boolean(gymError))}
+                        />
+                      </AuthField>
+                      <div aria-live="polite" className="mt-2 grid gap-2">
+                        {matches?.map((gym) => (
+                          <button
+                            key={gym.code}
+                            type="button"
+                            onClick={() => {
+                              setPickedGym(gym);
+                              setGymError(null);
+                            }}
+                            className="min-h-12 rounded-[3px] border border-white/[0.14] px-4 py-2.5 text-left text-sm text-zinc-100 transition-colors duration-150 hover:border-primary/60 hover:bg-primary/10"
+                          >
+                            <span className="block font-semibold">{gym.name}</span>
+                            <span className="block text-zinc-400">{gym.area}</span>
+                          </button>
+                        ))}
+                        {matches && matches.length === 0 ? (
+                          <p className="text-sm text-zinc-400">No gym found. Check the spelling, try the town, or ask your gym for its sign-up link.</p>
+                        ) : null}
+                      </div>
+                    </div>
                   ) : null}
                 </div>
               )}

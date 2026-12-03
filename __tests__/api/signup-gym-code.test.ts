@@ -42,11 +42,21 @@ describe("website sign-up and gyms", () => {
     expect(fx.db.findUserByEmail("nobody@example.test")).toBeUndefined();
   });
 
-  it("the code lookup gives the gym's name and nothing else", async () => {
-    const { code } = await makeGym();
-    const { GET } = await import("@/app/api/gyms/lookup-code/route");
-    const ok = await GET(new NextRequest(`http://localhost/api/gyms/lookup-code?code=${code}`));
-    expect(await ok.json()).toEqual({ success: true, data: { name: "Other Gym" } });
-    expect((await GET(new NextRequest("http://localhost/api/gyms/lookup-code?code=0000-0000"))).status).toBe(404);
+  it("search finds a live gym by name, address or code, and gives no contact details", async () => {
+    const { code } = await makeGym({ name: "Béal Strength", addressLine: "Main Street, Trim", eircode: "C15 A2B3" });
+    const { GET } = await import("@/app/api/gyms/search/route");
+    const find = async (q: string) => (await (await GET(new NextRequest(`http://localhost/api/gyms/search?q=${encodeURIComponent(q)}`))).json()).data;
+    for (const q of ["beal", "strength trim", "c15a2b3", code.toUpperCase()]) {
+      expect(await find(q)).toEqual([{ code, name: "Béal Strength", area: "Main Street, Trim" }]);
+    }
+    for (const q of ["b", "nowhere", "strength dublin", ""]) expect(await find(q)).toEqual([]);
+  });
+
+  it("search leaves out gyms that are not live or not taking members, and S&C (the form offers it itself)", async () => {
+    await makeGym({ id: "gym-a", slug: "a", name: "Hidden Gym", acceptingNewEnquiries: false });
+    await makeGym({ id: "gym-b", slug: "b", name: "Waiting Gym", status: "pending" });
+    const { searchSignupGyms } = await import("@/lib/signup-gym");
+    expect(searchSignupGyms("gym")).toEqual([]);
+    expect(searchSignupGyms("S&C Performance")).toEqual([]);
   });
 });
