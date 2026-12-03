@@ -1,5 +1,6 @@
 import {
   findDigitalEntitlementsByUserId,
+  findGymById,
   findMembershipBillingOptionById,
   findMembershipPackageById,
   findSubscriptionByUserId,
@@ -108,10 +109,22 @@ export function gymBundleEnabled(): boolean {
   return process.env.GYM_MEMBERSHIP_INCLUDES_APP?.trim() === "true";
 }
 
+/** A workplace gym whose company pays for everyone registered to have the full app (set by the platform operator on the Tenants page). */
+export function gymCoversApp(gymId: string | null | undefined): boolean {
+  if (!gymId) return false;
+  const gym = findGymById(gymId);
+  return gym?.workplaceAllowed === true && gym.fullAppForAll === true;
+}
+
+function companyCovers(userId: string): boolean {
+  const user = findUserById(userId);
+  return !!user && !user.archivedAt && user.role === "member" && gymCoversApp(user.gymId);
+}
+
 /** True when this member's digital access comes from a live gym Membership (the bundle is on). Used to pick their AI budget and to
  * stop a store purchase they do not need. Not true for a member who also holds a store plan or staff grant: those are checked first. */
 export function digitalIncludedWithGym(userId: string): boolean {
-  return gymBundleEnabled() && hasGymMembershipRow(findSubscriptionByUserId(userId));
+  return companyCovers(userId) || (gymBundleEnabled() && hasGymMembershipRow(findSubscriptionByUserId(userId)));
 }
 
 export function computeMemberAccess(
@@ -133,5 +146,6 @@ export function computeMemberAccess(
 export function resolveMemberAccessForUser(userId: string, nowMs: number = Date.now()): MemberAccess {
   const user = findUserById(userId);
   if (user && !user.archivedAt && hasOwnerAccess(user.role)) return { gymMembership: true, digital: true };
-  return computeMemberAccess(findSubscriptionByUserId(userId), findDigitalEntitlementsByUserId(userId), nowMs);
+  const access = computeMemberAccess(findSubscriptionByUserId(userId), findDigitalEntitlementsByUserId(userId), nowMs);
+  return companyCovers(userId) ? { ...access, digital: true } : access;
 }

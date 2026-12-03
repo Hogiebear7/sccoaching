@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { countsOnlyPaidMembers, platformMemberCount } from "@/lib/platform-members";
 import { gymAiUsage } from "@/lib/ai-gym-cap";
 import { aiTopUpEnabled, topUpExpiresAt, topUpMinEur } from "@/lib/ai-topup";
 import { findClasses, findGymById, findMembersInGym, findStaffUsers } from "@/lib/db";
@@ -63,12 +64,13 @@ export default async function StaffGymSetupPage({ searchParams }: { searchParams
   const topUpReturned = params?.topup;
   const band = gym.platformBilling?.band;
   // A paying gym with more members (or a bigger busiest day this period) than its plan covers can move up now; the first-week check (lib/tenant-member-check.ts) warns and then pauses it.
-  const neededBand = band ? bandForCount(Math.max(gym.platformBilling?.memberHighWater?.peak ?? 0, memberCount)) : null;
+  const billedCount = platformMemberCount(gym.id);
+  const neededBand = band ? bandForCount(Math.max(gym.platformBilling?.memberHighWater?.peak ?? 0, billedCount)) : null;
   const upgradeTo = tenantPriceMap() && band && neededBand && gym.platformBilling?.stripeCustomerId && bandRank(neededBand) > bandRank(band) ? neededBand : null;
   const memberCheck = gym.platformBilling?.memberCheck;
   const memberCheckOpen = memberCheck?.status === "warned" || memberCheck?.status === "locked";
   const planNote = tenantPriceMap()
-    ? `${band ? `Your plan: ${bandLabel(band)}. You have ${memberCount} members now; the most this period is ${Math.max(gym.platformBilling?.memberHighWater?.peak ?? 0, memberCount)}. ` : "Your plan is set by your gym's size: up to 50 members, 51 to 100, 101 to 150, 151 to 300, 301 to 500, or more than 500. "}${BAND_RULE_TEXT} You are told by notification and email when you are close to the top of your plan and when you go over it.`
+    ? `${band ? `Your plan: ${bandLabel(band)}. You have ${billedCount} ${countsOnlyPaidMembers(gym.id) ? "paying members (people registered without a membership are not counted)" : "members"} now; the most this period is ${Math.max(gym.platformBilling?.memberHighWater?.peak ?? 0, billedCount)}. ` : "Your plan is set by your gym's size: up to 50 members, 51 to 100, 101 to 150, 151 to 300, 301 to 500, or more than 500. "}${BAND_RULE_TEXT} You are told by notification and email when you are close to the top of your plan and when you go over it.`
     : null;
   const statusLine = !gym.platformBilling
     ? "You have not subscribed to the S&C platform yet."

@@ -83,6 +83,7 @@ export function generateOccurrencesForSeries(
       description: series.description ?? null,
       location: series.location ?? null,
       colour: series.colour ?? null,
+      ...(series.openToAll ? { openToAll: true } : {}),
       createdAt: nowIso,
       updatedAt: nowIso,
     };

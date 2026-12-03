@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 
-import { findGymById, findMembersInGym, findUserById } from "@/lib/db";
+import { platformMemberCount } from "@/lib/platform-members";
+import { findGymById, findUserById } from "@/lib/db";
 import { verifySession } from "@/lib/session";
 import { tenantStatusFor } from "@/lib/tenant-lockout";
 import { MEMBER_CHECK_CONTACT } from "@/lib/tenant-member-check";
@@ -27,7 +28,7 @@ export default async function GymUnavailablePage() {
   // Paused by the first-week member check: the gym is paid up but has more members than its plan covers, so the way back is to move up a plan, not to pay.
   const membersPause = locked && status?.reason === "members";
   const pausedGym = user?.gymId ? findGymById(user.gymId) : undefined;
-  const neededLabel = membersPause && pausedGym ? bandLabel(bandForCount(Math.max(pausedGym.platformBilling?.memberHighWater?.peak ?? 0, findMembersInGym(pausedGym.id).length))) : null;
+  const neededLabel = membersPause && pausedGym ? bandLabel(bandForCount(Math.max(pausedGym.platformBilling?.memberHighWater?.peak ?? 0, platformMemberCount(pausedGym.id)))) : null;
 
   return (
     <main data-theme="navy" data-palette="gold" className="flex min-h-screen flex-col items-center justify-center px-6 py-16 text-center text-zinc-100">

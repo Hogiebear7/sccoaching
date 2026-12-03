@@ -2,7 +2,7 @@
 //
 //   pass  one of the member's bought passes, which only books the class types ticked on the package it came from
 //   plan  their membership (counted against its allowance)
-//   open  nothing is needed (their gym sells nothing yet)
+//   open  nothing is needed (their gym sells nothing yet, or this is an event open to everyone at a workplace gym)
 //
 // A pass is enough on its own: no membership needed. A member with a membership uses a pass only when the membership can't take this class
 // (a class type it doesn't include, or its allowance used up).
@@ -11,7 +11,7 @@ import { hasActiveMembership, membershipIsRequired } from "./membership";
 import { resolveSubscriptionEntitlement } from "./membership-entitlement";
 import { purchasedPassBalance } from "./payments";
 import { isClassEligibleForPlan, remainingSessions } from "./scheduling-status";
-import { inductionBlock } from "./workplace";
+import { inductionBlock, workplaceUnlocked } from "./workplace";
 
 export type BookingCover =
   | { ok: true; source: "pass" | "plan" | "open" }
@@ -20,7 +20,18 @@ export type BookingCover =
 
 export type BookingDenied = Extract<BookingCover, { ok: false }>;
 
-export function bookingCover(member: { id: string; gymId?: string | null }, classType: string, { countSessions = true }: { countSessions?: boolean } = {}): BookingCover {
+/** An event anyone registered with this workplace gym can book: free, no membership, pass or induction. */
+export function isOpenEvent(member: { gymId?: string | null }, classRecord: { openToAll?: boolean }): boolean {
+  return classRecord.openToAll === true && workplaceUnlocked(member.gymId);
+}
+
+export function bookingCover(
+  member: { id: string; gymId?: string | null },
+  classType: string,
+  { countSessions = true, openEvent = false }: { countSessions?: boolean; openEvent?: boolean } = {}
+): BookingCover {
+  if (openEvent) return { ok: true, source: "open" };
+
   // A workplace gym's new member books nothing but their induction until a coach has ticked it (lib/workplace.ts).
   const induction = inductionBlock(member, classType);
   if (induction) return { ok: false, reason: induction };

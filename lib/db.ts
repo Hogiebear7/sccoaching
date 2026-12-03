@@ -839,6 +839,8 @@ export interface ClassRecord {
   location?: string | null;
   /** Optional colour (#rrggbb), shown as a faint tint on the class box. */
   colour?: string | null;
+  /** Workplace gyms: an event anyone registered with the gym can book, free, with no membership or pass (lib/booking-cover.ts). */
+  openToAll?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -874,6 +876,8 @@ export interface ClassSeriesRecord {
   imageUrl?: string | null;
   /** Optional cover alt text propagated to generated occurrences. */
   imageAlt?: string | null;
+  /** Open event (see ClassRecord.openToAll), propagated to generated occurrences. */
+  openToAll?: boolean;
   /** Optional description, room/online link and colour, propagated to generated occurrences. */
   description?: string | null;
   location?: string | null;
@@ -891,6 +895,8 @@ export interface BookingRecord {
   // or not it turned out to be a no-show) — the idempotency guard that
   // stops a re-run from notifying the same missed class twice.
   noShowProcessedAt: string | null;
+  /** Booked into an open event: nothing was taken from a plan or pass, so nothing is ever given back. */
+  noCharge?: boolean;
   createdAt: string;
 }
 

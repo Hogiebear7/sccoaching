@@ -14,7 +14,7 @@ import {
 } from "@/lib/db";
 import { classStartDate } from "@/lib/class-time";
 import { sameGymAsStaff } from "@/lib/gym-scope";
-import { bookingCover, bookingRefusal } from "@/lib/booking-cover";
+import { bookingCover, bookingRefusal, isOpenEvent } from "@/lib/booking-cover";
 import { verifyRequestSession } from "@/lib/mobile-auth";
 import { requireTenantAccess } from "@/lib/tenant-request";
 
@@ -86,7 +86,7 @@ export async function POST(request: NextRequest) {
 
   if (user.role === "member") {
     // Joining the queue doesn't spend anything, so a used-up allowance doesn't stop it (lib/booking-cover.ts).
-    const cover = bookingCover(user, classRecord.category, { countSessions: false });
+    const cover = bookingCover(user, classRecord.category, { countSessions: false, openEvent: isOpenEvent(user, classRecord) });
     if (!cover.ok) {
       return NextResponse.json({ success: false, message: bookingRefusal(cover, "join a waitlist") }, { status: 403 });
     }

@@ -14,7 +14,7 @@ import {
 } from "@/lib/db";
 import { classStartDate } from "@/lib/class-time";
 import { sameGym, sameGymAsStaff } from "@/lib/gym-scope";
-import { bookingCover, bookingRefusal } from "@/lib/booking-cover";
+import { bookingCover, bookingRefusal, isOpenEvent } from "@/lib/booking-cover";
 import { sendBookingConfirmationEmail } from "@/lib/booking-emails";
 import { resolvePendingCancellationCreditsForClass } from "@/lib/cancellation-credits";
 import { syncClassWorkoutToMember } from "@/lib/class-workout-sync";
@@ -177,7 +177,8 @@ export async function POST(request: NextRequest) {
   }
 
   // Re-check in case membership or passes changed since the offer was issued (lib/booking-cover.ts).
-  const cover = user.role === "member" ? bookingCover(user, classRecord.category) : null;
+  const openEvent = user.role === "member" && isOpenEvent(user, classRecord);
+  const cover = user.role === "member" ? bookingCover(user, classRecord.category, { openEvent }) : null;
   if (cover && !cover.ok) {
     return NextResponse.json({ success: false, message: bookingRefusal(cover) }, { status: 403 });
   }
@@ -189,6 +190,7 @@ export async function POST(request: NextRequest) {
     userId: user.id,
     attendedAt: null,
     noShowProcessedAt: null,
+    ...(openEvent ? { noCharge: true } : {}),
     createdAt: now,
   };
 
@@ -219,7 +221,7 @@ export async function POST(request: NextRequest) {
 
   if (cover?.ok && cover.source === "pass") {
     consumePurchasedPass({ userId: user.id, bookingId: booking.id, classType: classRecord.category });
-  } else if (subscription) {
+  } else if (subscription && !openEvent) {
     saveSubscription({
       ...subscription,
       sessionsUsedThisPeriod: subscription.sessionsUsedThisPeriod + 1,

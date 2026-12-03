@@ -1,3 +1,4 @@
+import { workplaceUnlocked } from "@/lib/workplace";
 import { ensureSeriesOccurrences } from "@/lib/class-series";
 import { sameGym } from "@/lib/gym-scope";
 import { requireStaffPage } from "@/lib/staff-auth";
@@ -97,6 +98,7 @@ export default async function StaffClassesPage() {
 
   return (
     <ClassesView
+      offersOpenEvents={workplaceUnlocked(staff.gymId)}
       gymColour={staff.gymId ? findGymById(staff.gymId)?.branding?.accentColor ?? null : null}
       members={members}
       classes={classes}

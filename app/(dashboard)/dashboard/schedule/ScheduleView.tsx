@@ -279,6 +279,7 @@ export function ScheduleView({
               <p className="mt-1 truncate text-sm text-zinc-400">
                 Coach · {classRecord.coachEmail}
               </p>
+              {classRecord.openToAll ? <p className="mt-1 text-sm font-medium text-zinc-100">Event · open to everyone, no membership needed</p> : null}
               <ClassPlace location={classRecord.location} isOnline={classRecord.isOnline} className="mt-1 text-sm text-zinc-400" />
               {classRecord.description ? <p className="mt-1 whitespace-pre-line break-words text-sm text-zinc-300">{classRecord.description}</p> : null}
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-400">
@@ -413,7 +414,7 @@ export function ScheduleView({
             <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
           <span>
-            No active membership — booking is blocked.{" "}
+            {classes.some((c) => c.openToAll) ? "No active membership — you can book events and treatments, but not classes." : "No active membership — booking is blocked."}{" "}
             <Link href="/dashboard/membership" className="font-medium underline underline-offset-2">
               Select a plan
             </Link>{" "}
