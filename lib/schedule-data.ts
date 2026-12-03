@@ -20,6 +20,7 @@ import { bookingBlockLabel, bookingCover, isOpenEvent } from "./booking-cover";
 import { purchasedPassBalance } from "./payments";
 import { getCancellationCutoffHours } from "./scheduling";
 import { remainingSessions } from "./scheduling-status";
+import { memberTreatmentsView } from "./treatments";
 
 export interface ScheduleClass {
   id: string;
@@ -79,6 +80,8 @@ export interface ScheduleData {
   upcomingBookings: ScheduleUpcomingBooking[];
   pastBookings: SchedulePastBooking[];
   cancellationCutoffHours: number;
+  /** There is something about treatments to show this person (their gym offers them, or they have an appointment). */
+  offersTreatments: boolean;
 }
 
 // Single source of truth for the Schedule tab, shared by the web page
@@ -203,5 +206,6 @@ export function getScheduleData(userId: string | undefined): ScheduleData | null
     upcomingBookings,
     pastBookings,
     cancellationCutoffHours: getCancellationCutoffHours(),
+    offersTreatments: memberTreatmentsView(user) !== null,
   };
 }

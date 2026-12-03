@@ -176,6 +176,7 @@ describe("GET /api/mobile/schedule — gym-scoped class list", () => {
         "classes",
         "deletedLabels",
         "noActiveMembership",
+        "offersTreatments",
         "pastBookings",
         "remainingSessions",
         "upcomingBookings",
