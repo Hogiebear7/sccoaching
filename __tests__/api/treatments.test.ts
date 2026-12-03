@@ -307,6 +307,17 @@ describe("the phone app", () => {
     expect((await look("zzzz-zzzz")).status).toBe(404);
     expect((await look(gymSearchCode({ id: "work" }))).body.data).toEqual({ name: "Works Gym" });
   });
+
+  it("creates an account in the gym the code names, and refuses a wrong code", async () => {
+    const { POST } = await import("@/app/api/mobile/auth/signup/route");
+    const { gymSearchCode } = await import("@/lib/gym-search-code");
+    const join = async (email: string, gymCode: string) =>
+      (await POST(new Request("http://localhost/api/mobile/auth/signup", { method: "POST", body: JSON.stringify({ email, gymCode, password: "Passw0rd!x", fullName: "App Person", phone: "083 000 0000", dateOfBirth: "1990-01-01", gender: "Male", primaryGoal: "General Health" }) }))).status;
+    expect(await join("wrong@app.test", "zzzz-zzzz")).toBe(400);
+    expect(db.findUserByEmail("wrong@app.test")).toBeUndefined();
+    expect(await join("right@app.test", gymSearchCode({ id: "work" }))).toBe(201);
+    expect(db.findUserByEmail("right@app.test")!.gymId).toBe("work");
+  });
 });
 
 describe("deleting an account", () => {

@@ -91,7 +91,7 @@ export const ROUTE_SCOPE_MANIFEST: readonly RouteScopeEntry[] = [
   { route: "mobile/auth/login", scope: "public", note: "Credential login; the session's tenant comes from the stored account." },
   { route: "mobile/auth/me", scope: "self", lockoutExempt: "Tells the app who is signed in at start-up; it must still answer so the app can show the gym-unavailable screen rather than sign the member out." },
   { route: "mobile/gyms/signup-code", scope: "public", note: "Pre-auth; rate limited; gives only the name of the gym a gym code belongs to, so it can be checked while creating an account." },
-  { route: "mobile/auth/signup", scope: "public", note: "Gym is resolved from a server-verified invite, never from the request body; otherwise the primary gym." },
+  { route: "mobile/auth/signup", scope: "public", note: "Gym is resolved from a server-verified invite, else from a gym code checked against live gyms, else the primary gym; never from a gym id in the request." },
   { route: "mobile/auth/web-handoff", scope: "self", lockoutEnforced: true },
   { route: "mobile/billing/app-store/purchase-context", scope: "self", runtimeTenantContext: true, lockoutEnforced: true },
   { route: "mobile/billing/app-store/verify", scope: "self", runtimeTenantContext: true, lockoutEnforced: true },
