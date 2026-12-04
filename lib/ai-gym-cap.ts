@@ -36,7 +36,8 @@ export function parseGymAiCaps(raw: string | undefined | null): GymAiCaps | null
 }
 
 /** The ceiling for one gym in USD (its size band's cap, or the smallest band's when it has no band yet), or null when no caps are set. */
-export function gymAiCapUsd(gym: Pick<GymRecord, "platformBilling">): number | null {
+export function gymAiCapUsd(gym: Pick<GymRecord, "platformBilling" | "aiCapEur">): number | null {
+  if (typeof gym.aiCapEur === "number" && Number.isFinite(gym.aiCapEur) && gym.aiCapEur >= 0) return gym.aiCapEur * aiUsdPerEur();
   const caps = parseGymAiCaps(process.env.AI_TENANT_GYM_CAPS_EUR);
   if (!caps) return null;
   const band = gym.platformBilling?.band ?? TENANT_BANDS[0].key;
@@ -79,13 +80,11 @@ export function gymAiUsage(
 /** The gym ceiling that applies to a call made by this user, in USD (converted once, at the same cautious rate as the other AI budgets), or null when none applies. */
 export function tenantGymAiCap(userId: string | null | undefined): { gymId: string; usd: number } | null {
   if (!userId) return null;
-  const caps = parseGymAiCaps(process.env.AI_TENANT_GYM_CAPS_EUR);
-  if (!caps) return null;
   const user = findUserById(userId);
   if (!user?.gymId) return null; // S&C's own gym, and platform accounts, are not capped here
   const gym = findGymById(user.gymId);
   // A gym that has not gone live (paid) yet has no AI at all (lib/tenant-live.ts, off by default).
   if (paymentGateEnabled() && gymNotLive(gym)) return { gymId: user.gymId, usd: 0 };
-  const band = gym?.platformBilling?.band ?? TENANT_BANDS[0].key;
-  return { gymId: user.gymId, usd: caps[band] * aiUsdPerEur() };
+  const usd = gymAiCapUsd(gym ?? {});
+  return usd === null ? null : { gymId: user.gymId, usd };
 }

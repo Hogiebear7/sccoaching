@@ -26,8 +26,8 @@ export const goLiveReminderJob: JobDefinition = {
       const key = `golive:${gym.id}:${day}`;
       if (findNotificationByDedupeKey(owner.id, key)) continue;
 
-      const title = `${gym.name} is set up but not live yet`;
-      const body = `Your gym is saved and ready. When you go live (Gym setup, then subscribe), it is listed in the directory and you can invite your members. ${REFUND_WINDOWS_TEXT}`;
+      const title = `${gym.name} is not open yet`;
+      const body = `Your gym is saved. Subscribe from Gym setup to open it: it is then listed in the directory, and your classes, staff and members are all available. ${REFUND_WINDOWS_TEXT}`;
       createNotification({ id: randomUUID(), userId: owner.id, type: "tenant_go_live", title, body, readAt: null, linkHref: "/staff/gym-setup", dedupeKey: key, createdAt: now.toISOString() });
       await sendEmail({ to: owner.email, subject: title, text: body, html: `<p>${escape(body)}</p>`, kind: "go-live-reminder", gymId: gym.id });
       reminded += 1;

@@ -19,6 +19,10 @@ export interface TenantRow {
   workplaceAllowed: boolean;
   workplaceOn: boolean;
   fullAppForAll: boolean;
+  /** This gym's own monthly AI limit in euros, or null when it has the limit for its size. */
+  aiCapEur: number | null;
+  /** The limit for its size, or null when no size limits are set on the server. */
+  aiBandEur: number | null;
   /** Last day of the 14-day money-back, or null when the gym has not paid. */
   refundUntil: string | null;
 }
@@ -116,6 +120,42 @@ function Listing({ row }: { row: TenantRow }) {
       </p>
       <button type="button" disabled={busy} onClick={() => void change()} className="rounded-md border border-white/20 px-3 py-1.5 font-semibold text-zinc-100 disabled:opacity-60">
         {busy ? "Saving…" : next === "active" ? "Approve" : "Suspend"}
+      </button>
+      {note ? <p role="status" className="text-zinc-300">{note}</p> : null}
+    </div>
+  );
+}
+
+// A bigger (or smaller) monthly AI limit for one gym, for example a large company agreed at sign-up. Empty = the limit for its size.
+function AiLimit({ row }: { row: TenantRow }) {
+  const router = useRouter();
+  const [value, setValue] = useState(row.aiCapEur === null ? "" : String(row.aiCapEur));
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+
+  async function save() {
+    setBusy(true);
+    setNote(null);
+    try {
+      const res = await fetch(`/api/staff/gyms/${encodeURIComponent(row.id)}/ai-limit`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ eur: value.trim() === "" ? null : Number(value) }) });
+      const json = (await res.json().catch(() => null)) as { message?: string } | null;
+      setNote(json?.message ?? (res.ok ? "Saved." : "Could not save."));
+      if (res.ok) router.refresh();
+    } catch {
+      setNote("Could not reach the server.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-white/10 pt-3 text-sm">
+      <label className="text-xs text-zinc-400">
+        AI limit for this gym, euro a month ({row.aiBandEur === null ? "no size limits are set" : `empty = ${row.aiBandEur} for its size`})
+        <input type="number" min={0} max={5000} step="1" value={value} onChange={(e) => setValue(e.target.value)} className="mt-1 block w-40 rounded-md border border-white/10 bg-transparent px-2 py-1.5 text-sm text-zinc-100" />
+      </label>
+      <button type="button" disabled={busy} onClick={() => void save()} className="rounded-md border border-white/20 px-3 py-1.5 font-semibold text-zinc-100 disabled:opacity-60">
+        {busy ? "Saving…" : "Save AI limit"}
       </button>
       {note ? <p role="status" className="text-zinc-300">{note}</p> : null}
     </div>
@@ -267,6 +307,7 @@ function Row({ row }: { row: TenantRow }) {
       </div>
       {row.slug !== "sc-performance-coaching" ? <Listing row={row} /> : null}
       {row.slug !== "sc-performance-coaching" ? <WorkplaceUnlock row={row} /> : null}
+      {row.slug !== "sc-performance-coaching" ? <AiLimit row={row} /> : null}
       {row.slug !== "sc-performance-coaching" ? <RemoveGym row={row} /> : null}
     </li>
   );

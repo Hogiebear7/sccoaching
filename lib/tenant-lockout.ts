@@ -33,14 +33,14 @@ function isGymStaffRole(role: string): boolean {
  * The refusal for a locked tenant, or null when the request may go ahead (lockout off, tenant active or in grace). `allowWhenLocked` is for the few routes a
  * locked gym's own staff still need, such as the page where they pay: staff of that gym pass, members never do.
  */
-export function lockoutResponse(ctx: TenantContext, options: { allowWhenLocked?: boolean; requiresLive?: boolean } = {}, now: Date = new Date()): NextResponse | null {
-  // The go-live gate (lib/tenant-live.ts, off by default): a gym that has not paid yet can be set up by its own staff, but its members cannot use it, and the staff cannot use the
-  // parts that reach members (invites, messages) until it goes live.
+export function lockoutResponse(ctx: TenantContext, options: { allowWhenLocked?: boolean; allowNotLive?: boolean } = {}, now: Date = new Date()): NextResponse | null {
+  // The go-live gate (lib/tenant-live.ts, off by default): until a new gym has paid, its own staff can only make the gym's profile and pay (the routes marked allowNotLive, and the
+  // page where they pay). Everything else is held, for its staff and its members.
   if (paymentGateEnabled() && ctx.gymId && !ctx.isPlatformOperator && gymNotLive(findGymById(ctx.gymId))) {
     if (!isGymStaffRole(ctx.role)) {
       return NextResponse.json({ success: false, code: TENANT_NOT_LIVE_CODE, message: NOT_LIVE_MEMBER_MESSAGE }, { status: 423 });
     }
-    if (options.requiresLive) {
+    if (!options.allowNotLive && !options.allowWhenLocked) {
       return NextResponse.json({ success: false, code: TENANT_NOT_LIVE_CODE, message: NOT_LIVE_STAFF_MESSAGE }, { status: 423 });
     }
   }
@@ -55,6 +55,12 @@ export function lockoutResponse(ctx: TenantContext, options: { allowWhenLocked?:
       : "Your gym's platform subscription is overdue, so access is paused. Nothing has been deleted: it all comes back once the payment is made."
     : "This gym is temporarily unavailable. Nothing has been lost.";
   return NextResponse.json({ success: false, code: TENANT_LOCKED_CODE, message }, { status: 423 });
+}
+
+/** True when this account belongs to a gym that has not paid yet (and the go-live gate is on). The primary gym and platform operators never are. */
+export function userInUnpaidGym(user: Pick<StoredUser, "role" | "gymId"> | undefined | null): boolean {
+  if (!user?.gymId || user.role === "platform_operator" || !paymentGateEnabled()) return false;
+  return gymNotLive(findGymById(user.gymId));
 }
 
 /** True when this account belongs to a gym that is locked right now (and the lockout switch is on). The primary gym and platform operators never are. */

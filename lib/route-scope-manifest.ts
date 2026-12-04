@@ -323,6 +323,7 @@ export const ROUTE_SCOPE_MANIFEST: readonly RouteScopeEntry[] = [
   { route: "staff/gyms/[gymId]/status", scope: "platform", capabilities: ["gyms.moderate"] },
   { route: "staff/gyms/[gymId]/billing", scope: "platform", capabilities: ["gyms.moderate"] },
   { route: "staff/gyms/[gymId]/remove", scope: "platform", capabilities: ["gyms.moderate"], note: "Removes a test gym completely (preview, then the exact name typed). Platform operator only; refuses S&C, the operator's own gym, gyms with more than 10 members or any paid member; never touches Stripe." },
+  { route: "staff/gyms/[gymId]/ai-limit", scope: "platform", capabilities: ["gyms.moderate"], note: "Sets one gym's own monthly AI limit (never S&C). Platform operator only; the gym only ever sees a percentage." },
   { route: "staff/gyms/[gymId]/workplace", scope: "platform", capabilities: ["gyms.moderate"], note: "Unlocks workplace sign-ups for one gym (never S&C). Platform operator only, so no gym can unlock it for itself." },
   { route: "staff/gyms/[gymId]/refund", scope: "platform", capabilities: ["gyms.moderate"], note: "The 14-day money-back: refunds a gym's latest charge in Stripe and ends its access. Platform operator only, never for their own gym." },
   { route: "staff/gyms/billing", scope: "platform", capabilities: ["gyms.moderate"] },

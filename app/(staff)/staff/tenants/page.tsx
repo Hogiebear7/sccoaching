@@ -1,7 +1,9 @@
+import { parseGymAiCaps } from "@/lib/ai-gym-cap";
 import { findGyms } from "@/lib/db";
 import { requireStaffPage } from "@/lib/staff-auth";
 import { tenantAccess } from "@/lib/tenant-billing";
 import { tenantLockoutEnabled } from "@/lib/tenant-lockout";
+import { TENANT_BANDS } from "@/lib/tenant-pricing";
 import { refundableUntil } from "@/lib/tenant-subscription";
 import { TenantsTable, type TenantRow } from "./TenantsTable";
 
@@ -11,6 +13,7 @@ import { TenantsTable, type TenantRow } from "./TenantsTable";
 export default async function StaffTenantsPage() {
   await requireStaffPage("gyms.moderate");
   const now = new Date();
+  const bandCaps = parseGymAiCaps(process.env.AI_TENANT_GYM_CAPS_EUR);
   const rows: TenantRow[] = findGyms()
     .slice()
     .sort((a, b) => a.name.localeCompare(b.name))
@@ -32,6 +35,8 @@ export default async function StaffTenantsPage() {
         workplaceAllowed: g.workplaceAllowed === true,
         workplaceOn: !!g.workplace?.enabled,
         fullAppForAll: g.fullAppForAll === true,
+        aiCapEur: typeof g.aiCapEur === "number" ? g.aiCapEur : null,
+        aiBandEur: bandCaps ? bandCaps[g.platformBilling?.band ?? TENANT_BANDS[0].key] : null,
         refundUntil: refundableUntil(g.platformBilling?.firstPaidAt),
       };
     });

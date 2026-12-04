@@ -47,7 +47,7 @@ export default function GymSignupPage() {
     <AuthShell
       label="For gyms"
       title="Set up your gym"
-      intro="Create your gym and owner account. You can start setting up straight away; your gym appears in the member directory once it has been approved."
+      intro="Create your gym and owner account. You then add your gym's details and subscribe, and everything opens."
       footer={
         <p className="text-sm text-zinc-400">
           Already have an account? <Link href="/login" className="underline underline-offset-2 hover:text-zinc-100">Sign in</Link>

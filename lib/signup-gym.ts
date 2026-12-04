@@ -1,6 +1,7 @@
 // Which gym a person is joining when they create an account on the website. The gym is set once, when the account is made, and never moved afterwards, so it has to be
 // right at sign-up. The website offers no choice of gym: another gym is joined only through that gym's own emailed invite (lib/invites.ts) or its sign-up link, which carries
 // its 8-character code (lib/gym-search-code.ts). With neither, the account belongs to S&C.
+import { gymNotLive } from "./tenant-live";
 import { findGymById, findGyms, findInviteByToken } from "./db";
 import { findGymBySearchCode, readSearchCode } from "./gym-search-code";
 import { resolveInviteGymId } from "./invites";
@@ -15,7 +16,7 @@ export interface SignupGym {
 /** The gym a linked code belongs to, or null. Only a gym that is live and taking new members, the same rule the app's gym search uses. */
 export function gymForSignupCode(code: unknown): SignupGym | null {
   if (!readSearchCode(code)) return null;
-  const open = withPrimaryGym(findGyms()).filter((g) => g.status === "active" && g.acceptingNewEnquiries !== false);
+  const open = withPrimaryGym(findGyms()).filter((g) => g.status === "active" && g.acceptingNewEnquiries !== false && !gymNotLive(g));
   const gym = findGymBySearchCode(open, code);
   if (!gym) return null;
   return { gymId: gym.slug === PRIMARY_GYM_SLUG ? null : gym.id, name: gym.name };
