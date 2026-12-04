@@ -40,12 +40,12 @@ export function resolveTenantRequest(request: NextRequest, options: { unauthenti
 export function resolveStaffTenantRequest(
   request: NextRequest,
   capability: Capability,
-  options: { allowWhenLocked?: boolean; allowAppToken?: boolean } = {}
+  options: { allowWhenLocked?: boolean; allowNotLive?: boolean; allowAppToken?: boolean } = {}
 ): TenantRequestResult {
   const auth = authorizeStaffRequest(request, capability, { allowAppToken: options.allowAppToken });
   if (!auth.ok) return auth;
   const ctx = buildTenantContext(auth.user);
-  const locked = lockoutResponse(ctx, { allowWhenLocked: options.allowWhenLocked });
+  const locked = lockoutResponse(ctx, { allowWhenLocked: options.allowWhenLocked, allowNotLive: options.allowNotLive });
   if (locked) return { ok: false, response: locked };
   return { ok: true, user: auth.user, ctx };
 }
@@ -57,7 +57,7 @@ export function resolveStaffTenantRequest(
 //   if (tenantLock) return tenantLock;
 //
 // A no-op unless TENANT_LOCKOUT_ENABLED is on (lib/tenant-lockout.ts), and the primary gym and platform operators are never locked.
-export function requireTenantAccess(user: StoredUser, options: { allowWhenLocked?: boolean; requiresLive?: boolean } = {}): NextResponse | null {
+export function requireTenantAccess(user: StoredUser, options: { allowWhenLocked?: boolean; allowNotLive?: boolean } = {}): NextResponse | null {
   return lockoutResponse(buildTenantContext(user), options);
 }
 

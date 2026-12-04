@@ -178,7 +178,13 @@ export async function createStripeCatalogCheckout(input: {
       ...input.lineItemParams,
       client_reference_id: input.reference,
       ...metadata,
-      ...(isSubscription && input.trialEnd ? { "subscription_data[trial_end]": String(input.trialEnd) } : {}),
+      ...(isSubscription && input.trialEnd
+        ? {
+            "subscription_data[trial_end]": String(input.trialEnd),
+            // Stripe words a delayed first payment as a free trial; this says what it really is.
+            "custom_text[submit][message]": `Nothing is charged today. Your first payment is taken on ${new Date(input.trialEnd * 1000).toLocaleDateString("en-IE", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Dublin" })}, and your membership starts then.`,
+          }
+        : {}),
       customer_email: input.customerEmail,
       success_url: `${base}/dashboard/membership?membership=pending`,
       cancel_url: `${base}/dashboard/membership?membership=cancelled`,

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { platformMemberCount } from "@/lib/platform-members";
 import { findGymById, findUserById } from "@/lib/db";
 import { verifySession } from "@/lib/session";
-import { tenantStatusFor } from "@/lib/tenant-lockout";
+import { tenantStatusFor, userInUnpaidGym } from "@/lib/tenant-lockout";
 import { MEMBER_CHECK_CONTACT } from "@/lib/tenant-member-check";
 import { bandForCount, bandLabel } from "@/lib/tenant-pricing";
 import { tenantSubscriptionConfigured } from "@/lib/tenant-subscription";
@@ -21,6 +21,16 @@ export default async function GymUnavailablePage() {
   const userId = verifySession(cookieStore.get("session")?.value)?.userId ?? null;
   const user = userId ? findUserById(userId) : undefined;
   const status = user ? tenantStatusFor(user) : null;
+  if (user && userInUnpaidGym(user)) {
+    return (
+      <main data-theme="navy" data-palette="gold" className="flex min-h-screen flex-col items-center justify-center px-6 py-16 text-center text-zinc-100">
+        <p className="text-mono text-[11px] uppercase tracking-[0.24em] text-gold">Not open yet</p>
+        <h1 className="text-headline mt-3 text-[34px] text-zinc-50 sm:text-[44px]">This gym is not open yet.</h1>
+        <p className="mt-3 max-w-md text-sm leading-relaxed text-zinc-400">Your account is saved. You can use it as soon as the gym has finished signing up.</p>
+        <Link href="/" className="mt-8 text-sm text-zinc-300 underline underline-offset-4">Back to the home page</Link>
+      </main>
+    );
+  }
   const locked = status?.state === "locked";
   const isStaff = !!user && (user.role === "coach" || user.role === "admin" || user.role === "admin_manager");
   const isGymAdmin = !!user && (user.role === "admin" || user.role === "admin_manager");

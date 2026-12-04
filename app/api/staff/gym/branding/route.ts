@@ -18,7 +18,7 @@ function ownGym(userGymId: string | null | undefined) {
 }
 
 export async function GET(request: NextRequest) {
-  const auth = resolveStaffTenantRequest(request, "gym.manageBranding");
+  const auth = resolveStaffTenantRequest(request, "gym.manageBranding", { allowNotLive: true });
   if (!auth.ok) return auth.response;
   const found = ownGym(auth.user.gymId);
   if (!found.gym) return found.error;
@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
-  const auth = resolveStaffTenantRequest(request, "gym.manageBranding");
+  const auth = resolveStaffTenantRequest(request, "gym.manageBranding", { allowNotLive: true });
   if (!auth.ok) return auth.response;
   const found = ownGym(auth.user.gymId);
   if (!found.gym) return found.error;
@@ -49,7 +49,7 @@ export async function PUT(request: NextRequest) {
 // POST (multipart, field "file"): upload the gym's logo. PNG, JPEG or WebP up to 1 MB, recognised by the file's own bytes. The stored link points at this site, with a version
 // number so members see a replaced logo straight away.
 export async function POST(request: NextRequest) {
-  const auth = resolveStaffTenantRequest(request, "gym.manageBranding");
+  const auth = resolveStaffTenantRequest(request, "gym.manageBranding", { allowNotLive: true });
   if (!auth.ok) return auth.response;
   const found = ownGym(auth.user.gymId);
   if (!found.gym) return found.error;
@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
 
 // DELETE: remove the uploaded logo (or any logo link) and go back to the gym's name.
 export async function DELETE(request: NextRequest) {
-  const auth = resolveStaffTenantRequest(request, "gym.manageBranding");
+  const auth = resolveStaffTenantRequest(request, "gym.manageBranding", { allowNotLive: true });
   if (!auth.ok) return auth.response;
   const found = ownGym(auth.user.gymId);
   if (!found.gym) return found.error;

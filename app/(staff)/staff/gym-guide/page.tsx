@@ -12,7 +12,7 @@ const BASE_SECTIONS: { id: string; title: string; body: string[] }[] = [
     id: "start",
     title: "Getting started",
     body: [
-      "When you sign up, your gym is created in a waiting state and you are signed in as its owner. You can set everything up straight away. Your gym appears in the directory members search only after the platform team approves it.",
+      "When you sign up, your gym is created in a waiting state and you are signed in as its owner. First add your gym's details (and your logo if you have it), then subscribe. Everything else opens as soon as the payment is confirmed, and your gym is listed in the directory members search.",
       "Open Gym setup in the Admin menu. It shows a checklist worked out from your real data, so a tick means the step is actually done. Every step is a button: press it and you go straight to the place where that step is done (a section further down the same page, or the page for classes, staff or members). A step that is already done says Edit, so you can change it later. The one step you cannot press is approval for the directory, because the platform team does that.",
     ],
   },

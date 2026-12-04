@@ -25,7 +25,7 @@ import { TopUpCard } from "./TopUpCard";
 // A tenant gym's setup page: the checklist for getting a new gym ready, and the form for its logo and accent colour. Each tick is worked out from the gym's real data, so it
 // cannot drift from what is actually set up. The S&C primary gym has no tenant record to set up and is shown a short note instead.
 export default async function StaffGymSetupPage({ searchParams }: { searchParams?: Promise<{ subscription?: string; topup?: string }> }) {
-  const user = await requireStaffPage("gym.manageBranding");
+  const user = await requireStaffPage("gym.manageBranding", { allowNotLive: true });
   const gym = user.gymId ? findGymById(user.gymId) : undefined;
   if (!gym) {
     return (
@@ -80,6 +80,61 @@ export default async function StaffGymSetupPage({ searchParams }: { searchParams
         ? `Your platform payment is overdue. Access pauses in ${billing.graceDaysLeft ?? "a few"} day${billing.graceDaysLeft === 1 ? "" : "s"} unless it is paid.`
         : "Your platform subscription is overdue and access is paused.";
 
+  const profileSection = (
+    <section id="profile-heading" aria-labelledby="profile-title" className="scroll-mt-20 space-y-2">
+      <h2 id="profile-title" className="text-base font-semibold text-zinc-50">Your gym&apos;s details</h2>
+      <GymProfileCard
+        initial={{ tagline: gym.tagline ?? "", description: gym.description ?? "", contactEmail: gym.contactEmail, addressLine: gym.addressLine, located: gym.latitude !== null && gym.longitude !== null, contactPhone: gym.contactPhone ?? "", hideContactEmail: gym.hideContactEmail === true, hideContactPhone: gym.hideContactPhone === true, eircode: gym.eircode ?? "", searchCode: gymSearchCode(gym) }}
+      />
+    </section>
+  );
+  const brandingSection = (
+    <section aria-labelledby="branding-heading" className="scroll-mt-20 space-y-3">
+      <h2 id="branding-heading" className="text-base font-semibold text-zinc-50">Logo and accent colour</h2>
+      <BrandingForm initialAccent={gym.branding?.accentColor ?? ""} initialLogo={gym.branding?.logoUrl ?? ""} initialBackground={gym.branding?.logoBackground ?? "dark"} gymName={gym.name} />
+    </section>
+  );
+  const subscriptionSection = (
+    <section aria-labelledby="subscription-heading" className="scroll-mt-20 space-y-3">
+      <h2 id="subscription-heading" className="text-base font-semibold text-zinc-50">Platform subscription</h2>
+      {memberCheckOpen && upgradeTo ? (
+        <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+          {memberCheck?.status === "locked"
+            ? "Your gym is paused because it has more members than its plan covers."
+            : `Your gym has more members than its plan covers. Please move up by ${memberCheck?.lockAt ? dayText(memberCheck.lockAt) : "the date we emailed you"}, or access will be paused.`}{" "}
+          Moving up costs only the difference for the rest of this billing month. If you think this is a mistake, contact {MEMBER_CHECK_CONTACT}.
+        </p>
+      ) : null}
+      <SubscriptionCard
+        enabled={tenantSubscriptionConfigured()}
+        hasCustomer={Boolean(gym.platformBilling?.stripeCustomerId ?? gym.pendingStripeCustomerId)}
+        statusLine={statusLine}
+        planNote={planNote}
+        justReturned={returned === "success" || returned === "cancelled" ? returned : null}
+        askMemberCount={Boolean(tenantPriceMap()) && !gym.platformBilling}
+        upgrade={upgradeTo ? { label: bandLabel(upgradeTo), urgent: memberCheckOpen } : null}
+      />
+    </section>
+  );
+
+  // Not paid yet (lib/tenant-live.ts, off by default): make the profile, then pay. Nothing else is offered until then.
+  if (gymNotLive(gym)) {
+    return (
+      <div className="max-w-2xl space-y-8">
+        <header>
+          <h1 className="text-xl font-semibold text-zinc-50">Open {gym.name}</h1>
+          <p className="mt-1 text-sm text-zinc-400">
+            First add your gym&apos;s details (and your logo, if you have it). Then subscribe below. Your gym opens as soon as the payment is confirmed, and classes, prices, staff and members all appear here. {REFUND_WINDOWS_TEXT}
+          </p>
+        </header>
+        {profileSection}
+        {brandingSection}
+        {subscriptionSection}
+        <SaveSetupCard expiresText={draftCountdownText(draftExpiresAt(gym, draftIdleHoursFromEnv()), new Date())} canExtend={canExtendDraft(gym)} />
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-2xl space-y-8">
       <header>
@@ -88,20 +143,6 @@ export default async function StaffGymSetupPage({ searchParams }: { searchParams
           {doneCount} of {steps.length} done. New here? Read the <Link href="/staff/gym-guide" className="underline underline-offset-2 hover:text-zinc-100">gym guide</Link>.
         </p>
       </header>
-
-      {gymNotLive(gym) ? (
-        <section aria-labelledby="golive-heading" className="space-y-2 rounded-xl border border-primary/30 bg-primary/10 p-4">
-          <h2 id="golive-heading" className="text-base font-semibold text-foreground">Go live when you are ready</h2>
-          <p className="text-sm text-foreground">
-            Set up everything first: your logo, classes, prices and coaches. Nothing reaches your members until you go live, and there is no charge before that. When you subscribe below, your gym goes live
-            straight away: it is listed in the directory and you can invite your members. {REFUND_WINDOWS_TEXT}
-          </p>
-          <SaveSetupCard
-            expiresText={draftCountdownText(draftExpiresAt(gym, draftIdleHoursFromEnv()), new Date())}
-            canExtend={canExtendDraft(gym)}
-          />
-        </section>
-      ) : null}
 
       <ol className="space-y-2" aria-label="Setup checklist">
         {steps.map((s) => {
@@ -138,26 +179,7 @@ export default async function StaffGymSetupPage({ searchParams }: { searchParams
         })}
       </ol>
 
-      <section aria-labelledby="subscription-heading" className="scroll-mt-20 space-y-3">
-        <h2 id="subscription-heading" className="text-base font-semibold text-zinc-50">Platform subscription</h2>
-        {memberCheckOpen && upgradeTo ? (
-          <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
-            {memberCheck?.status === "locked"
-              ? "Your gym is paused because it has more members than its plan covers."
-              : `Your gym has more members than its plan covers. Please move up by ${memberCheck?.lockAt ? dayText(memberCheck.lockAt) : "the date we emailed you"}, or access will be paused.`}{" "}
-            Moving up costs only the difference for the rest of this billing month. If you think this is a mistake, contact {MEMBER_CHECK_CONTACT}.
-          </p>
-        ) : null}
-        <SubscriptionCard
-          enabled={tenantSubscriptionConfigured()}
-          hasCustomer={Boolean(gym.platformBilling?.stripeCustomerId ?? gym.pendingStripeCustomerId)}
-          statusLine={statusLine}
-          planNote={planNote}
-          justReturned={returned === "success" || returned === "cancelled" ? returned : null}
-          askMemberCount={Boolean(tenantPriceMap()) && !gym.platformBilling}
-          upgrade={upgradeTo ? { label: bandLabel(upgradeTo), urgent: memberCheckOpen } : null}
-        />
-      </section>
+      {subscriptionSection}
 
       {aiPercent !== null ? (
         <section aria-labelledby="ai-heading" className="space-y-2">
@@ -180,12 +202,7 @@ export default async function StaffGymSetupPage({ searchParams }: { searchParams
         </section>
       ) : null}
 
-      <section id="profile-heading" aria-labelledby="profile-title" className="scroll-mt-20 space-y-2">
-        <h2 id="profile-title" className="text-base font-semibold text-zinc-50">Your gym&apos;s details</h2>
-        <GymProfileCard
-          initial={{ tagline: gym.tagline ?? "", description: gym.description ?? "", contactEmail: gym.contactEmail, addressLine: gym.addressLine, located: gym.latitude !== null && gym.longitude !== null, contactPhone: gym.contactPhone ?? "", hideContactEmail: gym.hideContactEmail === true, hideContactPhone: gym.hideContactPhone === true, eircode: gym.eircode ?? "", searchCode: gymSearchCode(gym) }}
-        />
-      </section>
+      {profileSection}
 
       <section aria-labelledby="email-heading" className="space-y-2">
         <h2 id="email-heading" className="text-base font-semibold text-zinc-50">Where your emails come from</h2>
@@ -197,10 +214,7 @@ export default async function StaffGymSetupPage({ searchParams }: { searchParams
         />
       </section>
 
-      <section aria-labelledby="branding-heading" className="scroll-mt-20 space-y-3">
-        <h2 id="branding-heading" className="text-base font-semibold text-zinc-50">Logo and accent colour</h2>
-        <BrandingForm initialAccent={gym.branding?.accentColor ?? ""} initialLogo={gym.branding?.logoUrl ?? ""} initialBackground={gym.branding?.logoBackground ?? "dark"} gymName={gym.name} />
-      </section>
+      {brandingSection}
     </div>
   );
 }

@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
   const userId = verifyRequestSession(request)?.userId ?? null;
   const user = userId ? findUserById(userId) : undefined;
   if (!user) return NextResponse.json({ success: false, message: "You must be signed in." }, { status: 401 });
-  const tenantLock = requireTenantAccess(user);
+  const tenantLock = requireTenantAccess(user, { allowNotLive: true });
   if (tenantLock) return tenantLock;
   if (!can(user.role, "gym.manageBranding")) return NextResponse.json({ success: false, message: "Only the gym owner or an admin can do this." }, { status: 403 });
 

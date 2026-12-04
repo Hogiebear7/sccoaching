@@ -11,6 +11,7 @@ import { findUserById, type StoredUser } from "./db";
 import { verifyRequestSession } from "./mobile-auth";
 import { can, type Capability } from "./permissions";
 import { verifySession } from "./session";
+import { userInUnpaidGym } from "./tenant-lockout";
 
 type Authorized = { ok: true; user: StoredUser };
 type Unauthorized = { ok: false; response: NextResponse };
@@ -61,13 +62,17 @@ export function authorizeStaffRequest(
 // Guard for staff server-component PAGES. Redirects members to /dashboard and
 // staff who lack the capability to the staff landing page (/staff/classes is
 // the lowest common surface). Returns the user when allowed.
-export async function requireStaffPage(capability: Capability): Promise<StoredUser> {
+export async function requireStaffPage(capability: Capability, options: { allowNotLive?: boolean } = {}): Promise<StoredUser> {
   const cookieStore = await cookies();
   const userId = verifySession(cookieStore.get("session")?.value)?.userId ?? null;
   const user = userId ? findUserById(userId) : undefined;
 
   if (!user || user.archivedAt || !can(user.role, "staff.access")) {
     redirect("/dashboard");
+  }
+  // A new gym that has not paid yet has one page: the one where its owner makes the profile and pays (lib/tenant-live.ts, off by default).
+  if (!options.allowNotLive && userInUnpaidGym(user)) {
+    redirect(can(user.role, "gym.manageBranding") ? "/staff/gym-setup" : "/gym-unavailable");
   }
   if (!can(user.role, capability)) {
     redirect("/staff/classes");

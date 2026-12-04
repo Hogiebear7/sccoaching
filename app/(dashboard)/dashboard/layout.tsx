@@ -6,12 +6,12 @@ import { cookies } from "next/headers";
 import { findGymById, findProfileByUserId, findUnreadNotificationCount, findUserById } from "@/lib/db";
 import { resolveBranding } from "@/lib/gym-branding";
 import { PRIMARY_GYM_SLUG } from "@/lib/primary-gym";
-import { isStaffRole } from "@/lib/permissions";
+import { can, isStaffRole } from "@/lib/permissions";
 import { verifySession } from "@/lib/session";
 import { PushServiceWorkerRegister } from "@/components/PushServiceWorkerRegister";
 import { NavLink } from "./nav-link";
 import { BottomNavBar } from "./bottom-nav";
-import { userInLockedGym } from "@/lib/tenant-lockout";
+import { userInLockedGym, userInUnpaidGym } from "@/lib/tenant-lockout";
 import { treatmentsOpen } from "@/lib/treatments";
 import { redirect } from "next/navigation";
 
@@ -47,6 +47,8 @@ export default async function DashboardLayout({
   const userId = verifySession(cookieStore.get("session")?.value)?.userId ?? null;
   const user = userId ? findUserById(userId) : undefined;
   if (userInLockedGym(user)) redirect("/gym-unavailable");
+  // A gym that has not paid yet: its owner goes to the page where they pay, everyone else is told it is not open yet.
+  if (user && userInUnpaidGym(user)) redirect(can(user.role, "gym.manageBranding") ? "/staff/gym-setup" : "/gym-unavailable");
   // A tenant gym's members see the gym's own name, logo and accent colour. The S&C gym (and any gym that has set nothing) keeps the S&C look.
   const ownGym = user?.gymId ? findGymById(user.gymId) : undefined;
   const gym = ownGym && ownGym.slug !== PRIMARY_GYM_SLUG ? ownGym : undefined;

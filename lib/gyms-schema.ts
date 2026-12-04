@@ -159,6 +159,8 @@ export interface GymRecord {
   workplace?: WorkplaceSettings;
   /** Workplace gyms: the company pays for everyone registered to have the full app. Set only by a platform operator. Everyone then counts towards the gym's price band. */
   fullAppForAll?: boolean;
+  /** The platform operator's own monthly AI limit for this gym, in euros. Unset: the limit for its size band. */
+  aiCapEur?: number | null;
   /** Platform billing for this tenant. Set only by a platform operator; see lib/tenant-billing.ts. */
   platformBilling?: GymPlatformBilling;
   /** A Stripe customer made when the gym started checkout but has not paid yet. A gym with only this is NOT billed (no paid-through date, so no free days): the first paid invoice turns it into platformBilling. */

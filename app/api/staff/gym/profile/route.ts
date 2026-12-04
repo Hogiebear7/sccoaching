@@ -10,7 +10,7 @@ import { resolveStaffTenantRequest } from "@/lib/tenant-request";
 // address, Gmail included). The gym is always the acting staff member's own (from their account, never the request). A new address is looked up on the map; if it cannot be
 // found the gym is kept without coordinates and told to add the town, rather than keeping coordinates that no longer match.
 export async function PUT(request: NextRequest) {
-  const auth = resolveStaffTenantRequest(request, "gym.manageBranding");
+  const auth = resolveStaffTenantRequest(request, "gym.manageBranding", { allowNotLive: true });
   if (!auth.ok) return auth.response;
   if (!auth.user.gymId) return NextResponse.json({ success: false, message: "S&C's own gym details are managed by the platform team." }, { status: 403 });
   const gym = findGymById(auth.user.gymId);

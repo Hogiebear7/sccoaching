@@ -41,24 +41,25 @@ describe("the rule", () => {
 describe("what a not-live gym's people can do", () => {
   it("nothing changes with the switch off", () => {
     expect(lockoutResponse(ctx({ role: "member" }))).toBeNull();
-    expect(lockoutResponse(ctx({ role: "admin_manager" }), { requiresLive: true })).toBeNull();
+    expect(lockoutResponse(ctx({ role: "admin_manager" }))).toBeNull();
   });
-  it("members are held, staff can set up, staff cannot use the member-facing parts", async () => {
+  it("members are held; staff can only make the profile and pay", async () => {
     vi.stubEnv("TENANT_PAYMENT_GATE_ENABLED", "true");
     const member = lockoutResponse(ctx({ role: "member" }));
     expect(member?.status).toBe(423);
     expect((await member!.json()).code).toBe("tenant_not_live");
 
-    expect(lockoutResponse(ctx({ role: "admin_manager" }))).toBeNull(); // setting up is allowed
-    const invites = lockoutResponse(ctx({ role: "admin_manager" }), { requiresLive: true });
-    expect(invites?.status).toBe(423);
-    expect((await invites!.json()).message).toMatch(/go live/i);
+    expect(lockoutResponse(ctx({ role: "admin_manager" }), { allowNotLive: true })).toBeNull(); // the profile
+    expect(lockoutResponse(ctx({ role: "admin_manager" }), { allowWhenLocked: true })).toBeNull(); // paying
+    const anythingElse = lockoutResponse(ctx({ role: "admin_manager" }));
+    expect(anythingElse?.status).toBe(423);
+    expect((await anythingElse!.json()).message).toMatch(/go live/i);
   });
   it("a paid gym, S&C and a platform operator are never held", () => {
     vi.stubEnv("TENANT_PAYMENT_GATE_ENABLED", "true");
     expect(lockoutResponse(ctx({ gymId: "paid", role: "member" }))).toBeNull();
     expect(lockoutResponse(ctx({ gymId: null, role: "member" }))).toBeNull();
-    expect(lockoutResponse(ctx({ isPlatformOperator: true, role: "platform_operator" }), { requiresLive: true })).toBeNull();
+    expect(lockoutResponse(ctx({ isPlatformOperator: true, role: "platform_operator" }))).toBeNull();
   });
 });
 

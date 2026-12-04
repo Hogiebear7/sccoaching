@@ -1,4 +1,4 @@
-// The go-live gate: a new gym can set everything up for free, but nothing reaches its members until its first payment.
+// The go-live gate: a new gym makes its profile, then pays. Nothing else opens, for its staff or its members, until its first payment.
 //
 // OFF BY DEFAULT. Nothing is gated unless TENANT_PAYMENT_GATE_ENABLED is exactly "true" on the server, so merging and deploying this changes nothing for S&C or any existing gym
 // until the owner switches it on. The primary gym (no gym id), platform operators, and any gym that has been paid (or put on billing by a platform operator, which sets a paid-through
@@ -39,7 +39,7 @@ export const REFUND_WINDOWS_TEXT = "You can ask for your money back within 14 da
 export const TENANT_NOT_LIVE_CODE = "tenant_not_live";
 
 export const NOT_LIVE_MEMBER_MESSAGE = "This gym is not open yet.";
-export const NOT_LIVE_STAFF_MESSAGE = "Your gym is not live yet. Finish setting up, then go live from Gym setup to use this.";
+export const NOT_LIVE_STAFF_MESSAGE = "Your gym is not live yet. Subscribe from Gym setup to go live and use this.";
 
 /** The reminder days after sign-up on which an unpaid gym's owner is nudged. */
 export const GO_LIVE_REMINDER_DAYS: readonly number[] = [3, 7, 14];

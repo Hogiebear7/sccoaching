@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import Link from "next/link";
 import { findGymById, findGymBySlug, findProfileByUserId, findUserById } from "@/lib/db";
 import { isPlatformLevelStaff } from "@/lib/gym-scope";
 import { gymSearchCode } from "@/lib/gym-search-code";
@@ -11,7 +10,7 @@ import { can, NAV_CAPABILITY, STAFF_ROLE_LABEL, type Capability, type StaffRole 
 import { verifySession } from "@/lib/session";
 import { StaffShell } from "@/components/staff/admin/StaffShell";
 import type { AdminIconName } from "@/components/staff/admin/icons";
-import { tenantStatusFor, userInLockedGym } from "@/lib/tenant-lockout";
+import { tenantStatusFor, userInLockedGym, userInUnpaidGym } from "@/lib/tenant-lockout";
 import { gymNotLive } from "@/lib/tenant-live";
 import { touchDraftActivity } from "@/lib/gym-draft-activity";
 
@@ -124,12 +123,15 @@ export default async function StaffLayout({ children }: { children: ReactNode })
   // Someone from this unpaid gym is using the setup pages: keep its saved setup from the last use (lib/gym-draft-expiry.ts).
   if (notLive && user.gymId) touchDraftActivity(user.gymId);
 
+  // Until the gym has paid, the menu holds only the page where it pays (every other staff page sends its people there).
+  const unpaid = userInUnpaidGym(user);
   const visibleNavSections = navSections
     .map((section) => ({
       title: section.title,
       items: section.items
         // Workplace sign-ups: another gym's admins can always find it to switch it on; its coaches only once it is on.
         .filter((item) => can(user.role, item.capability) && (!item.platformOnly || isPlatformLevelStaff(user)))
+        .filter((item) => !unpaid || item.href === "/staff/gym-setup")
         .filter((item) => !item.workplace || (workplaceUnlocked(user.gymId) && (can(user.role, "catalog.manage") || !!workplaceGym(user.gymId))))
         .map(({ label, href, icon, hint }) => ({ label, href, icon, hint })),
     }))
@@ -153,10 +155,7 @@ export default async function StaffLayout({ children }: { children: ReactNode })
     <StaffShell sections={visibleNavSections} user={{ name, email: user.email, role, initials, gymCode }}>
       {notLive ? (
         <div role="status" className="mx-auto mb-4 max-w-5xl rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-foreground">
-          Your gym is not live yet. You can set everything up now. Your members can sign in, and you can invite them, once you go live.{" "}
-          <Link href="/staff/gym-setup" className="font-semibold underline underline-offset-4">
-            Go live
-          </Link>
+          Your gym is not open yet. Add your gym&apos;s details and subscribe, and everything else opens straight away.
         </div>
       ) : null}
       {tenant.state === "grace" ? (

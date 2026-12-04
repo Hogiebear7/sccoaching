@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
   if (!staffUser) {
     return NextResponse.json({ success: false, message: "Only staff can manage invites." }, { status: 403 });
   }
-  const tenantLock = requireTenantAccess(staffUser, { requiresLive: true });
+  const tenantLock = requireTenantAccess(staffUser);
   if (tenantLock) return tenantLock;
 
   let body: unknown;
