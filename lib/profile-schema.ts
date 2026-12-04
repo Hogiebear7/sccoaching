@@ -363,9 +363,9 @@ export interface SignupProfileValues {
   allergies: string[];
   intolerancesOrMedical: string[];
   dietaryNotes: string;
-  // Accent palette preset id (lib/palettes.ts) — always set; defaults to teal.
+  // Accent palette preset id (lib/palettes.ts) — always set; defaults to gold.
   palette: string;
-  // Whole-app theme preset id — always set; defaults to midnight.
+  // Whole-app theme preset id — always set; defaults to navy.
   theme: string;
 }
 
@@ -408,8 +408,8 @@ export const DEFAULT_SIGNUP_VALUES: SignupFormValues = {
   allergies: [],
   intolerancesOrMedical: [],
   dietaryNotes: "",
-  palette: "teal",
-  theme: "midnight",
+  palette: "gold",
+  theme: "navy",
   cycleTrackingEnabled: false,
   menopauseSupportEnabled: false,
   lastPeriodStartDate: "",
