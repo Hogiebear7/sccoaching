@@ -19,7 +19,6 @@ import {
   GENDER_OPTIONS,
   PRIMARY_GOAL_OPTIONS,
 } from "@/lib/profile-options";
-import { PALETTE_OPTIONS, THEME_OPTIONS } from "@/lib/palettes";
 import { useHydrated } from "@/lib/use-hydrated";
 import { AuthShell } from "@/components/auth/AuthShell";
 import {
@@ -741,22 +740,6 @@ export function SignupForm({
                   onChange={(patch) => setValues((prev) => ({ ...prev, ...patch }))}
                 />
               </div>
-
-              <ChoiceGroup
-                label="App theme"
-                description="The background tint of your app. You can change it any time in Settings."
-                options={THEME_OPTIONS}
-                value={values.theme}
-                onChange={(id) => setValues((prev) => ({ ...prev, theme: id }))}
-              />
-
-              <ChoiceGroup
-                label="Accent colour"
-                description="The colour of buttons and highlights in your app. You can change it any time in Settings."
-                options={PALETTE_OPTIONS}
-                value={values.palette}
-                onChange={(id) => setValues((prev) => ({ ...prev, palette: id }))}
-              />
             </>
           )}
 
@@ -975,50 +958,6 @@ export function SignupForm({
         </div>
       </form>
     </AuthShell>
-  );
-}
-
-// Single-choice row of swatch chips (theme and accent), as an ARIA radio group.
-function ChoiceGroup<T extends string>({
-  label,
-  description,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  description: string;
-  options: readonly { id: T; label: string; swatch: string }[];
-  value: string;
-  onChange: (id: T) => void;
-}) {
-  return (
-    <div>
-      <p className="text-sm font-semibold text-zinc-200">{label}</p>
-      <p className="mb-3 mt-1 text-sm leading-relaxed text-zinc-400">{description}</p>
-      <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
-        {options.map((option) => {
-          const selected = value === option.id;
-          return (
-            <button
-              key={option.id}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              onClick={() => onChange(option.id)}
-              className={`inline-flex min-h-11 items-center gap-2 rounded-[3px] border px-3.5 text-sm font-medium transition-colors duration-150 ${
-                selected
-                  ? "border-primary bg-primary/[0.1] text-zinc-50"
-                  : "border-white/[0.14] text-zinc-300 hover:border-white/[0.3] hover:text-zinc-100"
-              }`}
-            >
-              <span aria-hidden="true" className="h-4 w-4 rounded-full ring-1 ring-white/25" style={{ backgroundColor: option.swatch }} />
-              {option.label}
-            </button>
-          );
-        })}
-      </div>
-    </div>
   );
 }
 
