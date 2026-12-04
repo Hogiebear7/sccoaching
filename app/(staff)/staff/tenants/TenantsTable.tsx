@@ -7,6 +7,7 @@ export interface TenantRow {
   id: string;
   name: string;
   slug: string;
+  status: "pending" | "active" | "suspended";
   contactEmail: string;
   state: "active" | "grace" | "locked";
   paidThrough: string;
@@ -78,6 +79,45 @@ function RemoveGym({ row }: { row: TenantRow }) {
         </div>
       )}
       {note ? <p className="mt-2 text-sm text-zinc-300">{note}</p> : null}
+    </div>
+  );
+}
+
+const LISTING: Record<TenantRow["status"], string> = { pending: "Waiting for approval", active: "Approved", suspended: "Suspended" };
+
+// A new gym starts as "waiting for approval": until approved here it can't be found, and its gym code doesn't work for new members.
+function Listing({ row }: { row: TenantRow }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const next = row.status === "active" ? "suspended" : "active";
+
+  async function change() {
+    const question = next === "active" ? `Approve ${row.name}? People will be able to find it and join it with its gym code.` : `Suspend ${row.name}? It will no longer be found, and no one new can join it.`;
+    if (!window.confirm(question)) return;
+    setBusy(true);
+    setNote(null);
+    try {
+      const res = await fetch(`/api/staff/gyms/${encodeURIComponent(row.id)}/status`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: next }) });
+      const json = (await res.json().catch(() => null)) as { message?: string } | null;
+      setNote(json?.message ?? (res.ok ? "Saved." : "Could not save."));
+      if (res.ok) router.refresh();
+    } catch {
+      setNote("Could not reach the server.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-white/10 pt-3 text-sm">
+      <p className="text-zinc-300">
+        Gym: <strong className="text-zinc-100">{LISTING[row.status]}</strong>
+      </p>
+      <button type="button" disabled={busy} onClick={() => void change()} className="rounded-md border border-white/20 px-3 py-1.5 font-semibold text-zinc-100 disabled:opacity-60">
+        {busy ? "Saving…" : next === "active" ? "Approve" : "Suspend"}
+      </button>
+      {note ? <p role="status" className="text-zinc-300">{note}</p> : null}
     </div>
   );
 }
@@ -201,7 +241,7 @@ function Row({ row }: { row: TenantRow }) {
           <input type="number" min={0} max={60} value={graceDays} onChange={(e) => setGraceDays(e.target.value)} className="mt-1 block w-full rounded-md border border-white/10 bg-transparent px-2 py-1.5 text-sm text-zinc-100" />
         </label>
         <label className="text-xs text-zinc-400">
-          Payment link (https, shown to this gym's staff)
+          Payment link (https, shown to this gym&apos;s staff)
           <input type="url" value={payUrl} onChange={(e) => setPayUrl(e.target.value)} className="mt-1 block w-full rounded-md border border-white/10 bg-transparent px-2 py-1.5 text-sm text-zinc-100" />
         </label>
         <label className="text-xs text-zinc-400">
@@ -225,6 +265,7 @@ function Row({ row }: { row: TenantRow }) {
         ) : null}
         {message ? <p className="text-sm text-zinc-300">{message}</p> : null}
       </div>
+      {row.slug !== "sc-performance-coaching" ? <Listing row={row} /> : null}
       {row.slug !== "sc-performance-coaching" ? <WorkplaceUnlock row={row} /> : null}
       {row.slug !== "sc-performance-coaching" ? <RemoveGym row={row} /> : null}
     </li>
