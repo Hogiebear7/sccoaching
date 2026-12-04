@@ -20,6 +20,7 @@ export default async function StaffTenantsPage() {
         id: g.id,
         name: g.name,
         slug: g.slug,
+        status: g.status,
         contactEmail: g.contactEmail,
         state: a.state,
         paidThrough: g.platformBilling?.paidThrough ?? "",
