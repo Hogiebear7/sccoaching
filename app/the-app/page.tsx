@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { AppFeatureGrid } from "@/components/marketing/AppFeatureGrid";
 import { AppShowcase } from "@/components/marketing/AppShowcase";
+import { BrochureShelf } from "@/components/marketing/BrochureShelf";
 import { BusinessFeatureGrid, type BusinessFeature } from "@/components/marketing/BusinessFeatureGrid";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, CtaBand, H2, MarketingPage, PageIntro, SECTION, SectionLabel } from "@/components/marketing/MarketingPage";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
@@ -85,6 +86,13 @@ export default function TheAppPage() {
           </div>
         </div>
       </section>
+
+      <BrochureShelf
+        keys={["members"]}
+        label="Brochure"
+        title="Read it, share it."
+        intro="A short brochure on what the app does for you, to download or send to a friend."
+      />
 
       <CtaBand
         title="Train with a coach, or on your own."
