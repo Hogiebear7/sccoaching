@@ -28,6 +28,7 @@ vi.mock("@/lib/billing", () => ({ isBillingProviderConfigured: () => true }));
 vi.mock("@/lib/payments", () => ({
   purchasedPassBalance: () => 0,
   expiringPassSummary: () => null,
+  passClockStatus: () => null,
 }));
 vi.mock("@/lib/membership-entitlement", () => ({ resolveSubscriptionEntitlement: () => null }));
 vi.mock("@/app/(dashboard)/dashboard/membership/MembershipView", () => ({ MembershipView: () => null }));

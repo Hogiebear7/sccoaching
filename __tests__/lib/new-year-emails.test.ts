@@ -83,3 +83,13 @@ describe("New Year email wording", () => {
     expect(newYearEmail("nope", ctx)).toBeNull();
   });
 });
+
+describe("New Year homepage banner dates", () => {
+  it("shows from 28 Dec to 31 Jan (Dublin), both days included, and not before or after", async () => {
+    const { newYearOfferOn } = await import("@/components/marketing/NewYearBand");
+    expect(newYearOfferOn(new Date("2026-12-27T23:59:00Z"))).toBe(false);
+    expect(newYearOfferOn(new Date("2026-12-28T00:00:00Z"))).toBe(true);
+    expect(newYearOfferOn(new Date("2027-01-31T23:59:00Z"))).toBe(true);
+    expect(newYearOfferOn(new Date("2027-02-01T00:00:00Z"))).toBe(false);
+  });
+});
