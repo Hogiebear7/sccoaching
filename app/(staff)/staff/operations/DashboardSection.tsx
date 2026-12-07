@@ -313,6 +313,31 @@ export function DashboardSection({ today, dashboard }: { today: StaffToday; dash
           )}
         </Card>
       </div>
+
+      {/* Passes that have finished: who still needs a follow-up about a membership. Only shown when there is someone. */}
+      {(today.passFinished?.length ?? 0) > 0 ? (
+        <Card title="Finished their 6 weeks" subtitle="Their 16-session pass is used up or over. See who has joined a membership yet.">
+          <ul className="-mx-2">
+            {today.passFinished!.slice(0, 8).map((m) => (
+              <li key={m.userId}>
+                <Link href={`/staff/members/${m.userId}`} className="flex items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-[#f4f6fa]">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[14px] font-medium text-foreground">{m.name}</span>
+                    <span className="block truncate text-[13px] text-muted-foreground">Pass {m.finishedHow}</span>
+                  </span>
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold ${
+                      m.membership === "joined" ? "bg-[#e6f6ec] text-[#14733a]" : m.membership === "waiting" ? "bg-[#fdf3e2] text-[#b45309]" : "bg-[#fdecec] text-[#b4232b]"
+                    }`}
+                  >
+                    {m.membership === "joined" ? "Membership running" : m.membership === "waiting" ? "Joined, waiting to start" : "No membership yet"}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
     </div>
   );
 }

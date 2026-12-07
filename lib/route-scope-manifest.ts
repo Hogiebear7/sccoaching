@@ -368,6 +368,7 @@ export const ROUTE_SCOPE_MANIFEST: readonly RouteScopeEntry[] = [
   { route: "staff/members/[userId]/delete", scope: "tenant-staff", capabilities: ["members.hardDelete"], evidence: ["sameGym("], lockoutEnforced: true, runtimeTenantContext: true },
   { route: "staff/members/[userId]/extra-sessions", scope: "tenant-staff", capabilities: ["members.billing"], evidence: ["sameGym("], lockoutEnforced: true },
   { route: "staff/members/[userId]/pause", scope: "tenant-staff", capabilities: ["members.billing"], evidence: ["sameGym("], lockoutEnforced: true },
+  { route: "staff/members/[userId]/start-membership", scope: "tenant-staff", capabilities: ["members.billing"], evidence: ["sameGym("], lockoutEnforced: true },
   { route: "staff/members/[userId]/summary", scope: "tenant-staff", capabilities: ["members.view"], evidence: ["sameGym(", "staffCanViewMemberData"], note: "Gym-Membership members only (the staff data wall).", lockoutEnforced: true, runtimeTenantContext: true },
   { route: "staff/members/[userId]/brief", scope: "tenant-staff", capabilities: ["members.view"], evidence: ["sameGym(", "staffCanViewMemberData"], note: "Compact pre-class view; gym-Membership members only.", lockoutEnforced: true, runtimeTenantContext: true },
   { route: "staff/members/[userId]/subscription", scope: "tenant-staff", capabilities: ["members.billing"], evidence: ["sameGym(", "staffAuthorizedForCatalogPackage", "ownerGymFor"], runtimeTenantContext: true, lockoutEnforced: true },

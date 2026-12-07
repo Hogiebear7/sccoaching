@@ -1067,6 +1067,7 @@ export type StaffActionType =
   | "ai_resumed"
   | "membership_paused"
   | "membership_resumed"
+  | "membership_started_early"
   | "membership_status_set"
   | "extra_sessions_granted"
   | "payment_recorded"

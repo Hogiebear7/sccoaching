@@ -8,6 +8,7 @@ import { findAllBookings, findAllNoShows, findClasses, findMembershipPackageById
 import { buildMembersSheet } from "@/lib/exports";
 import { sameGym } from "@/lib/gym-scope";
 import { memberListGroup } from "@/lib/member-list-group";
+import { finishedPassesFor, type FinishedPass } from "@/lib/pass-finished";
 
 export interface MonthFigure {
   label: string;
@@ -31,6 +32,8 @@ export interface StaffToday {
   monthLabel: string;
   figures: MonthFigure[];
   atRisk: AtRiskMember[];
+  /** Members whose 16-session pass has finished, and whether they have joined a membership yet. Optional so older callers keep working. */
+  passFinished?: FinishedPass[];
 }
 
 const AT_RISK_DAYS = 14;
@@ -102,5 +105,6 @@ export function buildStaffToday(staff: { gymId?: string | null }, now: Date = ne
     monthLabel: new Date(`${thisMonth[0]}T00:00:00Z`).toLocaleDateString("en-IE", { month: "long", year: "numeric", timeZone: "UTC" }),
     figures,
     atRisk,
+    passFinished: finishedPassesFor(staff, now),
   };
 }

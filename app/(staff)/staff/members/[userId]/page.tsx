@@ -61,6 +61,7 @@ import { ParqSummary } from "@/components/staff/ParqSummary";
 import { WorkplaceMemberPanel } from "@/components/staff/WorkplaceMemberPanel";
 import { staffWorkplaceView } from "@/lib/workplace";
 import { StaffMemberEditor } from "./StaffMemberEditor";
+import { StartMembershipPanel } from "./StartMembershipPanel";
 
 function CycleInfoRow({ label, value }: { label: string; value: string }) {
   return (
@@ -295,6 +296,10 @@ export default async function StaffMemberDetailPage({
 
       {/* Membership & access is admin-only. A coach never sees this panel, and its API routes (tier / pause / subscription /
           extra-sessions) enforce the same capabilities server-side: granting needs members.grantTier, the rest members.billing. */}
+      {canEditBilling && subscription?.status === "paused" && subscription.activatesAt ? (
+        <StartMembershipPanel memberId={user.id} startsOn={subscription.activatesAt} />
+      ) : null}
+
       {canGrantTier || canEditBilling ? (
         <MembershipAccessPanel
           memberId={user.id}

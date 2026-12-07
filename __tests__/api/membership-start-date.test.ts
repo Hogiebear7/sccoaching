@@ -218,3 +218,57 @@ describe("booking the first class", () => {
     await vi.waitFor(() => expect(sub().startSynced).toBe(true)); // Stripe is told a moment later
   });
 });
+
+describe("staff start a held membership early", () => {
+  async function heldMember() {
+    const base = { categoryId: "cat-primary", shortDescription: null, fullDescription: null, sessionAllowanceType: "fixed_count", eligibleClassTypes: [], visible: true, sortOrder: 0, stripeProductId: null, deliveryChannel: "in_person", createdAt: T, updatedAt: T };
+    fx.db.saveMembershipPackage({ ...base, id: "pkg_ny", name: "New Year 16", slug: "ny", packageType: "pass", sessionAllowanceCount: 2, newMembersOnly: true, passValidityDays: 42, passStartsAtFirstSession: true, passStartWithinDays: 60 } as never);
+    fx.db.savePurchase({ id: "pur_ny", userId: fx.memberA.id, kind: "pass_pack", productId: "pkg_ny", description: "x", amountCents: 16000, status: "paid", provider: "stripe", providerOrderId: null, providerPaymentRef: null, checkoutUrl: null, idempotencyKey: "k_ny", createdAt: T, updatedAt: T } as never);
+    const { applyPaidPassPurchase, passTermsOf, consumePurchasedPass } = await import("@/lib/payments");
+    applyPaidPassPurchase({ id: "pur_ny", userId: fx.memberA.id } as never, { passCount: 2, name: "New Year 16", ...passTermsOf({ passValidityDays: 42, passStartsAtFirstSession: true, passStartWithinDays: 60 }) });
+    consumePurchasedPass({ userId: fx.memberA.id, bookingId: "b1" });
+    consumePurchasedPass({ userId: fx.memberA.id, bookingId: "b2" }); // all used up
+    const until = new Date(Date.now() + 20 * DAY).toISOString();
+    fx.setSubscription(fx.memberA.id, { packageId: fx.ids.membershipPackage, billingOptionId: fx.ids.membershipOption, status: "paused", pausedUntil: until, statusBeforePause: "active", activatesAt: until, provider: "stripe", providerSubscriptionId: "sub_held_1", currentPeriodEnd: until } as never);
+  }
+  async function start(sessionUserId: string, target = fx.memberA.id) {
+    const { POST } = await import("@/app/api/staff/members/[userId]/start-membership/route");
+    return POST(new NextRequest("http://localhost/api", { method: "POST", headers: { "Content-Type": "application/json", Cookie: fx.cookie(sessionUserId) }, body: "{}" }), { params: Promise.resolve({ userId: target }) });
+  }
+
+  it("lists a finished pass with its membership state", async () => {
+    await heldMember();
+    const { finishedPassesFor } = await import("@/lib/pass-finished");
+    const list = finishedPassesFor({ gymId: null });
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ userId: fx.memberA.id, membership: "waiting", finishedHow: "used up" });
+    fx.setSubscription(fx.memberA.id, { packageId: fx.ids.membershipPackage, billingOptionId: fx.ids.membershipOption, status: "active" } as never);
+    expect(finishedPassesFor({ gymId: null })[0].membership).toBe("joined");
+    fx.db.saveSubscription({ ...sub(), status: "inactive" } as never);
+    expect(finishedPassesFor({ gymId: null })[0].membership).toBe("none");
+  });
+
+  it("staff start it now: Stripe takes the first payment straight away and the membership is active", async () => {
+    await heldMember();
+    const res = await start(fx.adminA.id);
+    expect(res.status).toBe(200);
+    const call = calls.find((c) => c.url.includes("/subscriptions/sub_held_1"))!;
+    expect(call.body).toContain("trial_end=now");
+    expect(sub()).toMatchObject({ status: "active", pausedUntil: null, activatesAt: null });
+  });
+
+  it("a member cannot, another gym's staff cannot, and nothing changes if Stripe refuses", async () => {
+    await heldMember();
+    expect((await start(fx.memberA.id)).status).toBe(403);
+    expect((await start(fx.adminB.id)).status).toBe(404);
+    stripeOk = false;
+    const res = await start(fx.adminA.id);
+    expect(res.status).toBe(409);
+    expect(sub().status).toBe("paused");
+  });
+
+  it("refuses a membership that is not waiting for a pass", async () => {
+    fx.setSubscription(fx.memberA.id, { packageId: fx.ids.membershipPackage, billingOptionId: fx.ids.membershipOption, status: "active" } as never);
+    expect((await start(fx.adminA.id)).status).toBe(409);
+  });
+});

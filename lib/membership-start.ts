@@ -9,7 +9,7 @@
 import { findAllSubscriptions, findMembershipBillingOptionById, findSubscriptionByUserId, updateSubscription, type SubscriptionRecord } from "./db";
 import { billingIntervalFromOption } from "./membership-entitlement";
 import { passClockStatus } from "./payments";
-import { updateStripeTrialEnd } from "./providers/stripe";
+import { startStripeSubscriptionNow, updateStripeTrialEnd } from "./providers/stripe";
 
 export const START_GRACE_DAYS = 10;
 /** Stripe will not accept a delayed first payment less than 48 hours away; one hour of margin. */
@@ -104,4 +104,25 @@ export async function retryStartSync(userId: string): Promise<boolean> {
   const ok = await syncStripe(sub, sub.currentPeriodEnd);
   if (ok) updateSubscription(userId, () => ({ startSynced: true }));
   return ok;
+}
+
+/**
+ * Staff start a membership that is being held until a pass ends, now (the member's pass finished early and they have joined). Stripe is told to take the first payment
+ * straight away; locally the membership becomes active with a fresh month from today. If the payment then fails, Stripe's failed-payment event marks it past due as usual.
+ */
+export async function startHeldMembershipNow(userId: string, now: Date = new Date()): Promise<{ ok: true } | { ok: false; message: string }> {
+  const current = findSubscriptionByUserId(userId);
+  if (!current || current.status !== "paused" || !current.activatesAt) return { ok: false, message: "This membership is not waiting for a pass to end." };
+  if (current.provider === "stripe" && current.providerSubscriptionId) {
+    const ok = await startStripeSubscriptionNow(current.providerSubscriptionId, current.providerAccountId ?? null);
+    if (!ok) return { ok: false, message: "Stripe did not accept that, so nothing was changed. Try again in a moment." };
+  }
+  const interval = billingIntervalFromOption(current.billingOptionId ? findMembershipBillingOptionById(current.billingOptionId) : undefined);
+  const end = addMonthsUTC(now, monthsOf(interval)).toISOString();
+  updateSubscription(userId, (cur) =>
+    cur.status === "paused" && cur.activatesAt
+      ? { status: "active", pausedUntil: null, statusBeforePause: null, activatesAt: null, startedAt: now.toISOString(), startSynced: true, currentPeriodEnd: end, updatedAt: now.toISOString() }
+      : null
+  );
+  return { ok: true };
 }
