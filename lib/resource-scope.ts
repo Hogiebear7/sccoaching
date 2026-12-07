@@ -142,6 +142,12 @@ export const COLLECTION_SCOPE = {
   bugReports: user("userId", "Staff triage is same-gym only."),
   recipes: user(),
   shoppingListItems: user(),
+  dishes: user("userId", "A member's own saved dishes. Never visible to staff or other members unless the member shares a copy (sharedRecipes)."),
+  sharedRecipes: user("authorId", "A copy of a dish its author shared. Visible only to the author's gym community or to the members of the one group it was shared to; staff never read it through a staff route."),
+  recipeReports: user("reporterId", "A member's report about a shared recipe. Read only by the platform when reviewing reports."),
+  sharedLists: user("ownerId", "A shopping list its owner shared with up to 4 others by an invite code. Members may come from any gym: access is by being on the list, never by gym."),
+  sharedListMembers: user("userId", "Who is on a shared list. Read only by people on the same list."),
+  sharedListItems: user("addedBy", "One row per item so simultaneous edits cannot overwrite each other. Read and changed only by people on the item's list."),
 } as const satisfies Record<DatabaseCollectionName, CollectionScope>;
 
 // Every module-level cache or long-lived in-memory structure under lib/. A cache must be one of:
