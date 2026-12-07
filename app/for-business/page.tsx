@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { BusinessFeatureGrid, type BusinessFeature } from "@/components/marketing/BusinessFeatureGrid";
+import { BrochureShelf } from "@/components/marketing/BrochureShelf";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, CtaBand, H2, MarketingPage, PageIntro, SECTION, SectionLabel } from "@/components/marketing/MarketingPage";
 import { BRAND_NAME } from "@/lib/content";
 
@@ -162,6 +163,13 @@ export default function ForBusinessPage() {
           </p>
         </div>
       </section>
+
+      <BrochureShelf
+        keys={["gym-owners", "workplace-gyms"]}
+        label="Brochures"
+        title="Take the details with you."
+        intro="Short brochures you can read, download and share with your team: one for gyms and coaches, one for workplace and corporate gyms."
+      />
 
       <CtaBand
         title="Ready to run your gym on the app?"
