@@ -22,6 +22,7 @@ import { catalogScopesMatch, isGlobalCatalogPackage, ownerGymForCatalogPackage }
 import { ENTITLEMENT_CONFLICT_MEMBER_MESSAGE, evaluateEntitlementConflict, packageScopeResolver, scopeOfPackage } from "@/lib/iap/entitlement-conflict";
 import { gymCheckoutAccount, stripeConnectEnabled } from "@/lib/gym-stripe";
 import { packageRefusal } from "@/lib/limited-offer";
+import { passHoldFor } from "@/lib/membership-start";
 import { isPeriodLapsed } from "@/lib/membership-status";
 import { cleanPaymentLink } from "@/lib/payment-link";
 import { isPurchaseCheckoutReusable } from "@/lib/payments";
@@ -341,8 +342,14 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // Someone with a New Year pass still running joins with the first payment delayed to the day the pass ends, and the membership inactive until then. A pass that has not
+  // started yet cannot be joined over (its end date is not known). Workplace gyms keep their own delayed first payment.
+  const passHold = option.billingType === "recurring" && !workplace.firstPaymentAt && pkg.deliveryChannel !== "app_only" ? passHoldFor(user.id) : ({ ok: true, until: null } as const);
+  if (!passHold.ok) return NextResponse.json({ success: false, message: passHold.message }, { status: 409 });
+
   const pendingBase: SubscriptionRecord = {
     userId: user.id,
+    activatesAt: passHold.until ? passHold.until.toISOString() : null,
     packageId: pkg.id,
     billingOptionId: option.id,
     status: "pending",
@@ -381,7 +388,7 @@ export async function POST(request: NextRequest) {
     productName: `${pkg.name} — ${option.name}`,
     reference: `${user.id}:${option.id}:${Date.now()}`,
     stripeAccount: gymAccount,
-    trialEnd: workplace.firstPaymentAt ? Math.floor(workplace.firstPaymentAt.getTime() / 1000) : null,
+    trialEnd: workplace.firstPaymentAt ? Math.floor(workplace.firstPaymentAt.getTime() / 1000) : passHold.until ? Math.floor(passHold.until.getTime() / 1000) : null,
   });
 
   if (checkout.error || !checkout.sessionId) {

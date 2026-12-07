@@ -16,6 +16,7 @@ import { canManageCard } from "@/lib/member-card";
 import { isPeriodLapsed } from "@/lib/membership-status";
 import { withoutCategoriesEmptiedByTrialRule } from "@/lib/intro-pass";
 import { packageRefusal } from "@/lib/limited-offer";
+import { membershipStartNote } from "@/lib/membership-start-note";
 import { resolveSubscriptionEntitlement } from "@/lib/membership-entitlement";
 import { expiringPassSummary, passClockStatus, purchasedPassBalance } from "@/lib/payments";
 import { classPassBalance } from "@/lib/scheduling-status";
@@ -137,6 +138,7 @@ export default async function DashboardMembershipPage({
       purchasedPasses={purchasedPassBalance(user.id)}
       expiringPasses={expiringPassSummary(user.id, 30)}
       passClock={passClockStatus(user.id)}
+      startNote={membershipStartNote(subscription)}
       passCheckoutStatus={passCheckoutStatus}
       billingConfigured={isBillingProviderConfigured()}
       payDirectTo={payment.payDirectTo}
