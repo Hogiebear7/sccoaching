@@ -106,7 +106,7 @@ export function purchasedPassBalance(userId: string, now: Date = new Date(), cla
   return Math.max(0, Math.min(available, forType));
 }
 
-export type PurchasedPassPool = { remaining: number; expiresAt: string | null; purchaseId: string | null };
+export type PurchasedPassPool = { remaining: number; expiresAt: string | null; purchaseId: string | null; endsDaysAfterFirstUse?: number | null; startedAt?: string | null };
 
 // Which class types a pass can book: the ones ticked on the package it was bought on (none ticked = every class). The package's settings as they are now.
 // A pass with no purchase or no surviving package (staff adjustments, long-removed products) is not restricted: it was already given or paid for.
@@ -141,7 +141,7 @@ export function purchasedPassPools(userId: string): PurchasedPassPool[] {
   for (const e of entries) {
     switch (e.reason) {
       case "purchase": {
-        const pool: Pool = { remaining: e.delta, expiresAt: e.expiresAt ?? null, purchaseId: e.purchaseId ?? null };
+        const pool: Pool = { remaining: e.delta, expiresAt: e.expiresAt ?? null, purchaseId: e.purchaseId ?? null, endsDaysAfterFirstUse: e.endsDaysAfterFirstUse ?? null, startedAt: null };
         pools.push(pool);
         if (e.purchaseId) poolByPurchase.set(e.purchaseId, pool);
         break;
@@ -175,6 +175,12 @@ export function purchasedPassPools(userId: string): PurchasedPassPool[] {
         const pool = named && usableAt(named, e.createdAt) ? named : pools.find((p) => usableAt(p, e.createdAt));
         if (pool) {
           pool.remaining -= 1;
+          // A pass whose clock starts at the first session: the first booking starts it. It ends that many days later, or at the start deadline if that is sooner.
+          if (pool.endsDaysAfterFirstUse && !pool.startedAt) {
+            pool.startedAt = e.createdAt;
+            const end = new Date(new Date(e.createdAt).getTime() + pool.endsDaysAfterFirstUse * 86_400_000).toISOString();
+            pool.expiresAt = pool.expiresAt === null || end < pool.expiresAt ? end : pool.expiresAt;
+          }
           if (e.bookingId) poolByBooking.set(e.bookingId, pool);
         } else {
           deficit += 1;
@@ -228,12 +234,28 @@ export function expiringPassSummary(
   };
 }
 
+/**
+ * For a pass whose days start at the first class: where it is now. "waiting" = not started yet (book the first class by `by`); "running" = started, the sessions can be
+ * used until `by`. Null when the member has no such pass with sessions left.
+ */
+export function passClockStatus(userId: string, now: Date = new Date()): { state: "waiting" | "running"; by: string } | null {
+  const nowIso = now.toISOString();
+  const pool = purchasedPassPools(userId).find((p) => p.endsDaysAfterFirstUse && p.remaining > 0 && p.expiresAt !== null && p.expiresAt > nowIso);
+  if (!pool || pool.expiresAt === null) return null;
+  return { state: pool.startedAt ? "running" : "waiting", by: pool.expiresAt };
+}
+
+/** The expiry terms a package gives its passes (none on an ordinary package, so nothing changes for it). */
+export function passTermsOf(pkg: { passValidityDays?: number | null; passStartsAtFirstSession?: boolean; passStartWithinDays?: number | null }): { validityDays: number | null; startsAtFirstSession: boolean; startWithinDays: number | null } {
+  return { validityDays: pkg.passValidityDays ?? null, startsAtFirstSession: pkg.passStartsAtFirstSession === true, startWithinDays: pkg.passStartWithinDays ?? null };
+}
+
 // Credits the passes for a paid purchase exactly once. Safe to call on
 // every webhook delivery: replays and retries find the existing credit and
 // no-op. Returns whether a credit was written on THIS call.
 export function applyPaidPassPurchase(
   purchase: PurchaseRecord,
-  product: { passCount: number; name: string; validityDays?: number | null }
+  product: { passCount: number; name: string; validityDays?: number | null; startsAtFirstSession?: boolean; startWithinDays?: number | null }
 ): boolean {
   const existing = findPassLedgerByPurchaseId(purchase.id);
   if (existing.some((e) => e.reason === "purchase")) return false;
@@ -242,10 +264,12 @@ export function applyPaidPassPurchase(
   // later product edit never shortens (or extends) passes already bought.
   const creditedAt = new Date();
   const validityDays = product.validityDays ?? null;
+  // Clock starts at the first session: the credit only carries the latest the first session can be booked, and the days of use that follow it.
+  const startsLate = product.startsAtFirstSession === true && validityDays !== null;
   const expiresAt =
     validityDays === null
       ? null
-      : new Date(creditedAt.getTime() + validityDays * 86_400_000).toISOString();
+      : new Date(creditedAt.getTime() + (startsLate ? (product.startWithinDays ?? 60) : validityDays) * 86_400_000).toISOString();
 
   const entry: PassLedgerEntryRecord = {
     id: randomUUID(),
@@ -255,6 +279,7 @@ export function applyPaidPassPurchase(
     purchaseId: purchase.id,
     bookingId: null,
     expiresAt,
+    ...(startsLate ? { endsDaysAfterFirstUse: validityDays } : {}),
     note: `${product.name} (${product.passCount} passes)`,
     ownerGym: ownerGymOf(purchase),
     createdAt: creditedAt.toISOString(),

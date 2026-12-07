@@ -41,6 +41,7 @@ import {
 } from "@/lib/db";
 import {
   applyPaidPassPurchase,
+  passTermsOf,
   applyRefundedPassPurchase,
   transitionPurchase,
 } from "@/lib/payments";
@@ -156,7 +157,7 @@ export function applyStripeMemberEvent(event: StripeMemberEvent, source: StripeE
           applyPaidPassPurchase(withRef, {
             passCount: pkg.sessionAllowanceCount ?? 1,
             name: pkg.name,
-            validityDays: null,
+            ...passTermsOf(pkg),
           });
           return ack("Passes credited.", purchaseOwnerGym);
         }

@@ -21,7 +21,7 @@ import { PAY_AT_GYM_MESSAGE, paysThroughPlatformCheckout } from "@/lib/gym-payme
 import { catalogScopesMatch, isGlobalCatalogPackage, ownerGymForCatalogPackage } from "@/lib/gym-scope";
 import { ENTITLEMENT_CONFLICT_MEMBER_MESSAGE, evaluateEntitlementConflict, packageScopeResolver, scopeOfPackage } from "@/lib/iap/entitlement-conflict";
 import { gymCheckoutAccount, stripeConnectEnabled } from "@/lib/gym-stripe";
-import { INTRO_PASS_UNAVAILABLE_MESSAGE, introPassAvailableTo, isIntroPackage } from "@/lib/intro-pass";
+import { packageRefusal } from "@/lib/limited-offer";
 import { isPeriodLapsed } from "@/lib/membership-status";
 import { cleanPaymentLink } from "@/lib/payment-link";
 import { isPurchaseCheckoutReusable } from "@/lib/payments";
@@ -105,8 +105,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, code: "pay_at_gym", message: PAY_AT_GYM_MESSAGE }, { status: 409 });
   }
   if (!platformMoney && !gymAccount) {
-    if (isIntroPackage(pkg) && !introPassAvailableTo(user.id)) {
-      return NextResponse.json({ success: false, message: INTRO_PASS_UNAVAILABLE_MESSAGE }, { status: 409 });
+    const refusal = packageRefusal(pkg, user.id);
+    if (refusal) {
+      return NextResponse.json({ success: false, message: refusal }, { status: 409 });
     }
     const current = findSubscriptionByUserId(user.id);
     if (option.billingType === "recurring" && current?.billingOptionId === option.id && current.status === "active" && !isPeriodLapsed(current)) {
@@ -135,8 +136,9 @@ export async function POST(request: NextRequest) {
   // ── One-time: a class pass / top-up purchase ─────────────────────────
   if (option.billingType === "one_time") {
     // A trial pass: once per member, and only before any membership. Refused here as well as hidden in the catalogue.
-    if (isIntroPackage(pkg) && !introPassAvailableTo(user.id)) {
-      return NextResponse.json({ success: false, message: INTRO_PASS_UNAVAILABLE_MESSAGE }, { status: 409 });
+    const refusal = packageRefusal(pkg, user.id);
+    if (refusal) {
+      return NextResponse.json({ success: false, message: refusal }, { status: 409 });
     }
     const key = `${user.id}:catalog:${option.id}`;
     const existing = findPurchaseByIdempotencyKey(key);

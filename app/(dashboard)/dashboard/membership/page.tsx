@@ -14,9 +14,10 @@ import { memberPaymentView } from "@/lib/gym-stripe";
 import { isGlobalCatalogPackage, sameGym } from "@/lib/gym-scope";
 import { canManageCard } from "@/lib/member-card";
 import { isPeriodLapsed } from "@/lib/membership-status";
-import { introPassAvailableTo, isIntroPackage, withoutCategoriesEmptiedByTrialRule } from "@/lib/intro-pass";
+import { withoutCategoriesEmptiedByTrialRule } from "@/lib/intro-pass";
+import { packageRefusal } from "@/lib/limited-offer";
 import { resolveSubscriptionEntitlement } from "@/lib/membership-entitlement";
-import { expiringPassSummary, purchasedPassBalance } from "@/lib/payments";
+import { expiringPassSummary, passClockStatus, purchasedPassBalance } from "@/lib/payments";
 import { classPassBalance } from "@/lib/scheduling-status";
 import { verifySession } from "@/lib/session";
 import { memberWorkplaceView, priceOfferedTo } from "@/lib/workplace";
@@ -81,17 +82,14 @@ export default async function DashboardMembershipPage({
   // and options only nested under categories, so categories are the member
   // gym's own plus those of the surviving (global) packages.
   const allCategories = findMembershipCategories();
-  let introAvailable: boolean | undefined; // worked out only if the catalogue actually has a trial pass
   const hiddenTrialCategoryIds = new Set<string>(); // categories that lost a trial pass this member cannot buy
   const packages = findMembershipPackages().filter((p) => {
     if (!p.visible) return false;
     // The trial pass is hidden once the member has bought it or has had a membership (lib/intro-pass.ts).
-    if (isIntroPackage(p)) {
-      introAvailable ??= introPassAvailableTo(user.id);
-      if (!introAvailable) {
-        hiddenTrialCategoryIds.add(p.categoryId);
-        return false;
-      }
+    // Hidden when it cannot be bought: the trial pass once used, a limited offer outside its dates or for someone who has been a member (lib/limited-offer.ts).
+    if (packageRefusal(p, user.id)) {
+      hiddenTrialCategoryIds.add(p.categoryId);
+      return false;
     }
     if (openedFromApp && !sellableWhenOpenedFromApp(p)) return false;
     if (isGlobalCatalogPackage(p)) return true;
@@ -138,6 +136,7 @@ export default async function DashboardMembershipPage({
       passBalance={currentPlan && subscription ? classPassBalance(currentPlan, subscription) : null}
       purchasedPasses={purchasedPassBalance(user.id)}
       expiringPasses={expiringPassSummary(user.id, 30)}
+      passClock={passClockStatus(user.id)}
       passCheckoutStatus={passCheckoutStatus}
       billingConfigured={isBillingProviderConfigured()}
       payDirectTo={payment.payDirectTo}

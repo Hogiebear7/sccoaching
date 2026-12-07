@@ -1,6 +1,7 @@
 import { aiSpendAlertJob } from "./ai-spend-alert";
 import { checkEmailUsageJob } from "./check-email-usage";
 import { sendJourneyEmailsJob } from "./send-journey-emails";
+import { sendNewYearEmailsJob } from "./send-new-year-emails";
 import { newsletterNudgeJob } from "./newsletter-nudge";
 import { monthlyReportEmailJob } from "./monthly-report-email";
 import { managerReportEmailJob } from "./manager-report-email";
@@ -64,6 +65,7 @@ export const ALL_JOBS: JobDefinition[] = [
   aiSpendAlertJob,
   checkEmailUsageJob,
   sendJourneyEmailsJob,
+  sendNewYearEmailsJob,
   newsletterNudgeJob,
   monthlyReportEmailJob,
   managerReportEmailJob,

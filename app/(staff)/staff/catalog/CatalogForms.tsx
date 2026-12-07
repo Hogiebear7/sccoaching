@@ -269,6 +269,12 @@ export function PackageForm({ pkg, classCategories, paidDirect = false, onSave, 
   const [billingChannel, setBillingChannel] = useState<BillingChannel>(pkg.billingChannel);
   const [accessType, setAccessType] = useState<AccessType>(pkg.accessType);
   const [introOnly, setIntroOnly] = useState(pkg.introOnly ?? false);
+  const [newMembersOnly, setNewMembersOnly] = useState(pkg.newMembersOnly ?? false);
+  const [availableFrom, setAvailableFrom] = useState(pkg.availableFrom ?? "");
+  const [availableUntil, setAvailableUntil] = useState(pkg.availableUntil ?? "");
+  const [validityDays, setValidityDays] = useState(pkg.passValidityDays != null ? String(pkg.passValidityDays) : "");
+  const [startsAtFirst, setStartsAtFirst] = useState(pkg.passStartsAtFirstSession ?? false);
+  const [startWithin, setStartWithin] = useState(pkg.passStartWithinDays != null ? String(pkg.passStartWithinDays) : "60");
   const { busy, problem, setProblem, submit } = useSaving();
 
   return (
@@ -287,6 +293,8 @@ export function PackageForm({ pkg, classCategories, paidDirect = false, onSave, 
             sessionAllowanceCount: allowanceType === "fixed_count" ? Number(count) : null,
             eligibleClassTypes: eligible, visible: pkg.visible, sortOrder: Number(sortOrder), stripeProductId, imageUrl, imageAlt,
             deliveryChannel, billingChannel, accessType, introOnly: packageType === "pass" && introOnly,
+            newMembersOnly, availableFrom: availableFrom || null, availableUntil: availableUntil || null,
+            passValidityDays: validityDays ? Number(validityDays) : null, passStartsAtFirstSession: startsAtFirst, passStartWithinDays: startWithin ? Number(startWithin) : null,
           })
         );
       }}
@@ -325,6 +333,39 @@ export function PackageForm({ pkg, classCategories, paidDirect = false, onSave, 
             <strong>Trial pass.</strong> Each person can buy it once, and only before they have had a membership.
           </span>
         </label>
+      ) : null}
+      {packageType === "pass" ? (
+        <div className="grid gap-3 rounded-lg border border-border p-3">
+          <p className="text-sm font-semibold text-foreground">Special offer settings (all optional)</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="On sale from" hint="Leave empty to sell it all the time.">
+              <input type="date" className={input} value={availableFrom} onChange={(e) => setAvailableFrom(e.target.value)} />
+            </Field>
+            <Field label="On sale until (this day included)">
+              <input type="date" className={input} value={availableUntil} onChange={(e) => setAvailableUntil(e.target.value)} />
+            </Field>
+          </div>
+          <label className="flex items-start gap-2 text-sm text-foreground">
+            <input type="checkbox" className="mt-0.5 h-4 w-4" checked={newMembersOnly} onChange={(e) => setNewMembersOnly(e.target.checked)} />
+            <span>
+              <strong>New people only.</strong> Only someone who has never had a membership can buy it, once. Someone who bought a trial pass can still buy it.
+            </span>
+          </label>
+          <Field label="Days the classes can be used" hint="Leave empty for no end date. The New Year pass is 42 days (6 weeks).">
+            <input type="number" min={1} max={730} className={`${input} max-w-32`} value={validityDays} onChange={(e) => setValidityDays(e.target.value)} />
+          </Field>
+          <label className="flex items-start gap-2 text-sm text-foreground">
+            <input type="checkbox" className="mt-0.5 h-4 w-4" checked={startsAtFirst} onChange={(e) => setStartsAtFirst(e.target.checked)} />
+            <span>
+              <strong>The days start at their first class</strong>, not on the day they pay.
+            </span>
+          </label>
+          {startsAtFirst ? (
+            <Field label="Book the first class within (days of paying)" hint="After this the pass ends, so an unused pass doesn't last forever.">
+              <input type="number" min={1} max={730} className={`${input} max-w-32`} value={startWithin} onChange={(e) => setStartWithin(e.target.value)} />
+            </Field>
+          ) : null}
+        </div>
       ) : null}
       <ClassTypePicker classCategories={classCategories} selected={eligible} onChange={setEligible} />
       <MoreOptions>

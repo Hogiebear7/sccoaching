@@ -18,6 +18,7 @@ import { H2, SECTION } from "@/components/marketing/MarketingPage";
 import { MemberPreviewStack } from "@/components/marketing/MemberPreviewStack";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { SiteHeader } from "@/components/marketing/SiteHeader";
+import { NewYearBand } from "@/components/marketing/NewYearBand";
 import { TrialPassBand } from "@/components/marketing/TrialPassBand";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
@@ -50,6 +51,7 @@ export default async function Root() {
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(healthClubJsonLd()) }} />
       <SiteHeader />
+      <NewYearBand strip />
 
       {/* Hero — who we help and the outcome, one primary action, the real
           training floor as the brand-led visual. */}
@@ -130,7 +132,8 @@ export default async function Root() {
           <ScrollReveal className="mt-12">
             <ClassOffers />
           </ScrollReveal>
-          <ScrollReveal className="mt-5">
+          <ScrollReveal className="mt-5 grid gap-3">
+            <NewYearBand />
             <TrialPassBand />
           </ScrollReveal>
           <Link href="/classes" className={`mt-10 ${MORE_LINK}`}>

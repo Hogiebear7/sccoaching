@@ -71,6 +71,7 @@ export function MembershipView({
   passBalance,
   purchasedPasses,
   expiringPasses,
+  passClock,
   passCheckoutStatus,
   billingConfigured,
   payDirectTo = null,
@@ -101,6 +102,8 @@ export function MembershipView({
   purchasedPasses: number;
   /** Usable purchased passes nearing their use-by date (next 30 days). */
   expiringPasses: { count: number; soonestExpiresAt: string } | null;
+  /** A pass whose days start at the first class: waiting for that class, or running until a date. */
+  passClock?: { state: "waiting" | "running"; by: string } | null;
   /** Return-from-checkout banner state ("pending" | "cancelled"). */
   passCheckoutStatus: string | null;
   billingConfigured: boolean;
@@ -280,6 +283,13 @@ export function MembershipView({
               <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
                 Each pass books the class types on the pack you bought. With a membership, a pass is only used when the membership can&apos;t cover a class.
               </p>
+              {passClock && (
+                <p className="mt-1.5 text-[11px] font-medium text-foreground">
+                  {passClock.state === "waiting"
+                    ? `Your 6 weeks start when you book your first class. Book it by ${formatMembershipDate(passClock.by)}.`
+                    : `Your pass runs until ${formatMembershipDate(passClock.by)}.`}
+                </p>
+              )}
               {expiringPasses && (
                 <p className="mt-1.5 text-[11px] font-medium text-[var(--warning)]">
                   {expiringPasses.count} pass{expiringPasses.count === 1 ? "" : "es"} must be used by{" "}
