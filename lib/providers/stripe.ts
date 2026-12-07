@@ -350,6 +350,12 @@ export async function updateStripeTrialEnd(subscriptionId: string, trialEndUnixS
   return result !== null;
 }
 
+/** Ends a delayed first payment now, so the first payment is taken straight away (a membership held until a pass ends, started early by staff). */
+export async function startStripeSubscriptionNow(subscriptionId: string, account: string | null): Promise<boolean> {
+  const result = await stripeCall("POST", `/subscriptions/${encodeURIComponent(subscriptionId)}`, { trial_end: "now", proration_behavior: "none" }, undefined, account);
+  return result !== null;
+}
+
 // ── The member's own card and cancellation page (Stripe's Billing Portal) ─────────────────────────────
 // The account's default portal page belongs to gyms paying for the platform (lib/tenant-subscription.ts), so members get their own,
 // made once and found again by its metadata: change the card, see receipts, cancel at the end of the paid period. Nothing else.

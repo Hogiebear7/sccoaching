@@ -23,6 +23,7 @@ import { syncBookingToWeeklyTraining } from "@/lib/weekly-training-sync";
 import { consumePurchasedPass } from "@/lib/payments";
 import { verifyRequestSession } from "@/lib/mobile-auth";
 import { requireTenantAccess } from "@/lib/tenant-request";
+import { startMembershipClock } from "@/lib/membership-start";
 
 export async function POST(request: NextRequest) {
   const userId = verifyRequestSession(request)?.userId ?? null;
@@ -195,7 +196,6 @@ export async function POST(request: NextRequest) {
   };
 
   createBooking(booking);
-
   // This offer being accepted may itself be the refill for a late
   // cancellation (the common case: someone cancels late, this offer goes
   // out as a direct result, they accept) — or an earlier still-pending one
@@ -228,6 +228,9 @@ export async function POST(request: NextRequest) {
       updatedAt: now,
     });
   }
+
+  // A membership's first month starts at the first class booked (lib/membership-start.ts); after the usage write above. Never blocks the booking.
+  if (user.role === "member") void startMembershipClock(user.id).catch(() => {});
 
   saveWaitlistEntry({ ...entry, offerState: "accepted", resolvedAt: now });
 

@@ -13,6 +13,7 @@ export const STAFF_ACTION_LABEL: Record<StaffActionType, string> = {
   ai_resumed: "Resumed AI",
   membership_paused: "Paused membership",
   membership_resumed: "Resumed membership",
+  membership_started_early: "Started membership early (after their pass)",
   membership_status_set: "Changed membership status",
   extra_sessions_granted: "Added extra sessions",
   payment_recorded: "Recorded a payment",

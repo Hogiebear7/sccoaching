@@ -9,6 +9,8 @@ const h = vi.hoisted(() => ({
   findClasses: vi.fn(),
   findMembershipPackageById: vi.fn(() => ({ deliveryChannel: "in_person" })),
   findSubscriptionByUserId: vi.fn(),
+  findMembers: vi.fn(() => []),
+  findProfileByUserId: vi.fn(),
   findUserById: vi.fn((id: string) => ({ id, gymId: id === "coach-b" ? "gym-b" : null })),
 }));
 vi.mock("@/lib/db", () => h);

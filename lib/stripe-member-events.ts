@@ -49,6 +49,7 @@ import { ownerGymForCatalogPackage } from "@/lib/gym-scope";
 import { evaluateProviderTransition, evaluateReferenceMismatch, type EntitlementConflict } from "@/lib/iap/entitlement-conflict";
 import { recordProviderConflict } from "@/lib/iap/provider-guard";
 import { markWorkplacePaid } from "@/lib/workplace";
+import { startDeadlineFrom } from "@/lib/membership-start";
 import { findWorkplaceMember } from "@/lib/db";
 
 // A membership subscription doesn't itself carry ownerGym (out of scope for
@@ -284,15 +285,24 @@ export function applyStripeMemberEvent(event: StripeMemberEvent, source: StripeE
       const chargeOn = findWorkplaceMember(subscription.userId)?.chargeOn;
       const waitingUntil = paymentStatus === "no_payment_required" && chargeOn && new Date(chargeOn).getTime() > Date.now() ? chargeOn : null;
       if (paymentStatus === "paid") markWorkplacePaid(subscription.userId);
+      // Joined while a New Year pass was running (lib/membership-start.ts): nothing is paid yet, the membership is held as a pause that ends the day the first payment is taken.
+      const holdUntil = !waitingUntil && paymentStatus === "no_payment_required" && subscription.activatesAt && new Date(subscription.activatesAt).getTime() > Date.now() ? subscription.activatesAt : null;
+      // A regular gym membership paid today: its first month starts at the first class, or 10 days from now, whichever comes first.
+      const joinedPkg = subscription.packageId ? findMembershipPackageById(subscription.packageId) : undefined;
+      const startsLater = isFreshPeriod && !waitingUntil && !holdUntil && paymentStatus === "paid" && !!joinedPkg && joinedPkg.deliveryChannel !== "app_only" && joinedPkg.packageType === "membership";
       saveSubscription({
         ...subscription,
+        ...(holdUntil ? { pausedUntil: holdUntil, statusBeforePause: "active" as const } : {}),
+        ...(startsLater ? { startDeadlineAt: startDeadlineFrom(new Date()), startedAt: null, startSynced: undefined } : {}),
         provider: "stripe",
         providerAccountId: source.account,
-        status: "active",
+        status: holdUntil ? "paused" : "active",
         providerSubscriptionId: newSubId,
         providerCustomerId:
           typeof object.customer === "string" ? object.customer : subscription.providerCustomerId,
-        currentPeriodEnd: waitingUntil
+        currentPeriodEnd: holdUntil
+          ? new Date(new Date(holdUntil).getTime() + 86_400_000).toISOString()
+          : waitingUntil
           ? new Date(new Date(waitingUntil).getTime() + 86_400_000).toISOString()
           : addIntervalToNow(plan?.billingInterval === "annual" ? 365 : plan?.billingInterval === "quarterly" ? 90 : 30),
         sessionsUsedThisPeriod: isFreshPeriod ? 0 : subscription.sessionsUsedThisPeriod,
@@ -422,6 +432,11 @@ export function applyStripeMemberEvent(event: StripeMemberEvent, source: StripeE
 
     if (amountPaid > 0) markWorkplacePaid(subscription.userId);
 
+    // A membership held until a pass ends: the free first invoice must not switch it on. The invoice that actually charges (after the pass) does.
+    if (subscription.status === "paused" && subscription.activatesAt && amountPaid === 0 && new Date(subscription.activatesAt).getTime() > Date.now()) {
+      return ack("Held until the pass ends.", subscriptionOwnerGym);
+    }
+
     const paidPeriodEnd = readInvoicePeriodEnd(object);
     const now = new Date().toISOString();
 
@@ -436,6 +451,7 @@ export function applyStripeMemberEvent(event: StripeMemberEvent, source: StripeE
 
     saveSubscription({
       ...subscription,
+      ...(subscription.activatesAt && amountPaid > 0 ? { activatesAt: null, pausedUntil: null, statusBeforePause: null } : {}),
       status: "active",
       currentPeriodEnd: advancesPeriod ? paidPeriodEnd : subscription.currentPeriodEnd,
       sessionsUsedThisPeriod: advancesPeriod ? 0 : subscription.sessionsUsedThisPeriod,

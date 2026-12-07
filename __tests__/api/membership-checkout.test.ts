@@ -63,7 +63,7 @@ vi.mock("@/lib/billing", async () => {
   };
 });
 
-vi.mock("@/lib/payments", () => ({ isPurchaseCheckoutReusable: () => false }));
+vi.mock("@/lib/payments", () => ({ isPurchaseCheckoutReusable: () => false, passClockStatus: () => null }));
 
 // gymId: null is the established primary-gym convention (lib/gym-scope.ts).
 const MEMBER = { id: "u1", email: "a@b.c", role: "member" as const, gymId: null };

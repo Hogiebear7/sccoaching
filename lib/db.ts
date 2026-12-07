@@ -1067,6 +1067,7 @@ export type StaffActionType =
   | "ai_resumed"
   | "membership_paused"
   | "membership_resumed"
+  | "membership_started_early"
   | "membership_status_set"
   | "extra_sessions_granted"
   | "payment_recorded"
@@ -1214,6 +1215,13 @@ export interface SubscriptionRecord {
   /** The last thing Stripe said about a booked cancellation (see lib/booked-cancellation.ts). It only counts while subscriptionId is
       still this row's providerSubscriptionId, so a new subscription never inherits it. */
   bookedCancellation?: { subscriptionId: string; cancelling: boolean; endsAt: string | null; eventAt: number } | null;
+  /** When a membership's first month starts (lib/membership-start.ts). startDeadlineAt = 10 days after the first payment; startedAt is set once, by the first class booked or
+      by that deadline; startSynced = Stripe's next charge has been moved to match (false = retry). All absent on a subscription that predates this. */
+  startDeadlineAt?: string | null;
+  startedAt?: string | null;
+  startSynced?: boolean;
+  /** Joined while a New Year pass was still running: the membership is held (status paused until this date) and its first payment is taken then. */
+  activatesAt?: string | null;
   /** Immutable historical provenance — see MoneyRecordOwnerGym below (the
       same type, reused: this record predates any tenant concept exactly
       like the commerce records do — see docs/tenant-boundary-audit-2026-09.md

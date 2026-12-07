@@ -32,6 +32,7 @@ import { consumePurchasedPass } from "@/lib/payments";
 import { verifyRequestSession } from "@/lib/mobile-auth";
 import { sendPush } from "@/lib/push";
 import { requireTenantAccess } from "@/lib/tenant-request";
+import { startMembershipClock } from "@/lib/membership-start";
 import { classData, memberData } from "@/lib/gym-webhook-data";
 import { emitUserEvent } from "@/lib/gym-webhooks";
 
@@ -214,6 +215,10 @@ export async function POST(request: NextRequest) {
       updatedAt: new Date().toISOString(),
     });
   }
+
+  // A membership's first month starts at the first class booked (lib/membership-start.ts). After the usage write above, which rewrites the whole subscription row.
+  // Never blocks the booking.
+  if (user.role === "member") void startMembershipClock(user.id).catch(() => {});
 
   // Booking directly supersedes any active waitlist entry for this class.
   // If the entry was "offered", mark it removed and cascade to the next person

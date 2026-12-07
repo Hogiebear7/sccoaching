@@ -72,6 +72,7 @@ export function MembershipView({
   purchasedPasses,
   expiringPasses,
   passClock,
+  startNote = null,
   passCheckoutStatus,
   billingConfigured,
   payDirectTo = null,
@@ -104,6 +105,8 @@ export function MembershipView({
   expiringPasses: { count: number; soonestExpiresAt: string } | null;
   /** A pass whose days start at the first class: waiting for that class, or running until a date. */
   passClock?: { state: "waiting" | "running"; by: string } | null;
+  /** When the membership's first month starts, or when it switches on after a pass (lib/membership-start-note.ts). */
+  startNote?: string | null;
   /** Return-from-checkout banner state ("pending" | "cancelled"). */
   passCheckoutStatus: string | null;
   billingConfigured: boolean;
@@ -271,6 +274,7 @@ export function MembershipView({
             </>
           )}
 
+          {startNote && <p className="mt-3 border-t border-white/[0.06] pt-3 text-[12px] leading-relaxed text-zinc-200">{startNote}</p>}
           {/* Purchased pass packs — separate pool, doesn't reset */}
           {purchasedPasses > 0 && (
             <div className="mt-3 border-t border-white/[0.06] pt-3">
