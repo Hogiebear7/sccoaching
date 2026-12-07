@@ -291,3 +291,67 @@ describe("shared shopping lists", () => {
     expect((await route("shared-lists", "POST", owner.id, { name: "one too many" })).status).toBe(400);
   });
 });
+
+describe("photos on dishes and recipes", () => {
+  const jpeg = `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]).toString("base64")}`;
+  const photoGet = async (path: string, userId: string, id: string) => {
+    const mod = (await import(`@/app/api/mobile/nutrition/${path}/route`)) as { GET: (r: NextRequest) => Promise<Response> };
+    return mod.GET(new NextRequest(`http://localhost/x?id=${id}`, { headers: { Cookie: fx.cookie(userId) } }));
+  };
+
+  it("a member adds a photo to their own dish and sees it; nobody else can; removing it works", async () => {
+    const a = member({ app: false });
+    const b = member({ app: false });
+    const dish = (await (await route("dishes/save", "POST", a.id, dishBody())).json()).data;
+    expect((await route("dishes/photo", "POST", a.id, { id: dish.id, image: jpeg })).status).toBe(200);
+    const got = await photoGet("dishes/photo", a.id, dish.id);
+    expect(got.status).toBe(200);
+    expect(got.headers.get("content-type")).toBe("image/jpeg");
+    expect((await photoGet("dishes/photo", b.id, dish.id)).status).toBe(404);
+    expect((await route("dishes/photo", "POST", b.id, { id: dish.id, image: jpeg })).status).toBe(404);
+    expect(((await (await route("dishes", "GET", a.id)).json()).data[0]).hasPhoto).toBe(true);
+    expect((await route("dishes/photo", "POST", a.id, { id: dish.id, image: null })).status).toBe(200);
+    expect((await photoGet("dishes/photo", a.id, dish.id)).status).toBe(404);
+  });
+
+  it("only real photos are accepted (not SVG, not text pretending to be an image, not too big)", async () => {
+    const a = member({ app: false });
+    const dish = (await (await route("dishes/save", "POST", a.id, dishBody())).json()).data;
+    const svg = `data:image/jpeg;base64,${Buffer.from("<svg onload=alert(1)>").toString("base64")}`;
+    expect((await route("dishes/photo", "POST", a.id, { id: dish.id, image: svg })).status).toBe(400);
+    expect((await route("dishes/photo", "POST", a.id, { id: dish.id, image: "data:image/svg+xml;base64,AAAA" })).status).toBe(400);
+    const big = `data:image/jpeg;base64,${Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(700_000)]).toString("base64")}`;
+    expect((await route("dishes/photo", "POST", a.id, { id: dish.id, image: big })).status).toBe(400);
+  });
+
+  it("sharing copies the photo; the same people who can see the recipe can see it; saving copies it again; unsharing removes the shared copy only", async () => {
+    const author = member();
+    const reader = member({ app: false });
+    const outsider = member({ app: false, gymId: GYM_B });
+    const dish = (await (await route("dishes/save", "POST", author.id, dishBody())).json()).data;
+    await route("dishes/photo", "POST", author.id, { id: dish.id, image: jpeg });
+    const recipe = (await (await route("shared-recipes/share", "POST", author.id, { dishId: dish.id })).json()).data;
+    expect(recipe.hasPhoto).toBe(true);
+    expect((await photoGet("shared-recipes/photo", reader.id, recipe.id)).status).toBe(200);
+    expect((await photoGet("shared-recipes/photo", outsider.id, recipe.id)).status).toBe(404);
+    // Removing the dish's own photo does not change the shared copy.
+    await route("dishes/photo", "POST", author.id, { id: dish.id, image: null });
+    expect((await photoGet("shared-recipes/photo", reader.id, recipe.id)).status).toBe(200);
+    const copy = (await (await route("shared-recipes/save", "POST", reader.id, { id: recipe.id })).json()).data;
+    expect(copy.hasPhoto).toBe(true);
+    expect((await photoGet("dishes/photo", reader.id, copy.id)).status).toBe(200);
+    await route("shared-recipes/unshare", "POST", author.id, { id: recipe.id });
+    expect((await photoGet("shared-recipes/photo", reader.id, recipe.id)).status).toBe(404);
+    expect((await photoGet("dishes/photo", reader.id, copy.id)).status).toBe(200);
+  });
+
+  it("deleting a dish deletes its photo file", async () => {
+    const a = member({ app: false });
+    const dish = (await (await route("dishes/save", "POST", a.id, dishBody())).json()).data;
+    await route("dishes/photo", "POST", a.id, { id: dish.id, image: jpeg });
+    const { readRecipePhoto } = await import("@/lib/recipe-photo-store");
+    expect(readRecipePhoto(dish.id)).not.toBeNull();
+    await route("dishes/delete", "POST", a.id, { id: dish.id });
+    expect(readRecipePhoto(dish.id)).toBeNull();
+  });
+});

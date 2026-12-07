@@ -1,5 +1,6 @@
 import { creditState, overflowDrawUsd, type AiTopUp, type AiTopUpDraw } from "@/lib/ai-topup";
 import { DatastoreError, parseDatastoreText, readInTurn, writeInTurn } from "@/lib/datastore/core";
+import fs from "fs";
 import path from "path";
 import { randomUUID, randomBytes, createHash } from "crypto";
 
@@ -476,6 +477,8 @@ export interface DishRecord {
   variantOfId: string | null;
   /** One step of undo for "Update my dish": what it was before the last update. */
   previous: { ingredients: import("./dishes").DishIngredient[]; servings: number; savedAt: string } | null;
+  /** True when the member added a photo (the file lives beside the datastore, see lib/recipe-photo-store.ts). */
+  hasPhoto?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -494,6 +497,8 @@ export interface SharedRecipeRecord {
   totalMinutes: number | null;
   notes: string | null;
   tags: import("./dishes").DishTags;
+  /** True when the recipe has its own copy of a photo. */
+  hasPhoto?: boolean;
   /** How many members saved a copy. */
   savedCount: number;
   createdAt: string;
@@ -3272,6 +3277,12 @@ export function deleteUserAndOwnedRecords(userId: string): Record<string, number
 
   const protectedEntitlement = findProtectedPlayEntitlementInDb(db, userId);
   if (protectedEntitlement) throw new MemberDeletionRefused(protectedEntitlement);
+
+  // Photos on this member's dishes and shared recipes are files beside the datastore: remove them with the account.
+  for (const id of [...db.dishes.filter((d) => d.userId === userId).map((d) => d.id), ...db.sharedRecipes.filter((r) => r.authorId === userId).map((r) => r.id)]) {
+    if (!/^[A-Za-z0-9_-]{1,80}$/.test(id)) continue;
+    for (const ext of ["png", "jpg", "webp"]) fs.rmSync(path.join(DATA_DIR, "recipe-photos", `${id}.${ext}`), { force: true });
+  }
 
   const anonymisedAt = new Date().toISOString();
   const owner = deletedOwnerId(userId);
