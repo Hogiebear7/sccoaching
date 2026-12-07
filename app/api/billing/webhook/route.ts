@@ -20,6 +20,7 @@ import { evaluateReferenceMismatch } from "@/lib/iap/entitlement-conflict";
 import { recordProviderConflict } from "@/lib/iap/provider-guard";
 import {
   applyPaidPassPurchase,
+  passTermsOf,
   applyRefundedPassPurchase,
   transitionPurchase,
 } from "@/lib/payments";
@@ -130,7 +131,7 @@ export async function POST(request: NextRequest) {
           applyPaidPassPurchase(paid, {
             passCount: pkg.sessionAllowanceCount ?? 1,
             name: pkg.name,
-            validityDays: null,
+            ...passTermsOf(pkg),
           });
         } else {
           console.warn("[billing webhook] paid pass purchase has no package row", {

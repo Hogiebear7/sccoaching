@@ -20,6 +20,7 @@ import {
   type SessionAllowanceType,
 } from "@/lib/db";
 import { slugifyCatalog } from "@/lib/catalog";
+import { isValidOfferDate } from "@/lib/limited-offer";
 import { staffAuthorizedForCatalogPackage } from "@/lib/gym-scope";
 import { resolveCoverAltInput, resolveCoverImageInput } from "@/lib/image-upload";
 import { verifyRequestSession } from "@/lib/mobile-auth";
@@ -65,6 +66,12 @@ export async function POST(request: NextRequest) {
     billingChannel,
     accessType,
     introOnly,
+    availableFrom,
+    availableUntil,
+    newMembersOnly,
+    passValidityDays,
+    passStartsAtFirstSession,
+    passStartWithinDays,
   } = (body ?? {}) as Record<string, unknown>;
 
   if (typeof categoryId !== "string") {
@@ -184,6 +191,20 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, message: "That image description is too long." }, { status: 400 });
   }
 
+  // Limited-time offer settings (lib/limited-offer.ts). Left out of the request = keep what is saved; null or "" clears. Only a Pass can carry them.
+  const isPass = packageType === "pass";
+  const dateOf = (v: unknown, keep: string | null | undefined): string | null | "bad" => (v === undefined ? keep ?? null : v === null || v === "" ? null : isValidOfferDate(v) ? v : "bad");
+  const from = dateOf(availableFrom, existing?.availableFrom);
+  const until = dateOf(availableUntil, existing?.availableUntil);
+  if (from === "bad" || until === "bad") return NextResponse.json({ success: false, message: "Use real dates for the sale period." }, { status: 400 });
+  if (from && until && until < from) return NextResponse.json({ success: false, message: "The sale can't end before it starts." }, { status: 400 });
+  const daysOf = (v: unknown, keep: number | null | undefined): number | null | "bad" => (v === undefined ? keep ?? null : v === null || v === "" ? null : Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 730 ? Number(v) : "bad");
+  const validity = daysOf(passValidityDays, existing?.passValidityDays);
+  const startWithin = daysOf(passStartWithinDays, existing?.passStartWithinDays);
+  if (validity === "bad" || startWithin === "bad") return NextResponse.json({ success: false, message: "Days must be whole numbers from 1 to 730." }, { status: 400 });
+  const startsAtFirst = typeof passStartsAtFirstSession === "boolean" ? passStartsAtFirstSession : existing?.passStartsAtFirstSession ?? false;
+  if (isPass && startsAtFirst && !validity) return NextResponse.json({ success: false, message: "Say how many days the pass lasts once the first session is booked." }, { status: 400 });
+
   const now = new Date().toISOString();
   const pkg: MembershipPackageRecord = {
     id: existing?.id ?? randomUUID(),
@@ -205,6 +226,16 @@ export async function POST(request: NextRequest) {
     billingChannel: (billingChannel as BillingChannel) ?? existing?.billingChannel ?? "stripe_web",
     // A trial pass is only ever a Pass; anything else is never one. Left out of the request = keep what is saved.
     introOnly: packageType === "pass" ? (typeof introOnly === "boolean" ? introOnly : existing?.introOnly ?? false) : false,
+    ...(isPass
+      ? {
+          availableFrom: from,
+          availableUntil: until,
+          newMembersOnly: typeof newMembersOnly === "boolean" ? newMembersOnly : existing?.newMembersOnly ?? false,
+          passValidityDays: validity,
+          passStartsAtFirstSession: startsAtFirst,
+          passStartWithinDays: startWithin,
+        }
+      : {}),
     accessType: (accessType as AccessType) ?? existing?.accessType ?? (packageType === "top_up" ? "add_on" : packageType === "pass" ? "pass" : "membership"),
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,

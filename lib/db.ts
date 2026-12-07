@@ -1324,6 +1324,16 @@ export interface MembershipPackageRecord {
   stripeProductId: string | null;
   /** A trial pass: a one-off pass a member can buy once, and only before any membership is paid for (lib/intro-pass.ts). Only meaningful for a Pass. */
   introOnly?: boolean;
+  /** Limited-time offers (the New Year special, lib/limited-offer.ts). All optional; absent on every ordinary package. Dates are Dublin calendar dates, YYYY-MM-DD, both inclusive. */
+  availableFrom?: string | null;
+  availableUntil?: string | null;
+  /** Only for someone who has never had a membership. Unlike a trial pass, an earlier trial pass does not block it; only an earlier purchase of this same package does. */
+  newMembersOnly?: boolean;
+  /** Pass only. Days the sessions can be used for. With passStartsAtFirstSession the clock starts at the first session booked; otherwise at purchase. */
+  passValidityDays?: number | null;
+  passStartsAtFirstSession?: boolean;
+  /** With passStartsAtFirstSession: the most days after buying a member can wait before the first session; after that the pass ends. */
+  passStartWithinDays?: number | null;
   /** Optional cover image — a small data URL or a built-in cover path — shown
       on the landing featured cards. Null/undefined → placeholder. */
   imageUrl?: string | null;
@@ -1699,6 +1709,9 @@ export interface PassLedgerEntryRecord {
       (stamped from the product's validityDays at credit time). Null or
       absent = the credit never expires. */
   expiresAt?: string | null;
+  /** For a purchase credit whose clock starts at the first session: expiresAt is then only the latest the first session can be booked, and the pass instead ends this many
+      days after that first booking (replayed from the ledger in lib/payments.ts, never written back). Absent on every ordinary credit. */
+  endsDaysAfterFirstUse?: number | null;
   note: string | null;
   /** See PurchaseRecord.ownerGym. A purchase-driven entry (purchase,
       refund_reversal) copies the originating purchase's ownerGym so a
