@@ -346,6 +346,8 @@ export const ROUTE_SCOPE_MANIFEST: readonly RouteScopeEntry[] = [
   { route: "staff/gyms/[gymId]/workplace", scope: "platform", capabilities: ["gyms.moderate"], note: "Unlocks workplace sign-ups for one gym (never S&C). Platform operator only, so no gym can unlock it for itself." },
   { route: "staff/gyms/[gymId]/refund", scope: "platform", capabilities: ["gyms.moderate"], note: "The 14-day money-back: refunds a gym's latest charge in Stripe and ends its access. Platform operator only, never for their own gym." },
   { route: "staff/gyms/billing", scope: "platform", capabilities: ["gyms.moderate"] },
+  { route: "staff/campaigns", scope: "platform", capabilities: ["gyms.moderate"], note: "Homepage campaign wording and dates for the S&C site. Platform operator only; changes no price or package." },
+  { route: "staff/campaigns/delete", scope: "platform", capabilities: ["gyms.moderate"], note: "Removes a homepage campaign." },
   { route: "staff/integrations/api-keys", scope: "own-tenant", capabilities: ["gym.manageBranding"], evidence: ["gymRecordForUser"], note: "Lists and makes the asking gym's API keys; the gym comes from the account, never the request. The key is shown once.", lockoutEnforced: true },
   { route: "staff/integrations/api-keys/[id]", scope: "own-tenant", capabilities: ["gym.manageBranding"], evidence: ["gymRecordForUser"], note: "Revokes one of the asking gym's own API keys.", lockoutEnforced: true },
   { route: "v1/classes", scope: "public", note: "Authorised by a gym API key (lib/gym-api-keys.ts); the gym is the key's own. Lists that gym's upcoming classes." },

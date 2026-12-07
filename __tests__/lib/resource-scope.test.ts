@@ -24,7 +24,7 @@ const dbSource = read("lib/db.ts");
 const databaseBody = /\ninterface Database \{([\s\S]*?)\n\}/.exec(dbSource)?.[1] ?? "";
 // collection name -> record type name ("StoredUser" for users[]).
 const collections = new Map<string, string>(
-  [...databaseBody.matchAll(/^  (\w+): ([A-Za-z<>,\s]+?)(\[\])?;/gm)].map((m) => [m[1], m[2].trim()])
+  [...databaseBody.matchAll(/^  (\w+)\??: ([A-Za-z<>,\s]+?)(\[\])?;/gm)].map((m) => [m[1], m[2].trim()])
 );
 
 const libFiles = walk("lib");

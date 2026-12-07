@@ -85,6 +85,7 @@ const navSections: StaffNavSection[] = [
       // Every gym's payments and access. "gyms.moderate" is a platform-operator-only capability (lib/permissions.ts), so no gym's own admin ever sees this link,
       // and the page itself re-checks the same capability on the server.
       { label: "Tenants",               href: "/staff/tenants",   capability: NAV_CAPABILITY["/staff/tenants"], icon: "finances", hint: "Every gym's payments, access and limits", platformOnly: true },
+      { label: "Campaigns",             href: "/staff/campaigns", capability: NAV_CAPABILITY["/staff/campaigns"], icon: "reports", hint: "Christmas, New Year, Easter: what the homepage says and when", platformOnly: true },
     ],
   },
   {

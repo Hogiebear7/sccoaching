@@ -96,7 +96,6 @@ export const HOME_OFFERS = [
     eyebrow: "Christmas special",
     headline: "16 sessions over 6 weeks for €160.",
     body: "Start the new year ahead of everyone else. For anyone who has never been a member. Your 6 weeks start at your first session, not the day you pay. Semi-Private Personal Training.",
-    untilLabel: "On until 26 December",
     cta: { label: "Get the Christmas special", href: "/signup" },
   },
   {
@@ -106,7 +105,6 @@ export const HOME_OFFERS = [
     eyebrow: "New Year special",
     headline: "16 sessions over 6 weeks for €160.",
     body: "For anyone who has never been a member. Your 6 weeks start at your first session, not the day you pay. Semi-Private Personal Training.",
-    untilLabel: "On until 31 January",
     cta: { label: "Join the New Year special", href: "/signup" },
   },
 ] as const;

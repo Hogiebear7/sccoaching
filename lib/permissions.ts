@@ -195,6 +195,7 @@ export const NAV_CAPABILITY: Record<string, Capability> = {
   "/staff/community-reports": "comments.moderate",
   "/staff/gym-community": "comments.moderate",
   "/staff/tenants": "gyms.moderate",
+  "/staff/campaigns": "gyms.moderate",
   "/staff/gym-setup": "gym.manageBranding",
   "/staff/integrations": "gym.manageBranding",
   "/staff/gym-guide": "staff.access",
