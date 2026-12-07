@@ -48,6 +48,8 @@ export type MemberFeature =
   | "communityGroups"
   // Your gym's members-only community: a gym Membership (a gym's staff take part by role, not by this flag).
   | "communityGym"
+  // Shopping lists shared with up to 4 other people (App tier and up; owner decision 2026-12-07). Dishes and browsing shared recipes stay free; sharing a recipe uses communityGroups (App tier + 18+).
+  | "sharedShoppingList"
   | "coachMessaging";
 
 // What each feature needs (owner decisions 2026-10-27). "free" = everyone: logging (with food search and custom foods) and notifications stay
@@ -75,6 +77,7 @@ const FEATURE_REQUIRES: Record<MemberFeature, "free" | "digital" | "gymMembershi
   communityLeaderboards: "free",
   communityGroups: "digital",
   communityGym: "gymMembership",
+  sharedShoppingList: "digital",
   coachMessaging: "gymMembership",
 };
 

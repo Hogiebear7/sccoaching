@@ -459,6 +459,88 @@ export interface ShoppingListItemRecord {
   updatedAt: string;
 }
 
+// ── Dishes, shared recipes and shared shopping lists (owner request 2026-12-07; lib/dishes.ts holds the rules). All new, all optional: nothing existing changes. ──
+
+/** A meal saved as ingredients that each carry their own nutrition. The total is always added up from the ingredients, never stored. */
+export interface DishRecord {
+  id: string;
+  userId: string;
+  name: string;
+  servings: number;
+  ingredients: import("./dishes").DishIngredient[];
+  notes: string | null;
+  steps: string[];
+  totalMinutes: number | null;
+  tags: import("./dishes").DishTags;
+  /** Null for a dish's default; set on a variant (for example "Bolognese (wholemeal)"), which hangs under that default. */
+  variantOfId: string | null;
+  /** One step of undo for "Update my dish": what it was before the last update. */
+  previous: { ingredients: import("./dishes").DishIngredient[]; servings: number; savedAt: string } | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** A dish a member chose to share, either with everyone in their gym's community (groupId null) or with one of their groups. A copy of the dish, never a link: the author's later edits never change anyone's saved copy. */
+export interface SharedRecipeRecord {
+  id: string;
+  authorId: string;
+  /** The author's gym when it was shared (null = the primary gym), the same convention as other gym-scoped records. */
+  gymId: string | null;
+  groupId: string | null;
+  title: string;
+  servings: number;
+  ingredients: import("./dishes").DishIngredient[];
+  steps: string[];
+  totalMinutes: number | null;
+  notes: string | null;
+  tags: import("./dishes").DishTags;
+  /** How many members saved a copy. */
+  savedCount: number;
+  createdAt: string;
+  updatedAt: string;
+  /** Set when the author unshared it or a report was upheld. The row stays so a report can still be resolved; it is never shown. */
+  removedAt: string | null;
+}
+
+export interface RecipeReportRecord {
+  id: string;
+  recipeId: string;
+  reporterId: string;
+  reason: string;
+  createdAt: string;
+  resolvedAt: string | null;
+}
+
+/** A shopping list shared by up to 5 people (the owner plus 4). Each item is its own row (SharedListItemRecord), so two people editing at once cannot overwrite each other. */
+export interface SharedListRecord {
+  id: string;
+  ownerId: string;
+  name: string;
+  inviteCode: string;
+  createdAt: string;
+  closedAt: string | null;
+}
+
+export interface SharedListMemberRecord {
+  id: string;
+  listId: string;
+  userId: string;
+  joinedAt: string;
+}
+
+export interface SharedListItemRecord {
+  id: string;
+  listId: string;
+  displayText: string;
+  checked: boolean;
+  addedBy: string;
+  checkedBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const SHARED_LIST_MAX_MEMBERS = 5;
+
 // A member's declared equipment setup (see lib/equipment-catalog.ts for the
 // slugs equipmentSlugs references) — used to filter the exercise library
 // and shape workout generation. Distinct from ExerciseLibraryRecord, which
@@ -2474,6 +2556,12 @@ interface Database {
   bugReports: BugReportRecord[];
   recipes: RecipeRecord[];
   shoppingListItems: ShoppingListItemRecord[];
+  dishes: DishRecord[];
+  sharedRecipes: SharedRecipeRecord[];
+  recipeReports: RecipeReportRecord[];
+  sharedLists: SharedListRecord[];
+  sharedListMembers: SharedListMemberRecord[];
+  sharedListItems: SharedListItemRecord[];
 }
 
 // Every top-level collection name. Exported so lib/resource-scope.ts can classify each one at
@@ -2633,6 +2721,12 @@ function normalizeDatabase(raw: string | null): Database {
       bugReports: [],
       recipes: [],
       shoppingListItems: [],
+      dishes: [],
+      sharedRecipes: [],
+      recipeReports: [],
+      sharedLists: [],
+      sharedListMembers: [],
+      sharedListItems: [],
     };
   }
 
@@ -2848,6 +2942,12 @@ function normalizeDatabase(raw: string | null): Database {
     bugReports: parsed.bugReports ?? [],
     recipes: parsed.recipes ?? [],
     shoppingListItems: parsed.shoppingListItems ?? [],
+    dishes: parsed.dishes ?? [],
+    sharedRecipes: parsed.sharedRecipes ?? [],
+    recipeReports: parsed.recipeReports ?? [],
+    sharedLists: parsed.sharedLists ?? [],
+    sharedListMembers: parsed.sharedListMembers ?? [],
+    sharedListItems: parsed.sharedListItems ?? [],
   };
 
   // The normaliser rebuilds the object from the keys this version knows. Any other top-level key in the file (written by a NEWER version of the app,
@@ -3110,7 +3210,7 @@ const MEMBER_OWNED_COLLECTIONS = [
   "cycleSettings", "cyclePrivacyPreferences", "pregnancyStatus", "pushSubscriptions", "expoPushTokens", "notifications",
   "purchases", "passLedger", "pendingCancellationCredits", "coachNotes", "staffMemberStars", "weeklyTrainingSchedules",
   "nutritionTargets", "nutritionDayStatuses", "foodEntries", "foodIdentificationOverrides", "foodSubmissions",
-  "recipes", "shoppingListItems", "foodFavorites",
+  "recipes", "shoppingListItems", "foodFavorites", "dishes",
   // Bug reports carry free text and screenshots the member wrote, so they go with the account.
   "bugReports",
   // Derived access state: removed with the account. The store purchase records below are what keep a token owned.
@@ -3265,6 +3365,18 @@ export function deleteUserAndOwnedRecords(userId: string): Record<string, number
   db.groupMembers = db.groupMembers.filter((m) => m.userId !== userId && !organised.includes(m.groupId));
   const groupRowsRemoved = groupRowsBefore - (db.groups.length + db.groupMembers.length);
   if (groupRowsRemoved > 0) summary.groups = groupRowsRemoved;
+
+  // Recipes this member shared (and reports about them or by them), and their place on shared shopping lists. A list they own goes with them, with its members and items.
+  const sharedRecipesBefore = db.sharedRecipes.length;
+  const myRecipeIds = db.sharedRecipes.filter((r) => r.authorId === userId).map((r) => r.id);
+  db.sharedRecipes = db.sharedRecipes.filter((r) => r.authorId !== userId);
+  db.recipeReports = db.recipeReports.filter((r) => r.reporterId !== userId && !myRecipeIds.includes(r.recipeId));
+  if (db.sharedRecipes.length < sharedRecipesBefore) summary.sharedRecipes = sharedRecipesBefore - db.sharedRecipes.length;
+  const ownedLists = db.sharedLists.filter((l) => l.ownerId === userId).map((l) => l.id);
+  db.sharedLists = db.sharedLists.filter((l) => l.ownerId !== userId);
+  db.sharedListMembers = db.sharedListMembers.filter((m) => m.userId !== userId && !ownedLists.includes(m.listId));
+  db.sharedListItems = db.sharedListItems.filter((i) => !ownedLists.includes(i.listId));
+  if (ownedLists.length > 0) summary.sharedLists = ownedLists.length;
 
   // A deleted organiser's groups take their challenges with them.
   const challengesBefore = db.challenges.length;
@@ -3499,6 +3611,145 @@ export function saveShoppingListItem(item: ShoppingListItemRecord): void {
 export function deleteShoppingListItem(id: string): void {
   const db = readDb();
   db.shoppingListItems = db.shoppingListItems.filter((i) => i.id !== id);
+  writeDb(db);
+}
+
+// ── Dishes ───────────────────────────────────────────────────────────────
+
+export function findDishesByUserId(userId: string): DishRecord[] {
+  return readDbShared()
+    .dishes.filter((d) => d.userId === userId)
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export function findDishById(id: string): DishRecord | undefined {
+  return readDbShared().dishes.find((d) => d.id === id);
+}
+
+export function saveDish(dish: DishRecord): void {
+  const db = readDb();
+  const index = db.dishes.findIndex((d) => d.id === dish.id);
+  if (index === -1) db.dishes.push(dish);
+  else db.dishes[index] = dish;
+  writeDb(db);
+}
+
+/** Removes a dish and its variants (a variant hangs under its default and is meaningless without it). */
+export function deleteDish(id: string): void {
+  const db = readDb();
+  db.dishes = db.dishes.filter((d) => d.id !== id && d.variantOfId !== id);
+  writeDb(db);
+}
+
+// ── Shared recipes ───────────────────────────────────────────────────────
+
+export function findSharedRecipeById(id: string): SharedRecipeRecord | undefined {
+  return readDbShared().sharedRecipes.find((r) => r.id === id);
+}
+
+export function findSharedRecipes(): SharedRecipeRecord[] {
+  return readDbShared()
+    .sharedRecipes.filter((r) => !r.removedAt)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export function saveSharedRecipe(recipe: SharedRecipeRecord): void {
+  const db = readDb();
+  const index = db.sharedRecipes.findIndex((r) => r.id === recipe.id);
+  if (index === -1) db.sharedRecipes.push(recipe);
+  else db.sharedRecipes[index] = recipe;
+  writeDb(db);
+}
+
+export function saveRecipeReport(report: RecipeReportRecord): void {
+  const db = readDb();
+  const index = db.recipeReports.findIndex((r) => r.id === report.id);
+  if (index === -1) db.recipeReports.push(report);
+  else db.recipeReports[index] = report;
+  writeDb(db);
+}
+
+export function findRecipeReportsByRecipeId(recipeId: string): RecipeReportRecord[] {
+  return readDbShared().recipeReports.filter((r) => r.recipeId === recipeId);
+}
+
+// ── Shared shopping lists ────────────────────────────────────────────────
+
+export function findSharedListById(id: string): SharedListRecord | undefined {
+  return readDbShared().sharedLists.find((l) => l.id === id && !l.closedAt);
+}
+
+export function findSharedListByInviteCode(code: string): SharedListRecord | undefined {
+  const key = code.trim().toUpperCase();
+  if (!key) return undefined;
+  return readDbShared().sharedLists.find((l) => l.inviteCode === key && !l.closedAt);
+}
+
+export function findSharedListMembers(listId: string): SharedListMemberRecord[] {
+  return readDbShared().sharedListMembers.filter((m) => m.listId === listId);
+}
+
+export function findSharedListsForUser(userId: string): SharedListRecord[] {
+  const db = readDbShared();
+  const ids = new Set(db.sharedListMembers.filter((m) => m.userId === userId).map((m) => m.listId));
+  return db.sharedLists.filter((l) => !l.closedAt && ids.has(l.id)).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+export function findSharedListItems(listId: string): SharedListItemRecord[] {
+  return readDbShared()
+    .sharedListItems.filter((i) => i.listId === listId)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+export function findSharedListItemById(id: string): SharedListItemRecord | undefined {
+  return readDbShared().sharedListItems.find((i) => i.id === id);
+}
+
+export function saveSharedList(list: SharedListRecord): void {
+  const db = readDb();
+  const index = db.sharedLists.findIndex((l) => l.id === list.id);
+  if (index === -1) db.sharedLists.push(list);
+  else db.sharedLists[index] = list;
+  writeDb(db);
+}
+
+/** Adds a member only if there is room, checked inside the same write so two people joining at once cannot take the same last place. Returns false if the list is full or they are already on it. */
+export function addSharedListMemberIfRoom(member: SharedListMemberRecord): boolean {
+  const db = readDb();
+  const current = db.sharedListMembers.filter((m) => m.listId === member.listId);
+  if (current.some((m) => m.userId === member.userId)) return false;
+  if (current.length >= SHARED_LIST_MAX_MEMBERS) return false;
+  db.sharedListMembers.push(member);
+  writeDb(db);
+  return true;
+}
+
+export function removeSharedListMember(listId: string, userId: string): void {
+  const db = readDb();
+  db.sharedListMembers = db.sharedListMembers.filter((m) => !(m.listId === listId && m.userId === userId));
+  writeDb(db);
+}
+
+/** The owner closes the list: the list, its members and its items all go. */
+export function deleteSharedList(listId: string): void {
+  const db = readDb();
+  db.sharedLists = db.sharedLists.filter((l) => l.id !== listId);
+  db.sharedListMembers = db.sharedListMembers.filter((m) => m.listId !== listId);
+  db.sharedListItems = db.sharedListItems.filter((i) => i.listId !== listId);
+  writeDb(db);
+}
+
+export function saveSharedListItem(item: SharedListItemRecord): void {
+  const db = readDb();
+  const index = db.sharedListItems.findIndex((i) => i.id === item.id);
+  if (index === -1) db.sharedListItems.push(item);
+  else db.sharedListItems[index] = item;
+  writeDb(db);
+}
+
+export function deleteSharedListItem(id: string): void {
+  const db = readDb();
+  db.sharedListItems = db.sharedListItems.filter((i) => i.id !== id);
   writeDb(db);
 }
 
