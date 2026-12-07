@@ -48,6 +48,7 @@ import {
   type DishTags,
 } from "./dishes";
 import { sameGym } from "./gym-scope";
+import { copyRecipePhoto, parsePhotoDataUrl, removeRecipePhoto, saveRecipePhoto } from "./recipe-photo-store";
 
 export interface ServiceResult {
   status: number;
@@ -78,7 +79,7 @@ const text = (v: unknown, max: number): string => (typeof v === "string" ? v.tri
 export function dishView(d: DishRecord) {
   const totals = dishTotals(d.ingredients);
   const { previous, ...rest } = d;
-  return { ...rest, hasPrevious: previous !== null, totals, perServing: perServing(totals, d.servings) };
+  return { ...rest, hasPhoto: d.hasPhoto === true, hasPrevious: previous !== null, totals, perServing: perServing(totals, d.servings) };
 }
 
 export function listDishes(me: Member): ServiceResult {
@@ -165,8 +166,35 @@ export function restoreDish(me: Member, body: Body): ServiceResult {
 export function removeDish(me: Member, body: Body): ServiceResult {
   const existing = typeof body.id === "string" ? findDishById(body.id) : undefined;
   if (!existing || existing.userId !== me.id) return fail(404, "Dish not found.");
+  for (const d of findDishesByUserId(me.id)) if (d.id === existing.id || d.variantOfId === existing.id) removeRecipePhoto(d.id);
   deleteDish(existing.id);
   return ok({ message: "Dish deleted." });
+}
+
+/** Adds, replaces or (with image null) removes the photo on one of the member's own dishes. The app sends a resized JPEG as a data URL. */
+export function setDishPhoto(me: Member, body: Body): ServiceResult {
+  const existing = typeof body.id === "string" ? findDishById(body.id) : undefined;
+  if (!existing || existing.userId !== me.id) return fail(404, "Dish not found.");
+  if (body.image === null) {
+    removeRecipePhoto(existing.id);
+    saveDish({ ...existing, hasPhoto: false, updatedAt: new Date().toISOString() });
+    return ok({ message: "Photo removed.", hasPhoto: false });
+  }
+  const photo = parsePhotoDataUrl(body.image);
+  if (!photo) return fail(400, "That photo could not be used. Choose a JPEG, PNG or WebP picture under about 600 KB.");
+  saveRecipePhoto(existing.id, photo.bytes, photo.type);
+  saveDish({ ...existing, hasPhoto: true, updatedAt: new Date().toISOString() });
+  return ok({ message: "Photo saved.", hasPhoto: true });
+}
+
+/** The id whose photo file this member may see, or null: their own dish, or a shared recipe they can see. */
+export function photoIdForViewer(me: Member, kind: "dish" | "shared", id: string): string | null {
+  if (kind === "dish") {
+    const d = findDishById(id);
+    return d && d.userId === me.id && d.hasPhoto ? d.id : null;
+  }
+  const r = findSharedRecipeById(id);
+  return r && r.hasPhoto && canSeeSharedRecipe(me, r, hiddenFromViewer(me.id)) ? r.id : null;
 }
 
 // ── Shared recipes ────────────────────────────────────────────────────────
@@ -205,6 +233,7 @@ function sharedView(r: SharedRecipeRecord, viewerId: string) {
     totalMinutes: r.totalMinutes,
     notes: r.notes,
     tags: r.tags,
+    hasPhoto: r.hasPhoto === true,
     savedCount: r.savedCount,
     createdAt: r.createdAt,
     authorName: authorName(r.authorId),
@@ -268,6 +297,7 @@ export function shareDish(me: Member, body: Body): ServiceResult {
     updatedAt: now,
     removedAt: null,
   };
+  if (dish.hasPhoto && copyRecipePhoto(dish.id, recipe.id)) recipe.hasPhoto = true;
   saveSharedRecipe(recipe);
   return ok({ message: groupId ? "Shared with your group." : "Shared with your community.", data: sharedView(recipe, me.id) }, 201);
 }
@@ -275,7 +305,8 @@ export function shareDish(me: Member, body: Body): ServiceResult {
 export function unshareRecipe(me: Member, body: Body): ServiceResult {
   const r = typeof body.id === "string" ? findSharedRecipeById(body.id) : undefined;
   if (!r || r.authorId !== me.id || r.removedAt) return fail(404, "Recipe not found.");
-  saveSharedRecipe({ ...r, removedAt: new Date().toISOString(), updatedAt: new Date().toISOString() });
+  removeRecipePhoto(r.id);
+  saveSharedRecipe({ ...r, removedAt: new Date().toISOString(), updatedAt: new Date().toISOString(), hasPhoto: false });
   return ok({ message: "Recipe unshared. Copies other members already saved are theirs to keep." });
 }
 
@@ -300,6 +331,7 @@ export function saveSharedRecipeCopy(me: Member, body: Body): ServiceResult {
     createdAt: now,
     updatedAt: now,
   };
+  if (r.hasPhoto && copyRecipePhoto(r.id, dish.id)) dish.hasPhoto = true;
   saveDish(dish);
   if (r.authorId !== me.id) saveSharedRecipe({ ...r, savedCount: r.savedCount + 1 });
   return ok({ message: "Saved to your dishes.", data: dishView(dish) }, 201);

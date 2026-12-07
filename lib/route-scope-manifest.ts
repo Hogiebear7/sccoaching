@@ -189,6 +189,8 @@ export const ROUTE_SCOPE_MANIFEST: readonly RouteScopeEntry[] = [
   { route: "mobile/nutrition/dishes/save", scope: "self", note: "Creates or changes the session user's own dish; the id is checked against the owner in lib/dish-service.ts.", lockoutEnforced: true },
   { route: "mobile/nutrition/dishes/restore", scope: "self", note: "Undo for the session user's own dish.", lockoutEnforced: true },
   { route: "mobile/nutrition/dishes/delete", scope: "self", note: "Deletes the session user's own dish.", lockoutEnforced: true },
+  { route: "mobile/nutrition/dishes/photo", scope: "self", note: "Photo on the session user's own dish; the dish id is checked against the owner in lib/dish-service.ts. Free.", lockoutEnforced: true },
+  { route: "mobile/nutrition/shared-recipes/photo", scope: "self", note: "Photo on a shared recipe, only if the member may see that recipe (canSeeSharedRecipe). Browsing is free.", lockoutEnforced: true },
   { route: "mobile/nutrition/shared-recipes", scope: "self", note: "Recipes the member may see: their gym community (author discoverable, not blocked) and their own groups. Checked per recipe in lib/dish-service.ts canSeeSharedRecipe. Browsing is free.", lockoutEnforced: true },
   { route: "mobile/nutrition/shared-recipes/share", scope: "self", note: "Shares a copy of the session user's own dish. App tier + 18+ (requireGroupAccess); a group is checked for membership.", lockoutEnforced: true },
   { route: "mobile/nutrition/shared-recipes/unshare", scope: "self", note: "The author unshares their own recipe.", lockoutEnforced: true },
