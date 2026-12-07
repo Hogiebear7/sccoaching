@@ -234,6 +234,17 @@ export function expiringPassSummary(
   };
 }
 
+/**
+ * For a pass whose days start at the first class: where it is now. "waiting" = not started yet (book the first class by `by`); "running" = started, the sessions can be
+ * used until `by`. Null when the member has no such pass with sessions left.
+ */
+export function passClockStatus(userId: string, now: Date = new Date()): { state: "waiting" | "running"; by: string } | null {
+  const nowIso = now.toISOString();
+  const pool = purchasedPassPools(userId).find((p) => p.endsDaysAfterFirstUse && p.remaining > 0 && p.expiresAt !== null && p.expiresAt > nowIso);
+  if (!pool || pool.expiresAt === null) return null;
+  return { state: pool.startedAt ? "running" : "waiting", by: pool.expiresAt };
+}
+
 /** The expiry terms a package gives its passes (none on an ordinary package, so nothing changes for it). */
 export function passTermsOf(pkg: { passValidityDays?: number | null; passStartsAtFirstSession?: boolean; passStartWithinDays?: number | null }): { validityDays: number | null; startsAtFirstSession: boolean; startWithinDays: number | null } {
   return { validityDays: pkg.passValidityDays ?? null, startsAtFirstSession: pkg.passStartsAtFirstSession === true, startWithinDays: pkg.passStartWithinDays ?? null };

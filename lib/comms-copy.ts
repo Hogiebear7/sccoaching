@@ -244,3 +244,117 @@ export function membershipEndedEmail(name: string): BuiltEmail {
     { reason: "You're getting this because it's about your S&C Performance Coaching membership." }
   );
 }
+
+// ── The New Year pass follow-up emails (owner-approved drafts 2026-12-07, signed by Conor). Timed from the first class, see lib/new-year-emails.ts. ──
+export interface NewYearContext {
+  name: string;
+  /** Signed link that stops these emails. */
+  unsubscribeUrl: string;
+  parqOn: boolean;
+  /** Real numbers for the halfway and one-week-left emails. */
+  used: number;
+  left: number;
+  total: number;
+  endDate: string;
+}
+
+export const NEW_YEAR_STEP_IDS = ["ny-welcome", "ny-ready-to-book", "ny-first-week", "ny-halfway", "ny-one-week-left", "ny-last-day", "ny-follow-up"] as const;
+
+export function newYearEmail(stepId: string, c: NewYearContext): BuiltEmail | null {
+  const footer = { reason: "You're getting this because you bought the New Year pass at S&C Performance Coaching.", unsubscribeUrl: c.unsubscribeUrl, unsubscribeLabel: "Stop these emails" };
+  const options: Block = { link: { label: "See your membership options", href: `${appUrl()}/dashboard/membership` } };
+  switch (stepId) {
+    case "ny-welcome":
+      return render(
+        "Your New Year 16 pass is ready",
+        [
+          { p: hi(c.name) },
+          { p: "Thanks for joining the New Year special. You have 16 sessions to use over 6 weeks, and your 6 weeks start on the day of your first session, not today." },
+          { heading: "To get started" },
+          {
+            list: [
+              "Open the app and check your profile, including your emergency contact. We need it before you can book.",
+              ...(c.parqOn ? ["Complete the quick health check (about two minutes) before your first session."] : []),
+              "Go to Schedule and book your first session.",
+            ],
+          },
+          { p: "If you have any injuries, health conditions or anything else I should know about before you train, reply to this email or message me in the app." },
+          { p: SIGN_OFF_CONOR },
+        ],
+        footer
+      );
+    case "ny-ready-to-book":
+      return render(
+        "Ready to book your first session?",
+        [
+          { p: hi(c.name) },
+          { p: "Your 16 sessions are waiting. Your 6 weeks only start when you book your first one, so there is no rush, but the sooner you start, the more you get from them." },
+          { p: "Open Schedule in the app and pick a time that suits you. If you are not sure which session to start with, reply and I will help you choose." },
+          { p: SIGN_OFF_CONOR },
+        ],
+        footer
+      );
+    case "ny-first-week":
+      return render(
+        "How is your first week going?",
+        [
+          { p: hi(c.name) },
+          { p: "You are a week in. How are you finding it? Is there anything about the sessions, the times or the app that I can make easier?" },
+          { p: "A quick tip: if you can fit a second or third session into each week, the 16 fit comfortably into the 6 weeks and the results come faster. Just reply to this email or message me in the app. Both come straight to me." },
+          { p: SIGN_OFF_CONOR },
+        ],
+        footer
+      );
+    case "ny-halfway":
+      return render(
+        "Halfway through your New Year pass",
+        [
+          { p: hi(c.name) },
+          { p: "You are halfway through your 6 weeks. Here is where you are:" },
+          { list: [`Sessions used: ${c.used} of ${c.total}`, `Sessions left: ${c.left}`, `Your pass ends on ${c.endDate}`] },
+          { p: "If you are behind, that is fine. Book a couple of extra sessions this week and you will catch up. If you are ahead, keep going, you are building a real habit." },
+          { p: SIGN_OFF_CONOR },
+        ],
+        footer
+      );
+    case "ny-one-week-left":
+      return render(
+        "One week left on your pass",
+        [
+          { p: hi(c.name) },
+          { p: `Your 6 weeks end on ${c.endDate}, and you have ${c.left} session${c.left === 1 ? "" : "s"} to use before then. Book them now so none go to waste.` },
+          { p: "If you want to keep going after that, there are semi-private membership options that carry on from where this finishes. You can see them here and choose what suits you." },
+          options,
+          { p: "If you have any questions about which one fits, reply and ask me." },
+          { p: SIGN_OFF_CONOR },
+        ],
+        footer
+      );
+    case "ny-last-day":
+      return render(
+        "You did it",
+        [
+          { p: hi(c.name) },
+          { p: "Today is the last day of your New Year pass. Six weeks of showing up is not easy, and you did it." },
+          { p: "If you would like to carry on, you can join a semi-private membership today and keep your routine going with no gap." },
+          options,
+          { p: "Thank you for trusting me with your first weeks of the year." },
+          { p: SIGN_OFF_CONOR },
+        ],
+        footer
+      );
+    case "ny-follow-up":
+      return render(
+        "Still thinking about it?",
+        [
+          { p: hi(c.name) },
+          { p: "Your pass finished last week. If you are still deciding what to do next, that is completely fine. If it helps, reply and tell me what you would like to get from your training, and I will tell you which option fits." },
+          options,
+          { p: SIGN_OFF_CONOR },
+        ],
+        footer
+      );
+    default:
+      return null;
+  }
+}
