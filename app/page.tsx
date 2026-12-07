@@ -37,7 +37,7 @@ const LABEL = "flex items-center gap-2 text-xs font-semibold uppercase tracking-
 const MORE_LINK = "group inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-gold transition-colors duration-150 hover:text-[var(--primary-hover)]";
 
 export default async function Root() {
-  const campaigns = allCampaigns();
+  // cookies() first: it marks the page as per-request, so the build never tries to read the datastore.
   const cookieStore = await cookies();
   const userId = verifySession(cookieStore.get("session")?.value)?.userId ?? null;
   const user = userId ? findUserById(userId) : undefined;
@@ -45,6 +45,8 @@ export default async function Root() {
   if (user) {
     redirect("/dashboard");
   }
+
+  const campaigns = allCampaigns();
 
   return (
     <main data-palette="gold" data-theme="navy" className="relative min-h-screen overflow-x-clip text-zinc-100">
