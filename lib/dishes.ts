@@ -14,9 +14,9 @@ export const MAX_SERVINGS = 100;
 
 // The pick-lists a member tags a dish or recipe with. Fixed lists, never free text, so filters stay clean. "quick-easy" is also given automatically from the time.
 export const MEAL_TAGS = ["breakfast", "lunch", "dinner", "snack"] as const;
-export const TYPE_TAGS = ["starters", "mains", "soups", "baking-sweet", "baking-savoury", "drinks-juices", "desserts-treats"] as const;
-export const DIET_TAGS = ["vegetarian", "vegan", "gluten-free", "dairy-free"] as const;
-export const COLLECTION_TAGS = ["quick-easy", "entertaining", "nourish", "budget-friendly", "homemade-basics"] as const;
+export const TYPE_TAGS = ["starters", "mains", "soups", "baking-sweet", "baking-savoury", "drinks-juices", "desserts-treats", "salads", "sides", "sauces-dips", "snacks-bars"] as const;
+export const DIET_TAGS = ["vegetarian", "vegan", "gluten-free", "dairy-free", "high-protein", "low-carb", "pescatarian", "nut-free", "egg-free"] as const;
+export const COLLECTION_TAGS = ["quick-easy", "entertaining", "nourish", "budget-friendly", "homemade-basics", "meal-prep", "one-pot", "air-fryer", "slow-cooker", "post-workout", "family-favourites"] as const;
 export const QUICK_EASY_MAX_MINUTES = 30;
 
 export interface DishTags {
