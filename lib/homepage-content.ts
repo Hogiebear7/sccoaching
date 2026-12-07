@@ -92,11 +92,11 @@ export const HOME_OFFERS = [
   {
     key: "christmas",
     from: "2026-12-17",
-    until: "2026-12-24",
+    until: "2026-12-26",
     eyebrow: "Christmas special",
     headline: "16 sessions over 6 weeks for €160.",
     body: "Start the new year ahead of everyone else. For anyone who has never been a member. Your 6 weeks start at your first session, not the day you pay. Semi-Private Personal Training.",
-    untilLabel: "On until 24 December",
+    untilLabel: "On until 26 December",
     cta: { label: "Get the Christmas special", href: "/signup" },
   },
   {
