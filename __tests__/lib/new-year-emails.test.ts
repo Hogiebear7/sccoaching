@@ -95,12 +95,13 @@ describe("New Year homepage banner dates", () => {
 });
 
 describe("Christmas wording, then New Year wording", () => {
-  it("says Christmas from 17 to 24 Dec, nothing 25 to 27 Dec, New Year from 28 Dec to 31 Jan; same price all through", async () => {
+  it("says Christmas from 17 to 26 Dec, nothing on 27 Dec, New Year from 28 Dec to 31 Jan; same price all through", async () => {
     const { currentOffer } = await import("@/components/marketing/NewYearBand");
     expect(currentOffer(new Date("2026-12-16T23:59:00Z"))).toBeNull();
     expect(currentOffer(new Date("2026-12-17T00:00:00Z"))?.eyebrow).toBe("Christmas special");
     expect(currentOffer(new Date("2026-12-24T23:59:00Z"))?.eyebrow).toBe("Christmas special");
-    expect(currentOffer(new Date("2026-12-26T12:00:00Z"))).toBeNull();
+    expect(currentOffer(new Date("2026-12-26T23:59:00Z"))?.eyebrow).toBe("Christmas special");
+    expect(currentOffer(new Date("2026-12-27T12:00:00Z"))).toBeNull();
     expect(currentOffer(new Date("2026-12-28T00:00:00Z"))?.eyebrow).toBe("New Year special");
     expect(currentOffer(new Date("2027-01-31T23:59:00Z"))?.eyebrow).toBe("New Year special");
     expect(currentOffer(new Date("2027-02-01T00:00:00Z"))).toBeNull();

@@ -19,6 +19,7 @@ import { MemberPreviewStack } from "@/components/marketing/MemberPreviewStack";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { SiteHeader } from "@/components/marketing/SiteHeader";
 import { NewYearBand } from "@/components/marketing/NewYearBand";
+import { allCampaigns } from "@/lib/campaigns";
 import { TrialPassBand } from "@/components/marketing/TrialPassBand";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 
@@ -36,6 +37,7 @@ const LABEL = "flex items-center gap-2 text-xs font-semibold uppercase tracking-
 const MORE_LINK = "group inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-gold transition-colors duration-150 hover:text-[var(--primary-hover)]";
 
 export default async function Root() {
+  const campaigns = allCampaigns();
   const cookieStore = await cookies();
   const userId = verifySession(cookieStore.get("session")?.value)?.userId ?? null;
   const user = userId ? findUserById(userId) : undefined;
@@ -51,7 +53,7 @@ export default async function Root() {
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(healthClubJsonLd()) }} />
       <SiteHeader />
-      <NewYearBand strip />
+      <NewYearBand strip campaigns={campaigns} />
 
       {/* Hero — who we help and the outcome, one primary action, the real
           training floor as the brand-led visual. */}
@@ -133,7 +135,7 @@ export default async function Root() {
             <ClassOffers />
           </ScrollReveal>
           <ScrollReveal className="mt-5 grid gap-3">
-            <NewYearBand />
+            <NewYearBand campaigns={campaigns} />
             <TrialPassBand />
           </ScrollReveal>
           <Link href="/classes" className={`mt-10 ${MORE_LINK}`}>

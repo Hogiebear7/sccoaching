@@ -2427,6 +2427,24 @@ export interface BugReportRecord {
   updatedAt: string;
 }
 
+// A homepage campaign: the wording shown for a limited offer between two Dublin dates (see lib/campaigns.ts). The package itself is sold from Staff > Catalog with its own
+// sale dates; a campaign only decides what the homepage says. The list is optional: absent means it was never edited, and the built-in defaults apply.
+export interface CampaignRecord {
+  id: string;
+  /** Staff's own label, e.g. "Easter 2027". Never shown to the public. */
+  name: string;
+  eyebrow: string;
+  headline: string;
+  body: string;
+  ctaLabel: string;
+  /** Dublin dates, YYYY-MM-DD, both included. */
+  from: string;
+  until: string;
+  enabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 // Staff-configured settings for the Finances workspace (singleton).
 //  - taxRatePercent: a manually-entered estimate rate. Still not a filing
 //    figure — this app doesn't know the business's real tax treatment — but
@@ -2580,6 +2598,7 @@ interface Database {
   readinessAlertSettings: ReadinessAlertSettings;
   // TRIAL-ONLY — see BugReportRecord above and docs/bug-reports.md.
   bugReports: BugReportRecord[];
+  campaigns?: CampaignRecord[];
   recipes: RecipeRecord[];
   shoppingListItems: ShoppingListItemRecord[];
   dishes: DishRecord[];
@@ -2966,6 +2985,7 @@ function normalizeDatabase(raw: string | null): Database {
     financeSettings: { ...DEFAULT_FINANCE_SETTINGS, ...(parsed.financeSettings ?? {}) },
     readinessAlertSettings: { ...DEFAULT_READINESS_ALERT_SETTINGS, ...(parsed.readinessAlertSettings ?? {}) },
     bugReports: parsed.bugReports ?? [],
+    campaigns: parsed.campaigns,
     recipes: parsed.recipes ?? [],
     shoppingListItems: parsed.shoppingListItems ?? [],
     dishes: parsed.dishes ?? [],
@@ -6185,6 +6205,20 @@ export function saveReadinessAlertSettings(settings: ReadinessAlertSettings): vo
   const db = readDb();
   db.readinessAlertSettings = settings;
   writeDb(db);
+}
+
+// ── Homepage campaigns (lib/campaigns.ts) ─────────────────────────────
+/** The stored campaigns, or undefined when they have never been edited. */
+export function findStoredCampaigns(): CampaignRecord[] | undefined {
+  return readDbShared().campaigns;
+}
+
+/** Read-modify-write on the campaign list. `change` receives the list as it is now (or the defaults to start from) and returns the new one. */
+export function updateCampaigns(seed: CampaignRecord[], change: (current: CampaignRecord[]) => CampaignRecord[]): CampaignRecord[] {
+  const db = readDb();
+  db.campaigns = change(db.campaigns ?? seed);
+  writeDb(db);
+  return db.campaigns;
 }
 
 // ── TRIAL-ONLY: bug reports — see docs/bug-reports.md ──────────────────

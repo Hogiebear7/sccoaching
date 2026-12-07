@@ -138,6 +138,7 @@ export const COLLECTION_SCOPE = {
   contactInquiries: platform("Anonymous inbox for the platform operator."),
   emailSettings: platform("Singleton transactional-email toggles."),
   financeSettings: platform("Singleton platform finance settings."),
+  campaigns: platform("Homepage campaign wording and dates for the S&C site."),
   readinessAlertSettings: platform("Singleton readiness-alert settings."),
   bugReports: user("userId", "Staff triage is same-gym only."),
   recipes: user(),
