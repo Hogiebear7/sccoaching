@@ -1,19 +1,23 @@
 import Link from "next/link";
 
-import { NEW_YEAR_OFFER } from "@/lib/homepage-content";
+import { HOME_OFFERS } from "@/lib/homepage-content";
 import { dublinDate } from "@/lib/limited-offer";
 
-/** True only between the offer's two Dublin dates, both included. */
-export function newYearOfferOn(now: Date = new Date()): boolean {
+/** The offer wording for today (Dublin), or null: each one shows only between its two dates, both included. */
+export function currentOffer(now: Date = new Date()) {
   const today = dublinDate(now);
-  return today >= NEW_YEAR_OFFER.from && today <= NEW_YEAR_OFFER.until;
+  return HOME_OFFERS.find((o) => today >= o.from && today <= o.until) ?? null;
+}
+
+export function newYearOfferOn(now: Date = new Date()): boolean {
+  return currentOffer(now) !== null;
 }
 
 // The New Year special. Renders nothing outside its dates, so it disappears by itself after 31 January. `strip` is the slim line under the header; otherwise it is the
 // ticket band that sits above the trial pass.
 export function NewYearBand({ strip = false, now }: { strip?: boolean; now?: Date }) {
-  if (!newYearOfferOn(now)) return null;
-  const o = NEW_YEAR_OFFER;
+  const o = currentOffer(now);
+  if (!o) return null;
 
   if (strip) {
     return (
