@@ -1,12 +1,12 @@
 import { randomUUID } from "crypto";
 
+import { classStartMs } from "@/lib/class-time";
 import {
   findBookingsByClassId,
   findClassById,
   findClassWorkoutByClassId,
   findWorkoutSessionByUserAndClass,
   saveWorkoutSession,
-  type WorkoutExerciseEntry,
   type WorkoutSessionRecord,
 } from "@/lib/db";
 
@@ -15,18 +15,15 @@ import {
 // class that already has a workout, or staff save/edit a workout for a
 // class that already has bookings. Either path lands here.
 //
-// Never overwrites what a member (or staff, via the check-in flow) has
-// already entered — an existing session is only extended with template
-// exercises the member doesn't have yet, matched by name. This is the same
-// "prior wins" merge the staff check-in screen already does, just applied
-// automatically instead of requiring a manual save.
-function mergeTemplateIntoExisting(
-  template: WorkoutExerciseEntry[],
-  existing: WorkoutExerciseEntry[]
-): WorkoutExerciseEntry[] {
-  const existingNames = new Set(existing.map((e) => e.name.trim().toLowerCase()));
-  const additions = template.filter((t) => !existingNames.has(t.name.trim().toLowerCase()));
-  return [...existing, ...additions];
+// Before the class starts the coach's workout is the whole truth: members cannot
+// edit a class workout until the class has begun (see app/api/workouts/update),
+// so every sync replaces what the member has with the coach's latest version.
+// Exercises the coach removed disappear, new ones appear, and the order follows
+// the coach's. From the class start time on, the member's copy is theirs: a sync
+// never touches an existing session again (it still creates one for a member who
+// has none, such as someone who books after the class has begun).
+export function classHasStarted(classRecord: { date: string; startTime: string }, nowMs: number = Date.now()): boolean {
+  return nowMs >= classStartMs(classRecord.date, classRecord.startTime);
 }
 
 // Upserts ONE member's session for a class workout template. No-op if the
@@ -39,6 +36,7 @@ export function syncClassWorkoutToMember(classId: string, userId: string): void 
   if (!classRecord) return;
 
   const existing = findWorkoutSessionByUserAndClass(userId, classId);
+  if (existing && classHasStarted(classRecord)) return;
   const now = new Date().toISOString();
 
   const session: WorkoutSessionRecord = {
@@ -47,10 +45,9 @@ export function syncClassWorkoutToMember(classId: string, userId: string): void 
     date: classRecord.date,
     title: classRecord.title,
     durationMins: classRecord.durationMins,
-    notes: existing?.notes ?? template.notes,
-    exercises: existing ? mergeTemplateIntoExisting(template.exercises, existing.exercises) : template.exercises,
-    // The coach's cardio goes in until the member has cardio of their own, which is never overwritten.
-    runs: existing && existing.runs.length > 0 ? existing.runs : template.runs ?? [],
+    notes: template.notes,
+    exercises: template.exercises,
+    runs: template.runs ?? [],
     classId,
     recordedByStaffId: existing?.recordedByStaffId ?? template.updatedByStaffId,
     createdAt: existing?.createdAt ?? now,

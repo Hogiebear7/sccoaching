@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+import { classStartMs } from "@/lib/class-time";
 import {
+  findClassById,
   findUserById,
   findWorkoutSessionById,
   saveWorkoutSession,
@@ -12,12 +14,13 @@ import { requireTenantAccess } from "@/lib/tenant-request";
 
 // Member correction for class-synced workouts: coaches often don't get
 // around to filling in weights/adjustments for everyone in a class, so
-// members can correct their own exercises/notes here at any time (not just
-// same-day — coaches don't always fill these in promptly). Self-logged
-// sessions are not editable here; those use /api/workouts/edit instead.
-// Staff can always overwrite by re-syncing from the class workout screen —
-// see lib/class-workout-sync.ts's "existing wins" merge, which means a
-// member's own edits are never silently clobbered by a staff re-sync either.
+// members can correct their own exercises/notes here once the class has
+// started, at any time after that (not just same-day — coaches don't always
+// fill these in promptly). Before the class starts the coach's workout is the
+// only version and members cannot change it. Self-logged sessions are not
+// editable here; those use /api/workouts/edit instead. A coach re-sync stops
+// touching a member's copy at the class start time — see
+// lib/class-workout-sync.ts.
 export async function POST(request: NextRequest) {
   const userId = verifyRequestSession(request)?.userId ?? null;
   const user = userId ? findUserById(userId) : undefined;
@@ -65,6 +68,14 @@ export async function POST(request: NextRequest) {
   if (!session.classId) {
     return NextResponse.json(
       { success: false, message: "Only class workouts can be corrected here." },
+      { status: 403 }
+    );
+  }
+
+  const classRecord = findClassById(session.classId);
+  if (classRecord && Date.now() < classStartMs(classRecord.date, classRecord.startTime)) {
+    return NextResponse.json(
+      { success: false, message: "You can edit this workout once the class has started." },
       { status: 403 }
     );
   }
