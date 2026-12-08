@@ -8,6 +8,7 @@ export const SITE_NAV = [
   { label: "About", href: "/about" },
   { label: "The app", href: "/the-app" },
   { label: "FAQ", href: "/faq" },
+  { label: "Brochures", href: "/brochures" },
   { label: "Contact", href: "/contact" },
 ] as const;
 
