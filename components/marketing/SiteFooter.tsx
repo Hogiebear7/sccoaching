@@ -88,7 +88,6 @@ export function SiteFooter() {
             <li><Link href={AUTH_ROUTES.login} className={LINK}>Member login</Link></li>
             <li><Link href={`${AUTH_ROUTES.login}?for=business`} className={LINK}>Business login</Link></li>
             <li><Link href={AUTH_ROUTES.signup} className={LINK}>Create account</Link></li>
-            <li><Link href="/brochures" className={LINK}>Brochures</Link></li>
             <li><Link href="/privacy" className={LINK}>Privacy</Link></li>
             <li><Link href="/terms" className={LINK}>Terms</Link></li>
             <CookieSettingsLink className={LINK} />
