@@ -3,8 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MEMBER_SESSION_LIFETIME_MS, signSession } from "@/lib/session";
 
-const { mockFindUserById, mockFindWorkoutSessionById, mockSaveWorkoutSession } = vi.hoisted(
+const { mockFindClassById, mockFindUserById, mockFindWorkoutSessionById, mockSaveWorkoutSession } = vi.hoisted(
   () => ({
+    mockFindClassById: vi.fn(),
     mockFindUserById: vi.fn(),
     mockFindWorkoutSessionById: vi.fn(),
     mockSaveWorkoutSession: vi.fn(),
@@ -12,6 +13,7 @@ const { mockFindUserById, mockFindWorkoutSessionById, mockSaveWorkoutSession } =
 );
 
 vi.mock("@/lib/db", () => ({
+  findClassById: mockFindClassById,
   findUserById: mockFindUserById,
   findWorkoutSessionById: mockFindWorkoutSessionById,
   saveWorkoutSession: mockSaveWorkoutSession,
@@ -66,6 +68,8 @@ describe("POST /api/workouts/update (class workout correction)", () => {
     vi.clearAllMocks();
     mockFindUserById.mockReturnValue(MEMBER);
     mockFindWorkoutSessionById.mockReturnValue(classSession());
+    // A class that began a while ago, so the member is allowed to edit.
+    mockFindClassById.mockReturnValue({ id: "class-1", date: "2020-01-01", startTime: "10:00" });
   });
 
   it("lets the member correct a class workout on the day of the class", async () => {
@@ -91,6 +95,17 @@ describe("POST /api/workouts/update (class workout correction)", () => {
     expect(res.status).toBe(200);
     expect(data.message).toBe("Workout updated.");
     expect(mockSaveWorkoutSession).toHaveBeenCalled();
+  });
+
+  it("refuses to let the member change a class workout before the class has started", async () => {
+    mockFindClassById.mockReturnValue({ id: "class-1", date: "2999-01-01", startTime: "10:00" });
+
+    const res = await callUpdate(VALID_BODY, signSession({ userId: MEMBER.id }, MEMBER_SESSION_LIFETIME_MS));
+    const data = await res.json();
+
+    expect(res.status).toBe(403);
+    expect(data.message).toBe("You can edit this workout once the class has started.");
+    expect(mockSaveWorkoutSession).not.toHaveBeenCalled();
   });
 
   it("refuses non-class sessions and other members' sessions", async () => {
