@@ -1,3 +1,4 @@
+import { coachLabel } from "@/lib/coach-label";
 import { classStartDate } from "@/lib/class-time";
 import { findBookingsByUserId, findClassById, findUserById } from "./db";
 import { isCancellationEarly } from "./scheduling";
@@ -50,7 +51,7 @@ export function resolveBookingsForUser(userId: string, now: number = Date.now())
         description: classRecord.description ?? null,
         location: classRecord.location ?? null,
         colour: classRecord.colour ?? null,
-        coachEmail: findUserById(classRecord.coachUserId)?.email ?? "Unknown coach",
+        coachEmail: coachLabel(classRecord.coachUserId),
         attended: booking.attendedAt !== null,
         isPast: classDateTime.getTime() < now,
         willRestoreSession: isCancellationEarly(classDateTime),

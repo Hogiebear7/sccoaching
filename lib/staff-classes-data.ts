@@ -5,6 +5,7 @@ import {
   findUserById,
   type ClassRecord,
 } from "./db";
+import { coachLabel } from "@/lib/coach-label";
 import { ensureSeriesOccurrences } from "./class-series";
 import { sameGym } from "./gym-scope";
 
@@ -73,7 +74,7 @@ export function getStaffClassesData(staff: { gymId?: string | null }, daysAhead 
 
       return {
         ...classRecord,
-        coachEmail: coach?.email ?? "Unknown coach",
+        coachEmail: coachLabel(classRecord.coachUserId),
         bookedCount: bookings.length,
         roster,
       };

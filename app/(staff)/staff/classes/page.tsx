@@ -1,4 +1,5 @@
 import { workplaceUnlocked } from "@/lib/workplace";
+import { coachLabel } from "@/lib/coach-label";
 import { ensureSeriesOccurrences } from "@/lib/class-series";
 import { sameGym } from "@/lib/gym-scope";
 import { requireStaffPage } from "@/lib/staff-auth";
@@ -75,7 +76,7 @@ export default async function StaffClassesPage() {
 
     return {
       ...classRecord,
-      coachEmail: coach?.email ?? "Unknown coach",
+      coachEmail: coachLabel(classRecord.coachUserId),
       bookedCount: bookings.length,
       roster,
       waitlist,

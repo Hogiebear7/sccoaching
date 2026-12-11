@@ -115,7 +115,7 @@ describe("GET /api/mobile/staff/classes — gym-scoped class list", () => {
     // Existing window/sort behavior unchanged: past + >14-day classes excluded, ascending order.
     expect(body.data.map((c: { id: string }) => c.id)).toEqual(["class-a-early", "class-a-late"]);
     const late = body.data.find((c: { id: string }) => c.id === "class-a-late");
-    expect(late.coachEmail).toBe("coach-a@x.test");
+    expect(late.coachEmail).toBe("coach-a@x.test"); // no name on file for this coach, so the email stands in
     expect(late.bookedCount).toBe(1);
     expect(late.roster).toEqual([
       { bookingId: "bk-a1", userId: MEMBER_A.id, email: MEMBER_A.email, fullName: "Alice Attendee", attendedAt: CHECKED_IN },
@@ -136,7 +136,8 @@ describe("GET /api/mobile/staff/classes — gym-scoped class list", () => {
     expect(loadedBookingClassIds().sort()).toEqual(["class-a-early", "class-a-late"]);
     expect(loadedBookingClassIds()).not.toContain("class-b");
     expect(loadedBookingClassIds()).not.toContain("class-orphan");
-    expect(loadedProfileUserIds()).toEqual([MEMBER_A.id]);
+    // The same gym's coaches (for their names) and attendee; never another gym's.
+    expect(loadedProfileUserIds().sort()).toEqual([COACH_A.id, COACH_A2.id, MEMBER_A.id].sort());
     expect(loadedUserIds()).not.toContain(MEMBER_B.id);
     expect(JSON.stringify(await res.json())).not.toContain("SecretAttendee");
   });

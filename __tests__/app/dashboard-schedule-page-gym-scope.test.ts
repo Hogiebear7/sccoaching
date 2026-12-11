@@ -126,13 +126,13 @@ beforeEach(() => {
 });
 
 describe("DashboardSchedulePage — same-gym classes only", () => {
-  it("a gym A member sees only gym A future classes, in the existing order, with the coach's email", async () => {
+  it("a gym A member sees only gym A future classes, in the existing order, with the coach's name", async () => {
     const { props } = await callPage();
 
     // Past class excluded (existing behavior); gym B and unresolvable-coach classes excluded.
     expect(classIds(props)).toEqual(["class-a-late", "class-a-early"]);
-    expect(props.classes[0]).toMatchObject({ coachEmail: "coach-a@x.test", capacity: 10, bookedCount: 0, isFull: false });
-    expect(props.classes[1].coachEmail).toBe("coach-a2@x.test");
+    expect(props.classes[0]).toMatchObject({ coachEmail: "coach-a", capacity: 10, bookedCount: 0, isFull: false });
+    expect(props.classes[1].coachEmail).toBe("coach-a2");
   });
 
   it("a gym B member sees only gym B classes", async () => {
@@ -141,7 +141,7 @@ describe("DashboardSchedulePage — same-gym classes only", () => {
     const { props } = await callPage();
 
     expect(classIds(props)).toEqual(["class-b"]);
-    expect(props.classes[0].coachEmail).toBe("coach-b@x.test");
+    expect(props.classes[0].coachEmail).toBe("coach-b");
   });
 
   it("never looks up bookings or waitlists for another gym's (or an unowned) class", async () => {
