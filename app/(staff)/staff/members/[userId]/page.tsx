@@ -48,6 +48,7 @@ import {
   TRACKED_PERSONAL_BEST_EXERCISES,
 } from "@/lib/workouts";
 import { MessagesThread } from "@/components/messages/MessagesThread";
+import { AiPausePanel } from "@/components/staff/AiPausePanel";
 import { AiUsagePanel } from "@/components/staff/AiUsagePanel";
 import { CoachSummaryPanel } from "@/components/staff/CoachSummaryPanel";
 import { MemberSummaryPanel } from "@/components/staff/MemberSummaryPanel";
@@ -291,6 +292,9 @@ export default async function StaffMemberDetailPage({
       {!walled ? <CoachSummaryPanel memberId={user.id} /> : null}
 
       {!walled ? <AiUsagePanel memberId={user.id} /> : null}
+
+      {/* Not behind the wall: a member without a gym Membership can still use AI, so staff must still be able to see and change a pause. */}
+      {canGrantTier ? <AiPausePanel memberId={user.id} paused={!!profile?.aiPausedAt} /> : null}
 
       {workplace ? <WorkplaceMemberPanel memberId={user.id} {...workplace} /> : null}
 
