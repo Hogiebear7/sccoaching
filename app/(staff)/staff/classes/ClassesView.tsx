@@ -618,7 +618,7 @@ export function ClassesView({
           </p>
         ) : null}
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="md:col-span-2">
             <FormField label="Class name" error={errors.title}>
               <input

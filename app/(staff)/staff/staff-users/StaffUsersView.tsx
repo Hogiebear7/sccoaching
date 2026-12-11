@@ -187,7 +187,7 @@ function CreateForm({
         </label>
         <label className="block">
           <span className="mb-1 block text-xs font-medium text-muted-foreground">Password</span>
-          <input type="password" className={input} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="min 8 characters" autoComplete="new-password" />
+          <input type="password" className={input} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="8+, with A-Z, a-z, 0-9, symbol" autoComplete="new-password" />
         </label>
         <label className="block">
           <span className="mb-1 block text-xs font-medium text-muted-foreground">Role</span>

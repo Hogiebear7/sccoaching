@@ -422,7 +422,7 @@ function TemplateRowFields({
           Remove
         </button>
       </div>
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <input type="text" value={row.weight} onChange={(e) => onChange({ weight: e.target.value })} placeholder="Weight" aria-label="Default weight" className={inputCls} />
         <input type="number" min={0} value={row.reps} onChange={(e) => onChange({ reps: e.target.value })} placeholder="Reps" aria-label="Default reps" className={inputCls} />
         <input type="number" min={0} value={row.sets} onChange={(e) => onChange({ sets: e.target.value })} placeholder="Sets" aria-label="Default sets" className={inputCls} />
