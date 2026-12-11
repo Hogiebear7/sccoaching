@@ -83,9 +83,9 @@ export function MemberAccountPanel({
   return (
     <div className="panel p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <h3 className="text-lg font-semibold">Account</h3>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 break-words text-sm text-muted-foreground">
             {isArchived
               ? `Archived ${formatMembershipDate(archivedAt)} — ${email} can't sign in.`
               : `${email} can sign in as normal.`}

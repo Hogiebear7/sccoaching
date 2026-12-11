@@ -1,5 +1,6 @@
 import { resolveSubscriptionEntitlement } from "@/lib/membership-entitlement";
 
+import { coachLabel } from "@/lib/coach-label";
 import {
   findBookingsByClassId,
   findClassCategories,
@@ -178,7 +179,7 @@ export function getScheduleData(userId: string | undefined): ScheduleData | null
         startTime: classRecord.startTime,
         durationMins: classRecord.durationMins,
         capacity: classRecord.capacity,
-        coachEmail: coach?.email ?? "Unknown coach",
+        coachEmail: coachLabel(classRecord.coachUserId),
         imageUrl: classRecord.imageUrl ?? null,
         imageAlt: classRecord.imageAlt ?? null,
         description: classRecord.description ?? null,

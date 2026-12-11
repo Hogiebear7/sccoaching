@@ -104,15 +104,15 @@ beforeEach(() => {
 });
 
 describe("GET /api/mobile/schedule — gym-scoped class list", () => {
-  it("a gym A member sees only gym A future classes, in the existing order, with the coach's email", async () => {
+  it("a gym A member sees only gym A future classes, in the existing order, with the coach's name", async () => {
     const res = await getSchedule(MEMBER_A.id);
 
     expect(res.status).toBe(200);
     // Past class excluded (existing behavior); gym B and unresolvable-coach classes excluded.
     expect(await classIds(res)).toEqual(["class-a-late", "class-a-early"]);
     const body = await (await getSchedule(MEMBER_A.id)).json();
-    expect(body.data.classes[0]).toMatchObject({ coachEmail: "coach-a@x.test", capacity: 10, bookedCount: 0, isFull: false });
-    expect(body.data.classes[1].coachEmail).toBe("coach-a2@x.test");
+    expect(body.data.classes[0]).toMatchObject({ coachEmail: "coach-a", capacity: 10, bookedCount: 0, isFull: false });
+    expect(body.data.classes[1].coachEmail).toBe("coach-a2");
   });
 
   it("a gym B member sees only gym B classes", async () => {

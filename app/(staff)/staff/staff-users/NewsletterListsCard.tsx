@@ -22,7 +22,7 @@ export function NewsletterListsCard() {
       </p>
       <p className="text-xs text-muted-foreground">
         Members who have opted in to news and offers. Download one list per group and import each into the matching Resend segment (Audience). You&apos;ll get a
-        reminder here and by email when the list passes 10 people, and on 10 December for the first newsletter.
+        reminder here and by email when the list passes 10 people.
       </p>
       <div className="flex flex-wrap gap-2">
         <a href="/api/staff/comms/marketing-export?type=gym" className={link}>

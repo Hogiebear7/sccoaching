@@ -175,7 +175,7 @@ describe("StaffClassesPage — same-gym classes only", () => {
     // Existing behavior preserved: findClasses() order, past classes included, no pagination.
     expect(classIds(props)).toEqual(["class-a-late", "class-a-past", "class-a-early"]);
     const late = props.classes[0];
-    expect(late.coachEmail).toBe("coach-a@x.test");
+    expect(late.coachEmail).toBe("Carl Coach");
     expect(late.bookedCount).toBe(1);
     expect(late.roster).toEqual([
       { bookingId: "bk-a1", userId: MEMBER_A.id, email: MEMBER_A.email, fullName: "Alice Attendee", attendedAt: CHECKED_IN },

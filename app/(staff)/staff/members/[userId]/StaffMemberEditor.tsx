@@ -286,7 +286,7 @@ export function StaffMemberEditor({
               value={values.phone}
               onChange={(e) => handleTextChange("phone", e)}
               className={inputClass(errors.phone)}
-              placeholder="+91 98765 43210"
+              placeholder="+353 87 123 4567"
             />
           </FormField>
 
@@ -401,7 +401,7 @@ export function StaffMemberEditor({
               value={values.emergencyContactPhone}
               onChange={(e) => handleTextChange("emergencyContactPhone", e)}
               className={inputClass(errors.emergencyContactPhone)}
-              placeholder="+91 98765 43210"
+              placeholder="+353 87 123 4567"
             />
           </FormField>
 
@@ -429,7 +429,7 @@ export function StaffMemberEditor({
               value={values.emergencyContact2Phone}
               onChange={(e) => handleTextChange("emergencyContact2Phone", e)}
               className={inputClass(errors.emergencyContact2Phone)}
-              placeholder="+91 98765 43210"
+              placeholder="+353 87 123 4567"
             />
           </FormField>
 
