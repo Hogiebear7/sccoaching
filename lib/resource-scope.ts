@@ -77,6 +77,7 @@ export const COLLECTION_SCOPE = {
   foodSubmissions: user("userId", "Queue is shared moderation work: owner decision pending (audit 12.2)."),
   foodIdentificationOverrides: user(),
   foodFavorites: user(),
+  savedMeals: user(),
   workoutSessions: user(),
   exercises: shared("Shared exercise catalogue; any gym's staff can mutate it (audit 12.2, owner decision pending)."),
   aiMessages: user(),
