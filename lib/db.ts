@@ -654,6 +654,18 @@ export interface FoodEntryRecord {
 // deliberate save action. A flat nutrition snapshot at save time, same
 // convention as FoodEntryRecord — a favourite still logs correctly even if
 // its source food is later edited/archived in the catalog.
+/** One food inside a saved meal: a snapshot of a diary entry without its date, meal or owner. */
+export type SavedMealItem = Omit<FoodEntryRecord, "id" | "userId" | "date" | "mealType" | "createdAt">;
+
+/** A whole meal a member saved, so all of it can be logged again in one go. */
+export interface SavedMealRecord {
+  id: string;
+  userId: string;
+  name: string;
+  items: SavedMealItem[];
+  createdAt: string;
+}
+
 export interface FoodFavoriteRecord {
   id: string;
   userId: string;
@@ -2527,6 +2539,7 @@ interface Database {
   foodSubmissions: FoodSubmissionRecord[];
   foodIdentificationOverrides: FoodIdentificationOverrideRecord[];
   foodFavorites: FoodFavoriteRecord[];
+  savedMeals: SavedMealRecord[];
   workoutSessions: WorkoutSessionRecord[];
   exercises: ExerciseRecord[];
   aiMessages: AiMessageRecord[];
@@ -2704,6 +2717,7 @@ function normalizeDatabase(raw: string | null): Database {
       foodSubmissions: [],
       foodIdentificationOverrides: [],
       foodFavorites: [],
+      savedMeals: [],
       workoutSessions: [],
       exercises: [],
       aiMessages: [],
@@ -2860,6 +2874,7 @@ function normalizeDatabase(raw: string | null): Database {
     foodSubmissions: parsed.foodSubmissions ?? [],
     foodIdentificationOverrides: parsed.foodIdentificationOverrides ?? [],
     foodFavorites: parsed.foodFavorites ?? [],
+    savedMeals: parsed.savedMeals ?? [],
     workoutSessions: (parsed.workoutSessions ?? []).map((s) => ({
       ...s,
       exercises: s.exercises ?? [],
@@ -3258,7 +3273,7 @@ const MEMBER_OWNED_COLLECTIONS = [
   "cycleSettings", "cyclePrivacyPreferences", "pregnancyStatus", "pushSubscriptions", "expoPushTokens", "notifications",
   "purchases", "passLedger", "pendingCancellationCredits", "coachNotes", "staffMemberStars", "weeklyTrainingSchedules",
   "nutritionTargets", "nutritionDayStatuses", "foodEntries", "foodIdentificationOverrides", "foodSubmissions",
-  "recipes", "shoppingListItems", "foodFavorites", "dishes",
+  "recipes", "shoppingListItems", "foodFavorites", "savedMeals", "dishes",
   // Bug reports carry free text and screenshots the member wrote, so they go with the account.
   "bugReports",
   // Derived access state: removed with the account. The store purchase records below are what keep a token owned.
@@ -4050,6 +4065,31 @@ export function createFoodFavorite(record: FoodFavoriteRecord): void {
 export function deleteFoodFavorite(id: string, userId: string): void {
   const db = readDb();
   db.foodFavorites = db.foodFavorites.filter((f) => !(f.id === id && f.userId === userId));
+  writeDb(db);
+}
+
+export function findSavedMealsByUserId(userId: string): SavedMealRecord[] {
+  return readDbShared()
+    .savedMeals.filter((m) => m.userId === userId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export function createSavedMeal(record: SavedMealRecord): void {
+  const db = readDb();
+  db.savedMeals.push(record);
+  writeDb(db);
+}
+
+export function deleteSavedMeal(id: string, userId: string): void {
+  const db = readDb();
+  db.savedMeals = db.savedMeals.filter((m) => !(m.id === id && m.userId === userId));
+  writeDb(db);
+}
+
+/** Several diary entries in one write, so a meal is logged whole or not at all. */
+export function saveFoodEntries(entries: FoodEntryRecord[]): void {
+  const db = readDb();
+  db.foodEntries.push(...entries);
   writeDb(db);
 }
 
