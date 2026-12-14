@@ -28,7 +28,9 @@ export async function GET(request: NextRequest) {
   if (locked) return locked;
 
   const schedule = findWeeklyTrainingScheduleByUserId(session.userId);
-  const sessions = activeWeeklySessions(schedule?.sessions ?? [], todayISO());
+  // A tick belongs to one week; last week's is not shown against this week's session.
+  const monday = mondayOfWeek(todayISO());
+  const sessions = activeWeeklySessions(schedule?.sessions ?? [], todayISO()).map((s) => (s.mark && s.mark.weekOf !== monday ? { ...s, mark: null } : s));
 
   return NextResponse.json({
     success: true,
@@ -70,7 +72,8 @@ export async function POST(request: NextRequest) {
     currentWeekMonday,
     existingWeekOfById,
     existingSourceBookingIdById,
-    existingSourceProgramIdById
+    existingSourceProgramIdById,
+    new Map((existing?.sessions ?? []).map((s) => [s.id, s]))
   );
   const now = new Date().toISOString();
 

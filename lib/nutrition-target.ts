@@ -251,6 +251,7 @@ export function exertionFromWeeklySessions(sessions: WeeklyTrainingSession[], da
   if (daySessions.length === 0) return "low";
 
   const scoreFor = (activityType: TrainingActivityType, intensity: TrainingIntensity | null): number => {
+    if (activityType === "match") return 4;
     if (activityType === "sport" && intensity === "heavy") return 4; // match-like demand
     if (intensity === "heavy") return 3;
     if (intensity === "moderate" || intensity === null) return 2;
