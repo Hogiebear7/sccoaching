@@ -3,10 +3,10 @@ import type { NextRequest } from "next/server";
 
 import { findRecipeById, findUserById, saveRecipe } from "@/lib/db";
 import { verifyRequestSession } from "@/lib/mobile-auth";
-import { parseRecipeDetails } from "@/lib/recipe-details";
+import { editRecipe } from "@/lib/recipe-details";
 import { requireTenantAccess } from "@/lib/tenant-request";
 
-// Adds the method and times to a recipe the member already saved.
+// Edits a recipe the member saved: name, ingredients, method, times, nutrition and notes.
 export async function POST(request: NextRequest) {
   const userId = verifyRequestSession(request)?.userId ?? null;
   const user = userId ? findUserById(userId) : undefined;
@@ -31,7 +31,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, message: "Recipe not found." }, { status: 404 });
   }
 
-  const recipe = { ...existing, ...parseRecipeDetails(input), updatedAt: new Date().toISOString() };
+  const edited = editRecipe(existing, input);
+  if (!edited.ok) {
+    return NextResponse.json({ success: false, message: edited.message }, { status: 400 });
+  }
+
+  const recipe = { ...edited.value, updatedAt: new Date().toISOString() };
   saveRecipe(recipe);
 
   return NextResponse.json({ success: true, message: "Saved.", data: recipe });

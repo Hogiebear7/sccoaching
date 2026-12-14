@@ -31,7 +31,8 @@ describe("meal ideas and their steps", () => {
   });
 
   it("reads a guide and refuses one with no steps", () => {
-    expect(parseMealGuide('```json\n{"ingredients":["2 eggs"],"steps":["Beat the eggs."],"prepMinutes":3,"cookMinutes":5}\n```')).toEqual({ ingredients: ["2 eggs"], steps: ["Beat the eggs."], prepMinutes: 3, cookMinutes: 5 });
+    expect(parseMealGuide('```json\n{"ingredients":["2 eggs"],"steps":["Beat the eggs."],"prepMinutes":3,"cookMinutes":5}\n```')).toEqual({ ingredients: ["2 eggs"], steps: ["Beat the eggs."], prepMinutes: 3, cookMinutes: 5, nutrition: null });
+    expect(parseMealGuide('{"steps":["x"],"calories":430,"proteinG":14,"carbsG":88,"fatG":4}')?.nutrition).toEqual({ calories: 430, proteinG: 14, carbsG: 88, fatG: 4 });
     expect(parseMealGuide('{"ingredients":["2 eggs"],"steps":[]}')).toBeNull();
     expect(parseMealGuide("Sorry")).toBeNull();
   });

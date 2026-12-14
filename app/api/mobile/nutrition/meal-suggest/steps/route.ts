@@ -92,7 +92,7 @@ export async function POST(request: NextRequest) {
   const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
   const list = Array.isArray(ingredients) ? ingredients.map((i) => text(i, 100)).filter(Boolean).slice(0, 20) : [];
 
-  if (!text(title, 100) || list.length === 0) {
+  if (!text(title, 100)) {
     return NextResponse.json({ success: false, configured: true, message: "Pick a meal idea first." }, { status: 400 });
   }
 
