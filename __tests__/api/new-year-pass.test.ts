@@ -98,8 +98,8 @@ describe("who can buy it", () => {
   });
 });
 
-describe("the 6 weeks start at the first class", () => {
-  const pkg = { passValidityDays: 42, passStartsAtFirstSession: true, passStartWithinDays: 60 };
+describe("the 6 weeks start at the first booking, or 10 days after buying", () => {
+  const pkg = { passValidityDays: 42, passStartsAtFirstSession: true, passStartWithinDays: 10 };
 
   async function credit(userId: string, at: string) {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -113,31 +113,49 @@ describe("the 6 weeks start at the first class", () => {
     return consumePurchasedPass({ userId, bookingId });
   }
 
-  it("before any class it can only be used until the start deadline (60 days after buying)", async () => {
+  const pool = async () => (await import("@/lib/payments")).purchasedPassPools(fx.memberA.id)[0];
+
+  it("with nothing booked it starts by itself 10 days after buying, and ends 6 weeks after that", async () => {
     await credit(fx.memberA.id, "2027-01-04T10:00:00Z");
-    const { purchasedPassPools, purchasedPassBalance } = await import("@/lib/payments");
-    const [pool] = purchasedPassPools(fx.memberA.id);
-    expect(pool.expiresAt).toBe("2027-03-05T10:00:00.000Z");
-    expect(purchasedPassBalance(fx.memberA.id, new Date("2027-03-01T00:00:00Z"))).toBe(16);
-    expect(purchasedPassBalance(fx.memberA.id, new Date("2027-03-06T00:00:00Z"))).toBe(0); // never started: gone
+    expect((await pool()).startedAt).toBeNull();
+    expect((await pool()).expiresAt).toBe("2027-02-25T10:00:00.000Z");
+    vi.setSystemTime(new Date("2027-01-15T10:00:00Z"));
+    expect((await pool()).startedAt).toBe("2027-01-14T10:00:00.000Z");
+    const { purchasedPassBalance } = await import("@/lib/payments");
+    expect(purchasedPassBalance(fx.memberA.id, new Date("2027-02-24T00:00:00Z"))).toBe(16);
+    expect(purchasedPassBalance(fx.memberA.id, new Date("2027-02-26T00:00:00Z"))).toBe(0);
   });
 
-  it("the first booking starts the clock: it ends 42 days after that class was booked", async () => {
+  it("a booking inside the 10 days starts the clock then, and a second booking does not move it", async () => {
+    await credit(fx.memberA.id, "2027-01-04T10:00:00Z");
+    expect(await book(fx.memberA.id, "b1", "2027-01-08T09:00:00Z")).toBe(true);
+    await book(fx.memberA.id, "b2", "2027-02-10T09:00:00Z");
+    expect((await pool()).startedAt).toBe("2027-01-08T09:00:00.000Z");
+    expect((await pool()).expiresAt).toBe("2027-02-19T09:00:00.000Z");
+  });
+
+  it("a first booking after day 10 does not move the end date", async () => {
     await credit(fx.memberA.id, "2027-01-04T10:00:00Z");
     expect(await book(fx.memberA.id, "b1", "2027-01-20T09:00:00Z")).toBe(true);
-    const { purchasedPassPools, purchasedPassBalance } = await import("@/lib/payments");
-    const [pool] = purchasedPassPools(fx.memberA.id);
-    expect(pool.expiresAt).toBe("2027-03-03T09:00:00.000Z");
-    expect(purchasedPassBalance(fx.memberA.id, new Date("2027-03-02T00:00:00Z"))).toBe(15);
-    expect(purchasedPassBalance(fx.memberA.id, new Date("2027-03-04T00:00:00Z"))).toBe(0);
+    expect((await pool()).expiresAt).toBe("2027-02-25T10:00:00.000Z");
   });
 
-  it("a second booking does not move the end date", async () => {
+  it("cancelling the only booking puts the clock back to the 10-day rule", async () => {
     await credit(fx.memberA.id, "2027-01-04T10:00:00Z");
-    await book(fx.memberA.id, "b1", "2027-01-20T09:00:00Z");
-    await book(fx.memberA.id, "b2", "2027-02-10T09:00:00Z");
-    const { purchasedPassPools } = await import("@/lib/payments");
-    expect(purchasedPassPools(fx.memberA.id)[0].expiresAt).toBe("2027-03-03T09:00:00.000Z");
+    await book(fx.memberA.id, "b1", "2027-01-05T09:00:00Z");
+    const { reversePassConsumption } = await import("@/lib/payments");
+    reversePassConsumption("b1");
+    expect((await pool()).startedAt).toBeNull();
+    expect((await pool()).expiresAt).toBe("2027-02-25T10:00:00.000Z");
+    expect((await pool()).remaining).toBe(16);
+  });
+
+  it("a package that still says 60 days is held to 10", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-04T10:00:00Z"));
+    const { applyPaidPassPurchase, passTermsOf } = await import("@/lib/payments");
+    applyPaidPassPurchase({ id: "pur_old", userId: fx.memberA.id } as never, { passCount: 16, name: "NY", ...passTermsOf({ ...pkg, passStartWithinDays: 60 }) });
+    expect((await pool()).expiresAt).toBe("2027-02-25T10:00:00.000Z");
   });
 
   it("an ordinary pass (no terms) never expires and is unchanged", async () => {

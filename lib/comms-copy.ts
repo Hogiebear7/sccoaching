@@ -269,7 +269,7 @@ export function newYearEmail(stepId: string, c: NewYearContext): BuiltEmail | nu
         "Your New Year 16 pass is ready",
         [
           { p: hi(c.name) },
-          { p: "Thanks for joining the New Year special. You have 16 sessions to use over 6 weeks, and your 6 weeks start on the day of your first session, not today." },
+          { p: "Thanks for joining the New Year special. You have 16 sessions to use over 6 weeks, and your 6 weeks start when you book your first class, or 10 days from today, whichever comes first." },
           { heading: "To get started" },
           {
             list: [
@@ -288,7 +288,7 @@ export function newYearEmail(stepId: string, c: NewYearContext): BuiltEmail | nu
         "Ready to book your first session?",
         [
           { p: hi(c.name) },
-          { p: "Your 16 sessions are waiting. Your 6 weeks only start when you book your first one, so there is no rush, but the sooner you start, the more you get from them." },
+          { p: "Your 16 sessions are waiting. Your 6 weeks start when you book your first one, or 10 days after you joined if you haven't booked by then, so now is a good time to pick one." },
           { p: "Open Schedule in the app and pick a time that suits you. If you are not sure which session to start with, reply and I will help you choose." },
           { p: SIGN_OFF_CONOR },
         ],

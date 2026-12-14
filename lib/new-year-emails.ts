@@ -72,7 +72,7 @@ const dateOf = (iso: string) => new Intl.DateTimeFormat("en-IE", { timeZone: "Eu
 export function newYearStateFor(userId: string, purchaseId: string, now: Date): (NewYearState & { total: number; left: number; endISO: string | null }) | null {
   const credit = findPassLedgerByPurchaseId(purchaseId).find((e) => e.reason === "purchase");
   if (!credit) return null;
-  const pool = purchasedPassPools(userId).find((p) => p.purchaseId === purchaseId);
+  const pool = purchasedPassPools(userId, now).find((p) => p.purchaseId === purchaseId);
   if (!pool) return null;
   return {
     paidAtISO: credit.createdAt,
