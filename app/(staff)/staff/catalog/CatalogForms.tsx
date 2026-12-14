@@ -274,7 +274,7 @@ export function PackageForm({ pkg, classCategories, paidDirect = false, onSave, 
   const [availableUntil, setAvailableUntil] = useState(pkg.availableUntil ?? "");
   const [validityDays, setValidityDays] = useState(pkg.passValidityDays != null ? String(pkg.passValidityDays) : "");
   const [startsAtFirst, setStartsAtFirst] = useState(pkg.passStartsAtFirstSession ?? false);
-  const [startWithin, setStartWithin] = useState(pkg.passStartWithinDays != null ? String(pkg.passStartWithinDays) : "60");
+  const [startWithin, setStartWithin] = useState(pkg.passStartWithinDays != null ? String(Math.min(pkg.passStartWithinDays, 10)) : "10");
   const { busy, problem, setProblem, submit } = useSaving();
 
   return (
@@ -361,8 +361,8 @@ export function PackageForm({ pkg, classCategories, paidDirect = false, onSave, 
             </span>
           </label>
           {startsAtFirst ? (
-            <Field label="Book the first class within (days of paying)" hint="After this the pass ends, so an unused pass doesn't last forever.">
-              <input type="number" min={1} max={730} className={`${input} max-w-32`} value={startWithin} onChange={(e) => setStartWithin(e.target.value)} />
+            <Field label="Start anyway after (days of paying)" hint="The days start at the first class booked, or after this many days, whichever comes first. 10 at most.">
+              <input type="number" min={1} max={10} className={`${input} max-w-32`} value={startWithin} onChange={(e) => setStartWithin(e.target.value)} />
             </Field>
           ) : null}
         </div>

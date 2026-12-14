@@ -290,7 +290,7 @@ export function MembershipView({
               {passClock && (
                 <p className="mt-1.5 text-[11px] font-medium text-foreground">
                   {passClock.state === "waiting"
-                    ? `Your 6 weeks start when you book your first class. Book it by ${formatMembershipDate(passClock.by)}.`
+                    ? `Your 6 weeks start when you book your first class, or on ${formatMembershipDate(passClock.by)} if you haven't booked by then.`
                     : `Your pass runs until ${formatMembershipDate(passClock.by)}.`}
                 </p>
               )}

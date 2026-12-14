@@ -106,7 +106,7 @@ export function purchasedPassBalance(userId: string, now: Date = new Date(), cla
   return Math.max(0, Math.min(available, forType));
 }
 
-export type PurchasedPassPool = { remaining: number; expiresAt: string | null; purchaseId: string | null; endsDaysAfterFirstUse?: number | null; startedAt?: string | null };
+export type PurchasedPassPool = { remaining: number; expiresAt: string | null; purchaseId: string | null; endsDaysAfterFirstUse?: number | null; startedAt?: string | null; startsBy?: string | null };
 
 // Which class types a pass can book: the ones ticked on the package it was bought on (none ticked = every class). The package's settings as they are now.
 // A pass with no purchase or no surviving package (staff adjustments, long-removed products) is not restricted: it was already given or paid for.
@@ -117,6 +117,9 @@ function passPoolCovers(pool: PurchasedPassPool, classType: string): boolean {
   return !allowed || allowed.length === 0 || allowed.includes(classType);
 }
 
+/** A pass that starts at the first class starts by itself this many days after paying, if nothing is booked before then. */
+export const PASS_START_WITHIN_DAYS = 10;
+
 /**
  * The per-purchase pools behind purchasedPassBalance, replayed from the
  * ledger. Exposed so expiry can be SHOWN (member "expires soon" notices,
@@ -124,7 +127,7 @@ function passPoolCovers(pool: PurchasedPassPool, classType: string): boolean {
  * pool could cover) is folded in as a final negative never-expiring pool so
  * summing pool remainders always reproduces the balance.
  */
-export function purchasedPassPools(userId: string): PurchasedPassPool[] {
+export function purchasedPassPools(userId: string, now: Date = new Date()): PurchasedPassPool[] {
   const entries = [...findPassLedgerByUserId(userId)].sort((a, b) =>
     a.createdAt.localeCompare(b.createdAt)
   );
@@ -135,6 +138,20 @@ export function purchasedPassPools(userId: string): PurchasedPassPool[] {
   const poolByBooking = new Map<string, Pool>();
   let deficit = 0;
 
+  // A pass whose days start at the first class: it starts at the first booking still held, or by itself on the latest start date, whichever comes first (owner rule
+  // 2026-12-14). Cancelling in time removes the booking, so the clock goes back with it.
+  const startBy = new Map<Pool, string>();
+  const held = new Map<Pool, Map<string, string>>();
+  const clock = (pool: Pool) => {
+    const latest = startBy.get(pool);
+    if (!latest || !pool.endsDaysAfterFirstUse) return;
+    const first = [...(held.get(pool)?.values() ?? [])].sort()[0];
+    const booked = first !== undefined && first < latest ? first : null;
+    pool.expiresAt = new Date(new Date(booked ?? latest).getTime() + pool.endsDaysAfterFirstUse * 86_400_000).toISOString();
+    pool.startedAt = booked ?? (latest <= now.toISOString() ? latest : null);
+    pool.startsBy = latest;
+  };
+
   const usableAt = (pool: Pool, at: string) =>
     pool.remaining > 0 && (pool.expiresAt === null || pool.expiresAt > at);
 
@@ -144,6 +161,8 @@ export function purchasedPassPools(userId: string): PurchasedPassPool[] {
         const pool: Pool = { remaining: e.delta, expiresAt: e.expiresAt ?? null, purchaseId: e.purchaseId ?? null, endsDaysAfterFirstUse: e.endsDaysAfterFirstUse ?? null, startedAt: null };
         pools.push(pool);
         if (e.purchaseId) poolByPurchase.set(e.purchaseId, pool);
+        if (pool.endsDaysAfterFirstUse && pool.expiresAt) startBy.set(pool, pool.expiresAt);
+        clock(pool);
         break;
       }
       case "refund_reversal": {
@@ -175,13 +194,11 @@ export function purchasedPassPools(userId: string): PurchasedPassPool[] {
         const pool = named && usableAt(named, e.createdAt) ? named : pools.find((p) => usableAt(p, e.createdAt));
         if (pool) {
           pool.remaining -= 1;
-          // A pass whose clock starts at the first session: the first booking starts it. It ends that many days later, or at the start deadline if that is sooner.
-          if (pool.endsDaysAfterFirstUse && !pool.startedAt) {
-            pool.startedAt = e.createdAt;
-            const end = new Date(new Date(e.createdAt).getTime() + pool.endsDaysAfterFirstUse * 86_400_000).toISOString();
-            pool.expiresAt = pool.expiresAt === null || end < pool.expiresAt ? end : pool.expiresAt;
+          if (e.bookingId) {
+            poolByBooking.set(e.bookingId, pool);
+            held.set(pool, (held.get(pool) ?? new Map()).set(e.bookingId, e.createdAt));
+            clock(pool);
           }
-          if (e.bookingId) poolByBooking.set(e.bookingId, pool);
         } else {
           deficit += 1;
         }
@@ -189,7 +206,11 @@ export function purchasedPassPools(userId: string): PurchasedPassPool[] {
       }
       case "consume_reversal": {
         const pool = e.bookingId ? poolByBooking.get(e.bookingId) : undefined;
-        if (pool) pool.remaining += 1;
+        if (pool) {
+          pool.remaining += 1;
+          held.get(pool)?.delete(e.bookingId!);
+          clock(pool);
+        }
         else if (deficit > 0) deficit -= 1;
         else pools.push({ remaining: 1, expiresAt: null, purchaseId: null });
         break;
@@ -240,9 +261,9 @@ export function expiringPassSummary(
  */
 export function passClockStatus(userId: string, now: Date = new Date()): { state: "waiting" | "running"; by: string } | null {
   const nowIso = now.toISOString();
-  const pool = purchasedPassPools(userId).find((p) => p.endsDaysAfterFirstUse && p.remaining > 0 && p.expiresAt !== null && p.expiresAt > nowIso);
+  const pool = purchasedPassPools(userId, now).find((p) => p.endsDaysAfterFirstUse && p.remaining > 0 && p.expiresAt !== null && p.expiresAt > nowIso);
   if (!pool || pool.expiresAt === null) return null;
-  return { state: pool.startedAt ? "running" : "waiting", by: pool.expiresAt };
+  return pool.startedAt ? { state: "running", by: pool.expiresAt } : { state: "waiting", by: pool.startsBy ?? pool.expiresAt };
 }
 
 /** The expiry terms a package gives its passes (none on an ordinary package, so nothing changes for it). */
@@ -269,7 +290,7 @@ export function applyPaidPassPurchase(
   const expiresAt =
     validityDays === null
       ? null
-      : new Date(creditedAt.getTime() + (startsLate ? (product.startWithinDays ?? 60) : validityDays) * 86_400_000).toISOString();
+      : new Date(creditedAt.getTime() + (startsLate ? Math.min(product.startWithinDays ?? PASS_START_WITHIN_DAYS, PASS_START_WITHIN_DAYS) : validityDays) * 86_400_000).toISOString();
 
   const entry: PassLedgerEntryRecord = {
     id: randomUUID(),
