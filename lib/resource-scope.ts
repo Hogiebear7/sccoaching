@@ -78,6 +78,7 @@ export const COLLECTION_SCOPE = {
   foodIdentificationOverrides: user(),
   foodFavorites: user(),
   savedMeals: user(),
+  trainingTemplates: user(),
   workoutSessions: user(),
   exercises: shared("Shared exercise catalogue; any gym's staff can mutate it (audit 12.2, owner decision pending)."),
   aiMessages: user(),

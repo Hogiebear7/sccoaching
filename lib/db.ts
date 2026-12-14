@@ -13,6 +13,7 @@ import type {
   UserRecord,
   UserRole,
   WeeklyTrainingScheduleRecord,
+  WeeklyTrainingSession,
 } from "@/lib/profile-schema";
 import type { GymRecord } from "@/lib/gyms-schema";
 import type { MicroMap } from "@/lib/micronutrients";
@@ -662,6 +663,21 @@ export interface FoodEntryRecord {
 export type SavedMealItem = Omit<FoodEntryRecord, "id" | "userId" | "date" | "mealType" | "createdAt">;
 
 /** A whole meal a member saved, so all of it can be logged again in one go. */
+/** One session inside a saved training week. */
+export type TrainingTemplateSession = Pick<
+  WeeklyTrainingSession,
+  "dayOfWeek" | "label" | "activityType" | "timeOfDay" | "intensity" | "notes" | "estimatedDurationMins"
+>;
+
+export interface TrainingTemplateRecord {
+  id: string;
+  userId: string;
+  name: string;
+  /** A week's sessions without anything tied to a particular week, booking or programme. */
+  sessions: TrainingTemplateSession[];
+  createdAt: string;
+}
+
 export interface SavedMealRecord {
   id: string;
   userId: string;
@@ -2544,6 +2560,7 @@ interface Database {
   foodIdentificationOverrides: FoodIdentificationOverrideRecord[];
   foodFavorites: FoodFavoriteRecord[];
   savedMeals: SavedMealRecord[];
+  trainingTemplates: TrainingTemplateRecord[];
   workoutSessions: WorkoutSessionRecord[];
   exercises: ExerciseRecord[];
   aiMessages: AiMessageRecord[];
@@ -2722,6 +2739,7 @@ function normalizeDatabase(raw: string | null): Database {
       foodIdentificationOverrides: [],
       foodFavorites: [],
       savedMeals: [],
+      trainingTemplates: [],
       workoutSessions: [],
       exercises: [],
       aiMessages: [],
@@ -2879,6 +2897,7 @@ function normalizeDatabase(raw: string | null): Database {
     foodIdentificationOverrides: parsed.foodIdentificationOverrides ?? [],
     foodFavorites: parsed.foodFavorites ?? [],
     savedMeals: parsed.savedMeals ?? [],
+    trainingTemplates: parsed.trainingTemplates ?? [],
     workoutSessions: (parsed.workoutSessions ?? []).map((s) => ({
       ...s,
       exercises: s.exercises ?? [],
@@ -3277,7 +3296,7 @@ const MEMBER_OWNED_COLLECTIONS = [
   "cycleSettings", "cyclePrivacyPreferences", "pregnancyStatus", "pushSubscriptions", "expoPushTokens", "notifications",
   "purchases", "passLedger", "pendingCancellationCredits", "coachNotes", "staffMemberStars", "weeklyTrainingSchedules",
   "nutritionTargets", "nutritionDayStatuses", "foodEntries", "foodIdentificationOverrides", "foodSubmissions",
-  "recipes", "shoppingListItems", "foodFavorites", "savedMeals", "dishes",
+  "recipes", "shoppingListItems", "foodFavorites", "savedMeals", "trainingTemplates", "dishes",
   // Bug reports carry free text and screenshots the member wrote, so they go with the account.
   "bugReports",
   // Derived access state: removed with the account. The store purchase records below are what keep a token owned.
@@ -4077,6 +4096,26 @@ export function createFoodFavorite(record: FoodFavoriteRecord): void {
 export function deleteFoodFavorite(id: string, userId: string): void {
   const db = readDb();
   db.foodFavorites = db.foodFavorites.filter((f) => !(f.id === id && f.userId === userId));
+  writeDb(db);
+}
+
+export function findTrainingTemplatesByUserId(userId: string): TrainingTemplateRecord[] {
+  return readDbShared()
+    .trainingTemplates.filter((t) => t.userId === userId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/** Saving under a name the member already used replaces that one. */
+export function saveTrainingTemplate(record: TrainingTemplateRecord): void {
+  const db = readDb();
+  const same = (t: TrainingTemplateRecord) => t.userId === record.userId && t.name.toLowerCase() === record.name.toLowerCase();
+  db.trainingTemplates = [...db.trainingTemplates.filter((t) => !same(t)), record];
+  writeDb(db);
+}
+
+export function deleteTrainingTemplate(id: string, userId: string): void {
+  const db = readDb();
+  db.trainingTemplates = db.trainingTemplates.filter((t) => !(t.id === id && t.userId === userId));
   writeDb(db);
 }
 

@@ -186,6 +186,8 @@ export const ROUTE_SCOPE_MANIFEST: readonly RouteScopeEntry[] = [
   { route: "mobile/nutrition/recipes/update", scope: "self", lockoutEnforced: true },
   { route: "mobile/nutrition/recipes/delete", scope: "self", lockoutEnforced: true },
   { route: "mobile/nutrition/saved-meals", scope: "self", lockoutEnforced: true },
+  { route: "mobile/weekly-training/templates", scope: "self", lockoutEnforced: true },
+  { route: "mobile/weekly-training/templates/delete", scope: "self", lockoutEnforced: true },
   { route: "mobile/nutrition/saved-meals/create", scope: "self", lockoutEnforced: true },
   { route: "mobile/nutrition/saved-meals/delete", scope: "self", lockoutEnforced: true },
   { route: "mobile/nutrition/saved-meals/log", scope: "self", lockoutEnforced: true },
