@@ -440,7 +440,7 @@ Grounding rules — strict:
 - If the photo is blurry, too dark, or doesn't clearly show food, do your best with what's visible; only return an empty list if truly nothing food-related is identifiable.
 
 Reply with ONLY a JSON array — no prose before or after, no markdown code fence. 2-4 suggestions, most realistic/appealing first. Each item exactly this shape:
-{"title": string, "description": string (one plain, appetizing sentence — no marketing language), "ingredientsUsed": string[] (drawn from what was shown/listed), "estimatedCalories": number, "estimatedProteinG": number, "estimatedCarbsG": number, "estimatedFatG": number, "estimatedFiberG": number (grams of fibre, one decimal), "estimatedSugarG": number (grams of total sugars, one decimal), "estimatedMinutes": number (preparation plus cooking time in minutes, realistic for a home cook), "crossSuggestion": string|null (one sentence naming ONE extra ingredient that would make THIS meal better — null if nothing sensible to add)}
+{"title": string, "description": string (one plain, appetizing sentence — no marketing language), "ingredientsUsed": string[] (drawn from what was shown/listed), "estimatedCalories": number, "estimatedProteinG": number, "estimatedCarbsG": number, "estimatedFatG": number, "estimatedFiberG": number (grams of fibre, one decimal), "estimatedSugarG": number (grams of total sugars, one decimal), "estimatedMinutes": number (total minutes from starting to eating, including oven, simmering and resting time; realistic for a home cook), "crossSuggestion": string|null (one sentence naming ONE extra ingredient that would make THIS meal better — null if nothing sensible to add)}
 
 If nothing food-related is identifiable in the photo or text, reply with exactly: []`;
 
