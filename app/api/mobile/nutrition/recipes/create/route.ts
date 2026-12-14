@@ -6,6 +6,7 @@ import { findRecipesByUserId, findUserById, saveRecipe, type RecipeIngredientEnt
 import { FREE_SAVED_MEAL_LIMIT } from "@/lib/member-access";
 import { verifyRequestSession } from "@/lib/mobile-auth";
 import { requireUnderFreeLimit } from "@/lib/member-access-response";
+import { parseRecipeDetails } from "@/lib/recipe-details";
 import { requireTenantAccess } from "@/lib/tenant-request";
 
 const MAX_INGREDIENTS = 60;
@@ -44,7 +45,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, message: "Invalid JSON body." }, { status: 400 });
   }
 
-  const { title, ingredients, notes, source, steps } = (body ?? {}) as Record<string, unknown>;
+  const { title, ingredients, notes, source } = (body ?? {}) as Record<string, unknown>;
 
   if (typeof title !== "string" || !title.trim()) {
     return NextResponse.json({ success: false, message: "Recipe name is required." }, { status: 400 });
@@ -58,10 +59,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, message: "Add at least one ingredient." }, { status: 400 });
   }
 
-  const parsedSteps = Array.isArray(steps)
-    ? steps.filter((s): s is string => typeof s === "string" && s.trim().length > 0).slice(0, 20).map((s) => s.trim().slice(0, 400))
-    : [];
-
   const now = new Date().toISOString();
   const recipe: RecipeRecord = {
     id: randomUUID(),
@@ -70,7 +67,7 @@ export async function POST(request: NextRequest) {
     ingredients: parsedIngredients,
     notes: typeof notes === "string" && notes.trim() ? notes.trim().slice(0, 500) : null,
     source: source === "meal-suggest" ? "meal-suggest" : "manual",
-    ...(parsedSteps.length ? { steps: parsedSteps } : {}),
+    ...parseRecipeDetails((body ?? {}) as Record<string, unknown>),
     createdAt: now,
     updatedAt: now,
   };

@@ -442,6 +442,10 @@ export interface RecipeRecord {
   source: "meal-suggest" | "manual";
   /** The step-by-step method, when one was made for it. Absent on recipes saved without one. */
   steps?: string[];
+  /** Times and estimated nutrition from the meal idea it came from. Absent on older and hand-made recipes. */
+  prepMinutes?: number;
+  cookMinutes?: number;
+  nutrition?: { calories: number; proteinG: number; carbsG: number; fatG: number };
   createdAt: string;
   updatedAt: string;
 }
@@ -4054,6 +4058,14 @@ export function findFoodFavoritesByUserId(userId: string): FoodFavoriteRecord[] 
 
 export function findFoodFavoriteById(id: string): FoodFavoriteRecord | undefined {
   return readDbShared().foodFavorites.find((f) => f.id === id);
+}
+
+export function updateFoodFavorite(record: FoodFavoriteRecord): void {
+  const db = readDb();
+  const index = db.foodFavorites.findIndex((f) => f.id === record.id && f.userId === record.userId);
+  if (index === -1) return;
+  db.foodFavorites[index] = record;
+  writeDb(db);
 }
 
 export function createFoodFavorite(record: FoodFavoriteRecord): void {

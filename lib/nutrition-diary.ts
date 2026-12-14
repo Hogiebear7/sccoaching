@@ -137,12 +137,14 @@ export function catalogNutrientsForEntry(
   return out;
 }
 
+type EditableFood = NutrientExtras & { mealType: MealType; name: string; calories: number; proteinG: number; carbsG: number; fatG: number; quantity?: number | null; servingGrams?: number | null };
+
 /**
- * A logged entry after the member edits it. `scale` multiplies everything that depends on the amount eaten (1.5 = half as much again), including the extras and
+ * A logged entry (or a favourite) after the member edits it. `scale` multiplies everything that depends on the amount eaten (1.5 = half as much again), including the extras and
  * vitamins the food listed; numbers sent explicitly then replace the scaled ones. Anything not sent stays as it was.
  */
-export function editFoodEntry(entry: FoodEntryRecord, body: Record<string, unknown>): { ok: true; value: FoodEntryRecord } | { ok: false; message: string } {
-  const next: FoodEntryRecord = { ...entry };
+export function editFoodEntry<T extends EditableFood>(entry: T, body: Record<string, unknown>): { ok: true; value: T } | { ok: false; message: string } {
+  const next: EditableFood = { ...entry };
   if (body.scale !== undefined) {
     const k = body.scale;
     if (typeof k !== "number" || !Number.isFinite(k) || k <= 0 || k > 20) return { ok: false, message: "That amount doesn't look right." };
@@ -168,7 +170,7 @@ export function editFoodEntry(entry: FoodEntryRecord, body: Record<string, unkno
     if (n === null || n > 20000) return { ok: false, message: "Numbers must be zero or more." };
     next[key] = n;
   }
-  return { ok: true, value: next };
+  return { ok: true, value: next as T };
 }
 
 export interface DailyTotals {
