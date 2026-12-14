@@ -280,7 +280,7 @@ export interface PregnancyStatusRecord {
 // practice, a running club) is visible to the nutrition AI coach and to
 // staff, since it never otherwise touches the app's workout-logging data.
 export type TrainingDayOfWeek = 0 | 1 | 2 | 3 | 4 | 5 | 6; // matches Date#getDay(), 0 = Sunday
-export type TrainingActivityType = "gym" | "sport" | "cardio" | "rest" | "other";
+export type TrainingActivityType = "gym" | "sport" | "match" | "cardio" | "rest" | "other";
 export type TrainingTimeOfDay = "morning" | "afternoon" | "evening";
 export type TrainingIntensity = "light" | "moderate" | "heavy";
 
@@ -319,6 +319,12 @@ export interface WeeklyTrainingSession {
       preserve-by-id treatment as sourceBookingId above; lets an archived or
       shortened programme find and remove the sessions it created. */
   sourceProgramId: string | null;
+  /** "HH:MM" (24-hour) the member expects to start, if they said. */
+  startTime?: string | null;
+  /** Remind them an hour before. The reminder itself is scheduled on the phone. */
+  remind?: boolean;
+  /** Whether this week's occurrence was done or skipped. Server-owned (set by the mark route); weekOf is that week's Monday. */
+  mark?: { weekOf: string; status: "done" | "skipped" } | null;
 }
 
 export interface WeeklyTrainingScheduleRecord {

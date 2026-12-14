@@ -271,11 +271,11 @@ export async function POST(request: NextRequest) {
     if (cleanGoal === "Sports performance") {
       const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
       const schedule = findWeeklyTrainingScheduleByUserId(user.id);
-      const relevant = (schedule?.sessions ?? []).filter((s) => s.activityType === "sport" || s.activityType === "cardio");
+      const relevant = (schedule?.sessions ?? []).filter((s) => s.activityType === "sport" || s.activityType === "match" || s.activityType === "cardio");
       if (relevant.length > 0) {
         const summary = relevant
           .map((s) => {
-            const label = s.label.trim() || (s.activityType === "sport" ? "Sport" : "Cardio");
+            const label = s.label.trim() || (s.activityType === "sport" ? "Sport" : s.activityType === "match" ? "Match" : "Cardio");
             const day = DAY_LABELS[s.dayOfWeek] ?? "";
             return s.intensity ? `${label} (${day}, ${s.intensity})` : `${label} (${day})`;
           })

@@ -11,7 +11,7 @@ const MAX_NOTES_LENGTH = 200;
 const MIN_DURATION_MINS = 5;
 const MAX_DURATION_MINS = 300;
 
-const ACTIVITY_TYPES: TrainingActivityType[] = ["gym", "sport", "cardio", "rest", "other"];
+const ACTIVITY_TYPES: TrainingActivityType[] = ["gym", "sport", "match", "cardio", "rest", "other"];
 const TIME_OF_DAY: TrainingTimeOfDay[] = ["morning", "afternoon", "evening"];
 const INTENSITIES: TrainingIntensity[] = ["light", "moderate", "heavy"];
 
@@ -34,7 +34,8 @@ export function normalizeSessions(
   currentWeekMonday: string,
   existingWeekOfById: Map<string, string | null>,
   existingSourceBookingIdById: Map<string, string | null>,
-  existingSourceProgramIdById: Map<string, string | null>
+  existingSourceProgramIdById: Map<string, string | null>,
+  existingById: Map<string, WeeklyTrainingSession> = new Map()
 ): WeeklyTrainingSession[] {
   if (!Array.isArray(input)) return [];
 
@@ -84,6 +85,17 @@ export function normalizeSessions(
     const sourceBookingId = existingSourceBookingIdById.get(id) ?? null;
     const sourceProgramId = existingSourceProgramIdById.get(id) ?? null;
 
+    // Older apps don't send a start time or reminder, so what was there is kept rather than wiped by their save.
+    const before = existingById.get(id);
+    const startTime =
+      entry.startTime === undefined
+        ? (before?.startTime ?? null)
+        : typeof entry.startTime === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(entry.startTime)
+          ? entry.startTime
+          : null;
+    const remind = !!startTime && (entry.remind === undefined ? !!before?.remind : entry.remind === true);
+    const mark = before?.mark ?? null;
+
     result.push({
       id,
       dayOfWeek: dayOfWeek as WeeklyTrainingSession["dayOfWeek"],
@@ -97,6 +109,8 @@ export function normalizeSessions(
       weekOf,
       sourceBookingId,
       sourceProgramId,
+      ...(startTime ? { startTime, remind } : {}),
+      ...(mark ? { mark } : {}),
     });
 
     if (result.length >= MAX_SESSIONS) break;

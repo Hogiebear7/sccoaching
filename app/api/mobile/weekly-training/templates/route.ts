@@ -45,8 +45,9 @@ export async function POST(request: NextRequest) {
   }
   // Only the plan itself is kept: ids, weeks and booking or programme links belong to the week it was saved from.
   const sessions = normalizeSessions(rawSessions, "", new Map(), new Map(), new Map()).map(
-    ({ dayOfWeek, label, activityType, timeOfDay, intensity, notes, estimatedDurationMins }) => ({
+    ({ dayOfWeek, label, activityType, timeOfDay, intensity, notes, estimatedDurationMins, startTime, remind }) => ({
       dayOfWeek, label, activityType, timeOfDay, intensity, notes, estimatedDurationMins,
+      ...(startTime ? { startTime, remind } : {}),
     })
   );
   if (sessions.length === 0) {

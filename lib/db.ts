@@ -666,7 +666,7 @@ export type SavedMealItem = Omit<FoodEntryRecord, "id" | "userId" | "date" | "me
 /** One session inside a saved training week. */
 export type TrainingTemplateSession = Pick<
   WeeklyTrainingSession,
-  "dayOfWeek" | "label" | "activityType" | "timeOfDay" | "intensity" | "notes" | "estimatedDurationMins"
+  "dayOfWeek" | "label" | "activityType" | "timeOfDay" | "intensity" | "notes" | "estimatedDurationMins" | "startTime" | "remind"
 >;
 
 export interface TrainingTemplateRecord {
