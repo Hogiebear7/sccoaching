@@ -1692,18 +1692,20 @@ ${candidateList}`;
 const MEAL_GUIDE_SYSTEM_PROMPT = `You write short, clear cooking instructions for S&C Performance Coaching, a strength & conditioning gym app. You are given one meal the member chose and the ingredients they have.
 
 Rules — strict:
-- Use only those ingredients plus common pantry staples (salt, pepper, cooking oil, basic dried herbs/spices, water). If an optional extra ingredient is described, list it as optional and say at which step to add it.
+- Use only those ingredients plus common pantry staples (salt, pepper, cooking oil, basic dried herbs/spices, water). If no ingredients are listed, use the usual ones for that dish. If an optional extra ingredient is described, list it as optional and say at which step to add it.
 - A "Dietary requirements" block follows. NEVER include an excluded ingredient or anything that breaks a listed allergy, intolerance or condition, even if the member listed it.
 - One serving. Give a quantity for each ingredient. Give heat level and time for anything cooked, and say how to tell that meat, fish or eggs are cooked through.
 - At most 10 steps, one or two plain sentences each.
 
-Reply with ONLY a JSON object, no prose and no code fence: {"ingredients": string[], "steps": string[], "prepMinutes": number, "cookMinutes": number}`;
+Reply with ONLY a JSON object, no prose and no code fence: {"ingredients": string[], "steps": string[], "prepMinutes": number, "cookMinutes": number, "calories": number, "proteinG": number, "carbsG": number, "fatG": number} where the last four are your estimate for one serving.`;
 
 export interface MealGuide {
   ingredients: string[];
   steps: string[];
   prepMinutes: number | null;
   cookMinutes: number | null;
+  /** Estimate for one serving, or null when not all four were given. */
+  nutrition: { calories: number; proteinG: number; carbsG: number; fatG: number } | null;
 }
 
 export function parseMealGuide(text: string): MealGuide | null {
@@ -1720,14 +1722,17 @@ export function parseMealGuide(text: string): MealGuide | null {
   const mins = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 600 ? Math.round(v) : null);
   const steps = lines(r.steps, 12);
   if (steps.length === 0) return null;
-  return { ingredients: lines(r.ingredients, 30), steps, prepMinutes: mins(r.prepMinutes), cookMinutes: mins(r.cookMinutes) };
+  const macro = [r.calories, r.proteinG, r.carbsG, r.fatG].map((v) => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 20000 ? Math.round(v) : null));
+  const [calories, proteinG, carbsG, fatG] = macro;
+  const nutrition = macro.every((v) => v !== null) ? { calories: calories!, proteinG: proteinG!, carbsG: carbsG!, fatG: fatG! } : null;
+  return { ingredients: lines(r.ingredients, 30), steps, prepMinutes: mins(r.prepMinutes), cookMinutes: mins(r.cookMinutes), nutrition };
 }
 
 export async function generateMealGuide(request: { title: string; description: string; ingredients: string[]; addition: string | null; dietaryContext: string; userId: string | null }): Promise<MealGuide | null> {
   if (!isAiConfigured()) {
     throw new Error(AI_NOT_CONFIGURED_MESSAGE);
   }
-  const lines = [`Meal: ${request.title}`, request.description, `Ingredients the member has: ${request.ingredients.join(", ")}`, request.addition ? `Optional extra: ${request.addition}` : ""];
+  const lines = [`Meal: ${request.title}`, request.description, request.ingredients.length ? `Ingredients the member has: ${request.ingredients.join(", ")}` : "No ingredient list was given.", request.addition ? `Optional extra: ${request.addition}` : ""];
   const message = await meteredCreate(getClient(), { userId: request.userId, feature: "meal_suggestions" }, {
     model: COACH_MODEL,
     max_tokens: 2000,

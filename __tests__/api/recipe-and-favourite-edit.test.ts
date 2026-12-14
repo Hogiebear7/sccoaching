@@ -34,3 +34,18 @@ describe("adding the method to a saved recipe", () => {
     expect(saved.nutrition).toBeUndefined();
   });
 });
+
+describe("editing a saved recipe", () => {
+  it("changes and clears parts, but never the name or ingredients to nothing", async () => {
+    f.db.saveRecipe({ id: "r2", userId: f.memberA.id, title: "Soup", ingredients: [{ displayText: "Leeks", normalizedName: null, quantity: null, unit: null }], notes: "Old", source: "manual", steps: ["Boil."], prepMinutes: 5, cookMinutes: 20, createdAt: "2026-12-01T00:00:00.000Z", updatedAt: "2026-12-01T00:00:00.000Z" });
+    expect((await call("recipes/update", f.memberA.id, { id: "r2", title: " " })).status).toBe(400);
+    expect((await call("recipes/update", f.memberA.id, { id: "r2", ingredients: [] })).status).toBe(400);
+    const res = await call("recipes/update", f.memberA.id, { id: "r2", title: "Leek soup", ingredients: [{ displayText: "2 leeks" }], steps: [], notes: "", prepMinutes: 10, cookMinutes: null });
+    expect(res.status).toBe(200);
+    const saved = f.db.findRecipeById("r2")!;
+    expect(saved).toMatchObject({ title: "Leek soup", notes: null, prepMinutes: 10 });
+    expect(saved.ingredients[0].displayText).toBe("2 leeks");
+    expect(saved.steps).toBeUndefined();
+    expect(saved.cookMinutes).toBeUndefined();
+  });
+});

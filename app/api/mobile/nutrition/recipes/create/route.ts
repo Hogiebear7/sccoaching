@@ -2,27 +2,12 @@ import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { findRecipesByUserId, findUserById, saveRecipe, type RecipeIngredientEntry, type RecipeRecord } from "@/lib/db";
+import { findRecipesByUserId, findUserById, saveRecipe, type RecipeRecord } from "@/lib/db";
 import { FREE_SAVED_MEAL_LIMIT } from "@/lib/member-access";
 import { verifyRequestSession } from "@/lib/mobile-auth";
 import { requireUnderFreeLimit } from "@/lib/member-access-response";
-import { parseRecipeDetails } from "@/lib/recipe-details";
+import { parseIngredients, parseRecipeDetails } from "@/lib/recipe-details";
 import { requireTenantAccess } from "@/lib/tenant-request";
-
-const MAX_INGREDIENTS = 60;
-
-function parseIngredient(raw: unknown): RecipeIngredientEntry | null {
-  if (typeof raw !== "object" || raw === null) return null;
-  const r = raw as Record<string, unknown>;
-  const displayText = typeof r.displayText === "string" ? r.displayText.trim().slice(0, 200) : "";
-  if (!displayText) return null;
-  return {
-    displayText,
-    normalizedName: typeof r.normalizedName === "string" && r.normalizedName.trim() ? r.normalizedName.trim().slice(0, 200) : null,
-    quantity: typeof r.quantity === "number" && Number.isFinite(r.quantity) && r.quantity > 0 ? r.quantity : null,
-    unit: typeof r.unit === "string" && r.unit.trim() ? r.unit.trim().slice(0, 20) : null,
-  };
-}
 
 export async function POST(request: NextRequest) {
   const userId = verifyRequestSession(request)?.userId ?? null;
@@ -51,9 +36,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, message: "Recipe name is required." }, { status: 400 });
   }
 
-  const parsedIngredients = Array.isArray(ingredients)
-    ? ingredients.slice(0, MAX_INGREDIENTS).map(parseIngredient).filter((i): i is RecipeIngredientEntry => i !== null)
-    : [];
+  const parsedIngredients = parseIngredients(ingredients);
 
   if (parsedIngredients.length === 0) {
     return NextResponse.json({ success: false, message: "Add at least one ingredient." }, { status: 400 });
