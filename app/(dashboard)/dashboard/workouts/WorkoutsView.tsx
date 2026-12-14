@@ -59,6 +59,33 @@ export function WorkoutsView({
   const [editingSelfSessionId, setEditingSelfSessionId] = useState<string | null>(null);
   const [heroTab, setHeroTab] = useState<"plan" | "log">(initialExerciseName ? "log" : "plan");
   const todayISO = todayDateString();
+  // Deleting is two presses: the first asks, the second removes.
+  const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<{ id: string; message: string } | null>(null);
+
+  async function deleteSession(id: string) {
+    setDeletingId(id);
+    setDeleteError(null);
+    try {
+      const res = await fetch("/api/workouts/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setDeleteError({ id, message: data?.message ?? "Couldn't delete that workout. Please try again." });
+        return;
+      }
+      setConfirmingDeleteId(null);
+      router.refresh();
+    } catch {
+      setDeleteError({ id, message: "Couldn't delete that workout. Check your connection and try again." });
+    } finally {
+      setDeletingId(null);
+    }
+  }
 
   // Logged exercises link to the library via exerciseId when the member
   // picked one from the autocomplete; free-text entries have exerciseId
@@ -285,7 +312,42 @@ export function WorkoutsView({
                           Edit
                         </button>
                       ) : null}
+                      {confirmingDeleteId === session.id ? (
+                        <>
+                          <button
+                            type="button"
+                            disabled={deletingId === session.id}
+                            onClick={() => deleteSession(session.id)}
+                            className="inline-flex min-h-8 items-center text-sm font-semibold text-red-400 transition hover:text-red-300 disabled:opacity-50"
+                          >
+                            {deletingId === session.id ? "Deleting…" : "Yes, delete it"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmingDeleteId(null)}
+                            className="inline-flex min-h-8 items-center text-sm font-semibold text-zinc-400 transition hover:text-zinc-200"
+                          >
+                            Keep it
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDeleteError(null);
+                            setConfirmingDeleteId(session.id);
+                          }}
+                          className="inline-flex min-h-8 items-center text-sm font-semibold text-zinc-400 transition hover:text-red-300"
+                        >
+                          Delete
+                        </button>
+                      )}
                     </div>
+                    {deleteError?.id === session.id ? (
+                      <p role="alert" className="mt-1 text-sm text-red-400">
+                        {deleteError.message}
+                      </p>
+                    ) : null}
                     <h3 className="mt-1 text-[17px] font-semibold text-zinc-50">{session.title}</h3>
                     {editingClassSessionId === session.id ? (
                       <ClassSessionEditor
