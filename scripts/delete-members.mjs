@@ -89,7 +89,7 @@ const BY_USER_ID = [
   "cycleSettings", "cyclePrivacyPreferences", "pregnancyStatus", "pushSubscriptions", "expoPushTokens", "notifications",
   "purchases", "passLedger", "pendingCancellationCredits", "coachNotes", "staffMemberStars", "weeklyTrainingSchedules",
   "nutritionTargets", "nutritionDayStatuses", "foodEntries", "foodIdentificationOverrides", "foodSubmissions",
-  "recipes", "shoppingListItems", "foodFavorites", "savedMeals", "dishes", "bugReports",
+  "recipes", "shoppingListItems", "foodFavorites", "savedMeals", "trainingTemplates", "dishes", "bugReports",
   "digitalEntitlements", "aiReservations", "aiTrialSlots", "workplaceMembers",
 ];
 
