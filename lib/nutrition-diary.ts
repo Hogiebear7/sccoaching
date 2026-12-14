@@ -137,6 +137,40 @@ export function catalogNutrientsForEntry(
   return out;
 }
 
+/**
+ * A logged entry after the member edits it. `scale` multiplies everything that depends on the amount eaten (1.5 = half as much again), including the extras and
+ * vitamins the food listed; numbers sent explicitly then replace the scaled ones. Anything not sent stays as it was.
+ */
+export function editFoodEntry(entry: FoodEntryRecord, body: Record<string, unknown>): { ok: true; value: FoodEntryRecord } | { ok: false; message: string } {
+  const next: FoodEntryRecord = { ...entry };
+  if (body.scale !== undefined) {
+    const k = body.scale;
+    if (typeof k !== "number" || !Number.isFinite(k) || k <= 0 || k > 20) return { ok: false, message: "That amount doesn't look right." };
+    for (const key of ["calories", "proteinG", "carbsG", "fatG"] as const) next[key] = Math.round(entry[key] * k);
+    for (const key of ["fiberG", "sugarG", "saturatedFatG", "waterG"] as const) if (entry[key] !== undefined) next[key] = round1(entry[key]! * k);
+    if (entry.sodiumMg !== undefined) next.sodiumMg = Math.round(entry.sodiumMg * k);
+    if (entry.micros) next.micros = scaleMicros(entry.micros, k);
+    if (typeof entry.quantity === "number") next.quantity = Math.round(entry.quantity * k * 100) / 100;
+    else if (typeof entry.servingGrams === "number") next.servingGrams = round1(entry.servingGrams * k);
+  }
+  if (body.mealType !== undefined) {
+    const meal = parseMealType(body.mealType);
+    if (!meal) return { ok: false, message: "A valid meal type is required." };
+    next.mealType = meal;
+  }
+  if (body.name !== undefined) {
+    if (typeof body.name !== "string" || !body.name.trim()) return { ok: false, message: "Food name is required." };
+    next.name = body.name.trim().slice(0, 120);
+  }
+  for (const key of ["calories", "proteinG", "carbsG", "fatG"] as const) {
+    if (body[key] === undefined) continue;
+    const n = nonNegativeNumber(body[key]);
+    if (n === null || n > 20000) return { ok: false, message: "Numbers must be zero or more." };
+    next[key] = n;
+  }
+  return { ok: true, value: next };
+}
+
 export interface DailyTotals {
   calories: number;
   proteinG: number;

@@ -440,7 +440,7 @@ Grounding rules — strict:
 - If the photo is blurry, too dark, or doesn't clearly show food, do your best with what's visible; only return an empty list if truly nothing food-related is identifiable.
 
 Reply with ONLY a JSON array — no prose before or after, no markdown code fence. 2-4 suggestions, most realistic/appealing first. Each item exactly this shape:
-{"title": string, "description": string (one plain, appetizing sentence — no marketing language), "ingredientsUsed": string[] (drawn from what was shown/listed), "estimatedCalories": number, "estimatedProteinG": number, "estimatedCarbsG": number, "estimatedFatG": number, "estimatedFiberG": number (grams of fibre, one decimal), "estimatedSugarG": number (grams of total sugars, one decimal), "crossSuggestion": string|null (one sentence naming ONE additional ingredient that would unlock a genuinely different extra meal idea — null if nothing sensible to add)}
+{"title": string, "description": string (one plain, appetizing sentence — no marketing language), "ingredientsUsed": string[] (drawn from what was shown/listed), "estimatedCalories": number, "estimatedProteinG": number, "estimatedCarbsG": number, "estimatedFatG": number, "estimatedFiberG": number (grams of fibre, one decimal), "estimatedSugarG": number (grams of total sugars, one decimal), "estimatedMinutes": number (preparation plus cooking time in minutes, realistic for a home cook), "crossSuggestion": string|null (one sentence naming ONE extra ingredient that would make THIS meal better — null if nothing sensible to add)}
 
 If nothing food-related is identifiable in the photo or text, reply with exactly: []`;
 
@@ -455,6 +455,8 @@ export interface MealSuggestion {
   /** Fibre and total sugars, an estimate like the rest. Null when the model did not give one. */
   estimatedFiberG: number | null;
   estimatedSugarG: number | null;
+  /** Preparation plus cooking, in minutes. Null when the model did not give one. */
+  estimatedMinutes: number | null;
   crossSuggestion: string | null;
 }
 
@@ -488,6 +490,10 @@ export function parseMealSuggestions(text: string): MealSuggestion[] {
     return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 500 ? Math.round(value * 10) / 10 : null;
   }
 
+  function minutes(value: unknown): number | null {
+    return typeof value === "number" && Number.isFinite(value) && value >= 1 && value <= 600 ? Math.round(value) : null;
+  }
+
   return parsed
     .filter((item): item is Record<string, unknown> => typeof item === "object" && item !== null)
     .map((item) => ({
@@ -502,6 +508,7 @@ export function parseMealSuggestions(text: string): MealSuggestion[] {
       estimatedFatG: num(item.estimatedFatG),
       estimatedFiberG: grams1(item.estimatedFiberG),
       estimatedSugarG: grams1(item.estimatedSugarG),
+      estimatedMinutes: minutes(item.estimatedMinutes),
       crossSuggestion:
         typeof item.crossSuggestion === "string" && item.crossSuggestion.trim()
           ? item.crossSuggestion.trim().slice(0, 200)
@@ -1678,4 +1685,59 @@ ${candidateList}`;
   });
 
   return parseExerciseAlternatives(textFromMessage(message), new Set(input.candidates.map((c) => c.id)));
+}
+
+// ── The step-by-step method for ONE meal idea, made only when the member opens it (so four ideas never cost four guides). ─────────────────────────────
+
+const MEAL_GUIDE_SYSTEM_PROMPT = `You write short, clear cooking instructions for S&C Performance Coaching, a strength & conditioning gym app. You are given one meal the member chose and the ingredients they have.
+
+Rules — strict:
+- Use only those ingredients plus common pantry staples (salt, pepper, cooking oil, basic dried herbs/spices, water). If an optional extra ingredient is described, list it as optional and say at which step to add it.
+- A "Dietary requirements" block follows. NEVER include an excluded ingredient or anything that breaks a listed allergy, intolerance or condition, even if the member listed it.
+- One serving. Give a quantity for each ingredient. Give heat level and time for anything cooked, and say how to tell that meat, fish or eggs are cooked through.
+- At most 10 steps, one or two plain sentences each.
+
+Reply with ONLY a JSON object, no prose and no code fence: {"ingredients": string[], "steps": string[], "prepMinutes": number, "cookMinutes": number}`;
+
+export interface MealGuide {
+  ingredients: string[];
+  steps: string[];
+  prepMinutes: number | null;
+  cookMinutes: number | null;
+}
+
+export function parseMealGuide(text: string): MealGuide | null {
+  const trimmed = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(trimmed);
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== "object") return null;
+  const r = parsed as Record<string, unknown>;
+  const lines = (v: unknown, max: number) => (Array.isArray(v) ? v.filter((s): s is string => typeof s === "string" && s.trim().length > 0).slice(0, max).map((s) => s.trim().slice(0, 400)) : []);
+  const mins = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 600 ? Math.round(v) : null);
+  const steps = lines(r.steps, 12);
+  if (steps.length === 0) return null;
+  return { ingredients: lines(r.ingredients, 30), steps, prepMinutes: mins(r.prepMinutes), cookMinutes: mins(r.cookMinutes) };
+}
+
+export async function generateMealGuide(request: { title: string; description: string; ingredients: string[]; addition: string | null; dietaryContext: string; userId: string | null }): Promise<MealGuide | null> {
+  if (!isAiConfigured()) {
+    throw new Error(AI_NOT_CONFIGURED_MESSAGE);
+  }
+  const lines = [`Meal: ${request.title}`, request.description, `Ingredients the member has: ${request.ingredients.join(", ")}`, request.addition ? `Optional extra: ${request.addition}` : ""];
+  const message = await meteredCreate(getClient(), { userId: request.userId, feature: "meal_suggestions" }, {
+    model: COACH_MODEL,
+    max_tokens: 2000,
+    thinking: { type: "adaptive" },
+    output_config: { effort: "low" },
+    system: [
+      { type: "text", text: MEAL_GUIDE_SYSTEM_PROMPT, cache_control: { type: "ephemeral" } },
+      { type: "text", text: `Dietary requirements:\n\n${request.dietaryContext}` },
+    ],
+    messages: [{ role: "user", content: lines.filter(Boolean).join("\n") }],
+  });
+  return parseMealGuide(textFromMessage(message));
 }

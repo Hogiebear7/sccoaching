@@ -440,6 +440,8 @@ export interface RecipeRecord {
   // for the ingredient parsing quality — those strings were AI-generated
   // prose, not user-typed, so quantity/unit parsing is best-effort at best).
   source: "meal-suggest" | "manual";
+  /** The step-by-step method, when one was made for it. Absent on recipes saved without one. */
+  steps?: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -3937,6 +3939,14 @@ export function findFoodEntryById(id: string): FoodEntryRecord | undefined {
 export function saveFoodEntry(entry: FoodEntryRecord): void {
   const db = readDb();
   db.foodEntries.push(entry);
+  writeDb(db);
+}
+
+export function updateFoodEntry(entry: FoodEntryRecord): void {
+  const db = readDb();
+  const index = db.foodEntries.findIndex((e) => e.id === entry.id);
+  if (index === -1) return;
+  db.foodEntries[index] = entry;
   writeDb(db);
 }
 
