@@ -150,3 +150,45 @@ export async function fetchPaper(id: string): Promise<PaperDetail | null> {
   if (!isPaperId(id)) return null;
   return parsePaperResponse(await getJson(paperUrl(id)));
 }
+
+// ── Overview: the top few papers on a topic, with their abstracts ───────────
+export const OVERVIEW_MAX_PAPERS = 6;
+export const OVERVIEW_MIN_PAPERS = 2;
+
+export function overviewUrl(query: string, reviewsOnly: boolean): string {
+  const filter = reviewsOnly ? ' AND (PUB_TYPE:"Review" OR PUB_TYPE:"Meta-Analysis" OR PUB_TYPE:"Systematic Review")' : "";
+  const q = `(${query}) AND (SRC:MED) AND (HAS_ABSTRACT:y)${filter}`;
+  const params = new URLSearchParams({ query: q, format: "json", resultType: "core", pageSize: String(OVERVIEW_MAX_PAPERS), page: "1", sort: "RELEVANCE" });
+  return `${EUROPE_PMC}?${params.toString()}`;
+}
+
+export type OverviewPaper = PaperCard & { abstract: string };
+
+export function parseOverviewResponse(json: unknown): OverviewPaper[] {
+  const list = (json as { resultList?: { result?: unknown } } | null)?.resultList?.result;
+  if (!Array.isArray(list)) return [];
+  const out: OverviewPaper[] = [];
+  const seen = new Set<string>();
+  for (const r of list) {
+    if (!r || typeof r !== "object") continue;
+    const rec = r as Record<string, unknown>;
+    const card = toCard(rec);
+    const abstract = plainAbstract(str(rec.abstractText));
+    if (card && abstract && !seen.has(card.id)) {
+      seen.add(card.id);
+      out.push({ ...card, abstract });
+    }
+  }
+  return out;
+}
+
+/** Reviews and meta-analyses first (they already weigh many studies); topped up with the best-matching other papers if there are too few. */
+export async function fetchOverviewPapers(rawQuery: string): Promise<OverviewPaper[]> {
+  const query = cleanQuery(rawQuery);
+  if (query.length < 3) return [];
+  const reviews = parseOverviewResponse(await getJson(overviewUrl(query, true)));
+  if (reviews.length >= OVERVIEW_MAX_PAPERS) return reviews.slice(0, OVERVIEW_MAX_PAPERS);
+  const others = parseOverviewResponse(await getJson(overviewUrl(query, false)));
+  const have = new Set(reviews.map((p) => p.id));
+  return [...reviews, ...others.filter((p) => !have.has(p.id))].slice(0, OVERVIEW_MAX_PAPERS);
+}

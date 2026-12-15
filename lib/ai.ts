@@ -1781,3 +1781,38 @@ export async function generatePaperSummary(input: { userId: string; title: strin
 
   return textFromMessage(message).trim() || "That abstract is too short to summarise honestly.";
 }
+
+// A combined overview of the few best papers on a topic. Same rule as the single summary: the abstracts passed in are the ONLY source.
+const PAPER_OVERVIEW_SYSTEM_PROMPT = `You give members of a strength & conditioning gym app a plain-English overview of what a handful of research papers say about a topic, using their abstracts only.
+
+Rules, all strict:
+- The numbered "Papers" block that follows is the ONLY source. Use nothing from memory. Never invent numbers, doses, sample sizes or findings that are not in an abstract.
+- Every claim ends with the paper number(s) it comes from, like [1] or [2][4]. A claim with no paper behind it is not allowed.
+- If papers disagree, say so plainly. If most are about a narrow group (for example young men, elite athletes, animals), say that. If the papers do not really answer the topic, say that in one sentence and stop.
+- Do not give medical advice, do not tell anyone to start, stop or change a supplement or medicine, and do not promise results. Say "may", "was linked to" and "in these studies" rather than stating it as settled.
+- Write for someone who trains but is not a scientist. Short sentences.
+- Use exactly these headings, each on its own line, with short sentences or lines under each: "What the research suggests", "Possible benefits", "Possible risks or downsides", "What is uncertain". If the papers report nothing on risks, say "These papers did not report on risks. That is not the same as no risk."
+- Under 320 words in total. No introduction or closing line. No markdown symbols other than the plain-text headings.`;
+
+export async function generatePaperOverview(input: { userId: string; query: string; papers: { title: string; journal: string; year: string; abstract: string }[] }): Promise<string> {
+  if (!isAiConfigured()) return AI_NOT_CONFIGURED_MESSAGE;
+
+  const client = getClient();
+  const block = input.papers
+    .map((p, i) => `[${i + 1}] ${p.title} (${p.journal || "journal not given"}, ${p.year || "year not given"})\n${p.abstract.slice(0, 2500)}`)
+    .join("\n\n");
+
+  const message = await meteredCreate(client, { userId: input.userId, feature: "paper_summary" }, {
+    model: COACH_MODEL,
+    max_tokens: 1400,
+    thinking: { type: "adaptive" },
+    output_config: { effort: "low" },
+    system: [
+      { type: "text", text: PAPER_OVERVIEW_SYSTEM_PROMPT, cache_control: { type: "ephemeral" } },
+      { type: "text", text: `Topic: ${input.query}\n\nPapers:\n\n${block}` },
+    ],
+    messages: [{ role: "user", content: "Give me the overview." }],
+  });
+
+  return textFromMessage(message).trim() || "These abstracts are too thin to give an honest overview.";
+}

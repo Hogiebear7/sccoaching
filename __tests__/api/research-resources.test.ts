@@ -5,9 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createFixture, type IapFixture } from "../helpers/iap-fixture";
 
 const summarySpy = vi.fn(async () => "What they did\nThey tested it.");
+const overviewSpy = vi.fn(async () => "What the research suggests\nIt may help [1].");
 vi.mock("@/lib/ai", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/ai")>();
-  return { ...actual, isAiConfigured: () => true, generatePaperSummary: (...a: unknown[]) => summarySpy(...(a as [])) };
+  return { ...actual, isAiConfigured: () => true, generatePaperSummary: (...a: unknown[]) => summarySpy(...(a as [])), generatePaperOverview: (...a: unknown[]) => overviewSpy(...(a as [])) };
 });
 
 const LITE = {
@@ -20,6 +21,7 @@ const LITE = {
   },
 };
 const CORE = { resultList: { result: [{ id: "111", source: "MED", pmid: "111", title: "Creatine and strength in trained adults.", authorString: "Smith A.", journalTitle: "J Strength Cond Res", pubYear: "2022", isOpenAccess: "Y", abstractText: "<h4>Background</h4><p>We tested creatine &amp; strength.</p>" }] } };
+const CORE_MANY = { resultList: { result: [CORE.resultList.result[0], { id: "444", source: "MED", pmid: "444", title: "A review of creatine", pubYear: "2023", abstractText: "Review of creatine trials." }, { id: "555", source: "MED", pmid: "555", title: "No abstract", pubYear: "2020" }] } };
 const CORE_NO_ABSTRACT = { resultList: { result: [{ id: "333", source: "MED", pmid: "333", title: "No abstract here", pubYear: "2020" }] } };
 
 let fx: IapFixture;
@@ -41,10 +43,11 @@ const consent = async (cookie: string) => (await import("@/app/api/profile/ai-co
 beforeEach(async () => {
   fx = await createFixture();
   summarySpy.mockClear();
+  overviewSpy.mockClear();
   (await import("@/lib/paper-summary-cache")).clearSummaryCache();
   fetchSpy = vi.fn(async (url: string) => {
     const u = String(url);
-    const body = u.includes("EXT_ID%3A111") ? CORE : u.includes("EXT_ID%3A333") ? CORE_NO_ABSTRACT : u.includes("EXT_ID") ? { resultList: { result: [] } } : LITE;
+    const body = u.includes("resultType=core") && u.includes("PUB_TYPE") ? CORE_MANY : u.includes("resultType=core") && !u.includes("EXT_ID") ? CORE_MANY : u.includes("EXT_ID%3A111") ? CORE : u.includes("EXT_ID%3A333") ? CORE_NO_ABSTRACT : u.includes("EXT_ID") ? { resultList: { result: [] } } : LITE;
     return new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
   });
   vi.stubGlobal("fetch", fetchSpy);
@@ -148,5 +151,44 @@ describe("summary", () => {
     const { POST } = await import("@/app/api/mobile/resources/summary/route");
     expect((await POST(req("/api/mobile/resources/summary", "POST", cookie, { id: "MED:333" }))).status).toBe(422);
     expect(summarySpy).not.toHaveBeenCalled();
+  });
+});
+
+describe("overview", () => {
+  it("is an App Subscription feature", async () => {
+    const { cookie } = await signUp("d1@example.com", { digital: false });
+    const { POST } = await import("@/app/api/mobile/resources/overview/route");
+    expect((await POST(req("/api/mobile/resources/overview", "POST", cookie, { q: "creatine" }))).status).toBe(403);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+  it("refuses a too-short topic", async () => {
+    const { cookie } = await signUp("d2@example.com", { digital: true });
+    const { POST } = await import("@/app/api/mobile/resources/overview/route");
+    expect((await POST(req("/api/mobile/resources/overview", "POST", cookie, { q: "ab" }))).status).toBe(400);
+  });
+  it("never reaches the AI provider without consent, but still lists the sources", async () => {
+    const { cookie } = await signUp("d3@example.com", { digital: true });
+    const { POST } = await import("@/app/api/mobile/resources/overview/route");
+    const res = await POST(req("/api/mobile/resources/overview", "POST", cookie, { q: "benefits of creatine" }));
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.data.aiConsentRequired).toBe(true);
+    expect(json.data.summary).toBeNull();
+    expect(overviewSpy).not.toHaveBeenCalled();
+    expect(json.data.sources.map((s: { number: number }) => s.number)).toEqual([1, 2]);
+  });
+  it("sends only papers with abstracts, numbered, then serves a repeat from memory", async () => {
+    const { cookie } = await signUp("d4@example.com", { digital: true });
+    await consent(cookie);
+    const { POST } = await import("@/app/api/mobile/resources/overview/route");
+    const res = await POST(req("/api/mobile/resources/overview", "POST", cookie, { q: "benefits of creatine" }));
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.data.summary).toMatch(/What the research suggests/);
+    expect(json.data.sources.map((s: { id: string }) => s.id)).toEqual(["MED:111", "MED:444"]);
+    expect(JSON.stringify(json)).not.toContain("Review of creatine trials");
+    expect(overviewSpy).toHaveBeenCalledTimes(1);
+    await POST(req("/api/mobile/resources/overview", "POST", cookie, { q: "Benefits of creatine" }));
+    expect(overviewSpy).toHaveBeenCalledTimes(1);
   });
 });
