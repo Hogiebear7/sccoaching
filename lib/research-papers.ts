@@ -1,0 +1,152 @@
+// Research paper search for the member app's Resources area. Papers come from Europe PMC (a free, public index of PubMed records), so nothing here is
+// copied from a paid service. We only ever read title, authors, journal, year and the abstract, and every result links back to the paper itself.
+
+const EUROPE_PMC = "https://www.ebi.ac.uk/europepmc/webservices/rest/search";
+const REQUEST_TIMEOUT_MS = 8000;
+
+export const MAX_QUERY_LENGTH = 200;
+export const RESULTS_PER_PAGE = 10;
+
+export class ResearchUnavailableError extends Error {
+  constructor() {
+    super("The research search is not available right now. Try again in a minute.");
+  }
+}
+
+export interface PaperCard {
+  /** "MED:<pubmed id>": the only kind of id accepted anywhere in this module. */
+  id: string;
+  title: string;
+  authors: string;
+  journal: string;
+  year: string;
+  openAccess: boolean;
+  doi: string | null;
+  /** The paper's own page on Europe PMC. */
+  url: string;
+}
+
+export interface PaperDetail extends PaperCard {
+  abstract: string | null;
+}
+
+const PAPER_ID_RE = /^MED:\d{1,9}$/;
+
+export function isPaperId(value: unknown): value is string {
+  return typeof value === "string" && PAPER_ID_RE.test(value);
+}
+
+/** Cleans a typed search: control characters out, spaces collapsed, quotes and brackets that could change the query's meaning removed, length capped. */
+export function cleanQuery(raw: string): string {
+  return raw
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/["'()\[\]{}:\\]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, MAX_QUERY_LENGTH);
+}
+
+/** Abstracts come with light HTML (<h4>, <i>, <sup>) and entities. Plain text out, paragraphs kept. */
+export function plainAbstract(html: string): string {
+  return html
+    .replace(/<\/(p|h\d|div|li)>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+function str(v: unknown): string {
+  return typeof v === "string" ? v.trim() : "";
+}
+
+function toCard(r: Record<string, unknown>): PaperCard | null {
+  const pmid = str(r.pmid) || (str(r.source) === "MED" ? str(r.id) : "");
+  if (!/^\d{1,9}$/.test(pmid)) return null;
+  const title = plainAbstract(str(r.title)).replace(/\.$/, "");
+  if (!title) return null;
+  const doi = str(r.doi);
+  return {
+    id: `MED:${pmid}`,
+    title,
+    authors: str(r.authorString).replace(/\.$/, ""),
+    journal: str(r.journalTitle) || str((r.journalInfo as { journal?: { title?: unknown } } | undefined)?.journal?.title),
+    year: str(r.pubYear),
+    openAccess: str(r.isOpenAccess).toUpperCase() === "Y",
+    doi: doi || null,
+    url: `https://europepmc.org/article/MED/${pmid}`,
+  };
+}
+
+/** Reads a Europe PMC search response into paper cards, skipping anything that is not a PubMed record. */
+export function parseSearchResponse(json: unknown): PaperCard[] {
+  const list = (json as { resultList?: { result?: unknown } } | null)?.resultList?.result;
+  if (!Array.isArray(list)) return [];
+  const out: PaperCard[] = [];
+  const seen = new Set<string>();
+  for (const r of list) {
+    if (!r || typeof r !== "object") continue;
+    const card = toCard(r as Record<string, unknown>);
+    if (card && !seen.has(card.id)) {
+      seen.add(card.id);
+      out.push(card);
+    }
+  }
+  return out;
+}
+
+export function parsePaperResponse(json: unknown): PaperDetail | null {
+  const list = (json as { resultList?: { result?: unknown } } | null)?.resultList?.result;
+  if (!Array.isArray(list) || list.length === 0 || !list[0] || typeof list[0] !== "object") return null;
+  const first = list[0] as Record<string, unknown>;
+  const card = toCard(first);
+  if (!card) return null;
+  const abstract = plainAbstract(str(first.abstractText));
+  return { ...card, abstract: abstract || null };
+}
+
+async function getJson(url: string): Promise<unknown> {
+  let res: Response;
+  try {
+    res = await fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS), headers: { Accept: "application/json" } });
+  } catch {
+    throw new ResearchUnavailableError();
+  }
+  if (!res.ok) throw new ResearchUnavailableError();
+  try {
+    return await res.json();
+  } catch {
+    throw new ResearchUnavailableError();
+  }
+}
+
+export function searchUrl(query: string, page: number): string {
+  const q = `(${query}) AND (SRC:MED) AND (HAS_ABSTRACT:y)`;
+  const params = new URLSearchParams({ query: q, format: "json", resultType: "lite", pageSize: String(RESULTS_PER_PAGE), page: String(Math.max(1, Math.min(page, 20))), sort: "RELEVANCE" });
+  return `${EUROPE_PMC}?${params.toString()}`;
+}
+
+export function paperUrl(id: string): string {
+  const pmid = id.slice("MED:".length);
+  const params = new URLSearchParams({ query: `EXT_ID:${pmid} AND SRC:MED`, format: "json", resultType: "core", pageSize: "1" });
+  return `${EUROPE_PMC}?${params.toString()}`;
+}
+
+export async function searchPapers(rawQuery: string, page = 1): Promise<PaperCard[]> {
+  const query = cleanQuery(rawQuery);
+  if (query.length < 3) return [];
+  return parseSearchResponse(await getJson(searchUrl(query, page)));
+}
+
+export async function fetchPaper(id: string): Promise<PaperDetail | null> {
+  if (!isPaperId(id)) return null;
+  return parsePaperResponse(await getJson(paperUrl(id)));
+}

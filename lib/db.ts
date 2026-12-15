@@ -2190,7 +2190,8 @@ export type AiFeature =
   | "tracker_import"
   | "programme_generation"
   | "programme_checkin"
-  | "exercise_alternatives";
+  | "exercise_alternatives"
+  | "paper_summary";
 
 // Which allowance a call counts against (lib/ai-allowance.ts). Tagged on the usage row when the call is made, so trial use can never count toward the
 // paid allowance, a trial's total can never be replenished, and complimentary use is never mistaken for paid.

@@ -178,6 +178,7 @@ export const MODULE_CACHE_SCOPE: readonly ModuleCacheScope[] = [
   { file: "lib/iap/adapter.ts", symbol: "override", cacheClass: "global", note: "Test-only adapter override. Null in every deployment: nothing selects it by configuration. Holds no tenant or user data." },
   { file: "lib/iap/adapter.ts", symbol: "defaultAdapter", cacheClass: "global", note: "Registered once at import with the Google Play adapter. Holds no tenant or user data." },
   { file: "lib/providers/google-play.ts", symbol: "cachedToken", cacheClass: "global", note: "Google service-account access token. Platform credential, identical for every tenant." },
+  { file: "lib/paper-summary-cache.ts", symbol: "cache", cacheClass: "global", note: "Plain-English summaries of PUBLIC research paper abstracts, keyed by the paper id. Holds no member, gym or tenant data, so every tenant may read the same entry. Lost on restart." },
   { file: "lib/rate-limit.ts", symbol: "buckets", cacheClass: "keyed", note: "Keys are built by callers from the user id, the gym id, the client IP or a lower-cased email, never from a bare shared value." },
 ] as const;
 

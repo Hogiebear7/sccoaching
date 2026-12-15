@@ -69,6 +69,7 @@ const GATED: { feature: string; run: (m: { cookie: string; workoutId: string }) 
   { feature: "workoutGenerate", run: async (m) => (await import("@/app/api/mobile/programs/generate/route")).POST(call("POST", "/api/mobile/programs/generate", m.cookie, {})) },
   { feature: "trackerImport", run: async (m) => (await import("@/app/api/mobile/tracker-import/scan/route")).POST(call("POST", "/api/mobile/tracker-import/scan", m.cookie, { imageBase64: "AAAA" })) },
   { feature: "workoutReview", run: async (m) => (await import("@/app/api/mobile/workout-review/[id]/route")).GET(call("GET", "/x", m.cookie), { params: Promise.resolve({ id: m.workoutId }) }) },
+  { feature: "paperSummaries", run: async (m) => (await import("@/app/api/mobile/resources/summary/route")).POST(call("POST", "/api/mobile/resources/summary", m.cookie, { id: "MED:111" })) },
   { feature: "gymProfiles", run: async (m) => (await import("@/app/api/mobile/gym-profiles/route")).GET(call("GET", "/api/mobile/gym-profiles", m.cookie)) },
   { feature: "programmes", run: async (m) => (await import("@/app/api/mobile/programs/save/route")).POST(call("POST", "/api/mobile/programs/save", m.cookie, {})) },
   { feature: "weeklyPlanner", run: async (m) => (await import("@/app/api/mobile/weekly-training/route")).GET(call("GET", "/api/mobile/weekly-training", m.cookie)) },

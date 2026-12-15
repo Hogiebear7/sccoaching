@@ -82,6 +82,7 @@ const MEMBER_FEATURES: ReadonlySet<AiFeature> = new Set<AiFeature>([
   "programme_generation",
   "programme_checkin",
   "exercise_alternatives",
+  "paper_summary",
 ]);
 
 export const isMemberAiFeature = (feature: AiFeature): boolean => MEMBER_FEATURES.has(feature);
