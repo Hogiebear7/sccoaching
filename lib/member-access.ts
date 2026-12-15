@@ -40,6 +40,8 @@ export type MemberFeature =
   | "unlimitedSavedMeals"
   | "programmes"
   | "weeklyPlanner"
+  // Plain-English AI summaries of research papers in the Resources area (App tier and up). Searching papers and reading their abstracts is free.
+  | "paperSummaries"
   | "calorieTargets"
   | "fullHistory"
   | "cyclePhaseGuidance"
@@ -70,6 +72,7 @@ const FEATURE_REQUIRES: Record<MemberFeature, "free" | "digital" | "gymMembershi
   unlimitedSavedMeals: "digital",
   programmes: "digital",
   weeklyPlanner: "digital",
+  paperSummaries: "digital",
   calorieTargets: "digital",
   fullHistory: "digital",
   cyclePhaseGuidance: "digital",

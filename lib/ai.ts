@@ -1746,3 +1746,73 @@ export async function generateMealGuide(request: { title: string; description: s
   });
   return parseMealGuide(textFromMessage(message));
 }
+
+// ── Research paper summaries (Resources area) ──────────────────────────────
+// A member picks a paper from the research search; the abstract (fetched by the server from Europe PMC, never sent by the app) is summarised in plain
+// English. The abstract is the ONLY source: the model is told not to add anything from memory, so the summary cannot say more than the paper's own abstract.
+const PAPER_SUMMARY_SYSTEM_PROMPT = `You explain research papers to members of a strength & conditioning gym app, in plain English, from the paper's abstract only.
+
+Rules, all strict:
+- The "Paper" block that follows is the ONLY source. Use nothing from memory about this paper, its authors, or other studies. Never invent numbers, sample sizes, results or conclusions that are not in the abstract.
+- If the abstract is a review or meta-analysis, say so. If it studied animals, a very small group, or one narrow group of people (for example elite athletes, older adults, or only men), say that plainly in the limits.
+- Write for someone who trains but is not a scientist. Short sentences, no jargon without a few words explaining it.
+- Use exactly these four headings, each on its own line followed by one to three short sentences: "What they did", "What they found", "What it could mean for training", "Limits to keep in mind".
+- "What it could mean for training" is a cautious, practical reading of the finding. Do not give medical advice, do not tell anyone to change a medicine, and do not promise results.
+- Keep the whole answer under 220 words. No introduction, no closing line, no markdown symbols other than the headings as plain text.
+- If the abstract is too short or unclear to summarise honestly, say that in one sentence instead of guessing.`;
+
+export async function generatePaperSummary(input: { userId: string; title: string; journal: string; year: string; abstract: string }): Promise<string> {
+  if (!isAiConfigured()) return AI_NOT_CONFIGURED_MESSAGE;
+
+  const client = getClient();
+  const paper = `Title: ${input.title}\nJournal: ${input.journal || "not given"}\nYear: ${input.year || "not given"}\n\nAbstract:\n${input.abstract.slice(0, 6000)}`;
+
+  const message = await meteredCreate(client, { userId: input.userId, feature: "paper_summary" }, {
+    model: COACH_MODEL,
+    max_tokens: 900,
+    thinking: { type: "adaptive" },
+    output_config: { effort: "low" },
+    system: [
+      { type: "text", text: PAPER_SUMMARY_SYSTEM_PROMPT, cache_control: { type: "ephemeral" } },
+      { type: "text", text: `Paper:\n\n${paper}` },
+    ],
+    messages: [{ role: "user", content: "Summarise this paper for me." }],
+  });
+
+  return textFromMessage(message).trim() || "That abstract is too short to summarise honestly.";
+}
+
+// A combined overview of the few best papers on a topic. Same rule as the single summary: the abstracts passed in are the ONLY source.
+const PAPER_OVERVIEW_SYSTEM_PROMPT = `You give members of a strength & conditioning gym app a plain-English overview of what a handful of research papers say about a topic, using their abstracts only.
+
+Rules, all strict:
+- The numbered "Papers" block that follows is the ONLY source. Use nothing from memory. Never invent numbers, doses, sample sizes or findings that are not in an abstract.
+- Every claim ends with the paper number(s) it comes from, like [1] or [2][4]. A claim with no paper behind it is not allowed.
+- If papers disagree, say so plainly. If most are about a narrow group (for example young men, elite athletes, animals), say that. If the papers do not really answer the topic, say that in one sentence and stop.
+- Do not give medical advice, do not tell anyone to start, stop or change a supplement or medicine, and do not promise results. Say "may", "was linked to" and "in these studies" rather than stating it as settled.
+- Write for someone who trains but is not a scientist. Short sentences.
+- Use exactly these headings, each on its own line, with short sentences or lines under each: "What the research suggests", "Possible benefits", "Possible risks or downsides", "What is uncertain". If the papers report nothing on risks, say "These papers did not report on risks. That is not the same as no risk."
+- Under 320 words in total. No introduction or closing line. No markdown symbols other than the plain-text headings.`;
+
+export async function generatePaperOverview(input: { userId: string; query: string; papers: { title: string; journal: string; year: string; abstract: string }[] }): Promise<string> {
+  if (!isAiConfigured()) return AI_NOT_CONFIGURED_MESSAGE;
+
+  const client = getClient();
+  const block = input.papers
+    .map((p, i) => `[${i + 1}] ${p.title} (${p.journal || "journal not given"}, ${p.year || "year not given"})\n${p.abstract.slice(0, 2500)}`)
+    .join("\n\n");
+
+  const message = await meteredCreate(client, { userId: input.userId, feature: "paper_summary" }, {
+    model: COACH_MODEL,
+    max_tokens: 1400,
+    thinking: { type: "adaptive" },
+    output_config: { effort: "low" },
+    system: [
+      { type: "text", text: PAPER_OVERVIEW_SYSTEM_PROMPT, cache_control: { type: "ephemeral" } },
+      { type: "text", text: `Topic: ${input.query}\n\nPapers:\n\n${block}` },
+    ],
+    messages: [{ role: "user", content: "Give me the overview." }],
+  });
+
+  return textFromMessage(message).trim() || "These abstracts are too thin to give an honest overview.";
+}
