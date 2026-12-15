@@ -11,12 +11,16 @@ import { verifyRequestSession } from "@/lib/mobile-auth";
 import { getCachedSummary, setCachedSummary } from "@/lib/paper-summary-cache";
 import { cleanQuery, fetchOverviewPapers, OVERVIEW_MIN_PAPERS, ResearchUnavailableError } from "@/lib/research-papers";
 import { resourcesGate } from "@/lib/research-routes";
+import { requireTenantAccessForUserId } from "@/lib/tenant-request";
 
 // One combined overview of the best papers on a topic (reviews and meta-analyses first). App Subscription feature, needs AI consent, and the server
 // fetches the abstracts itself: the app only sends the topic words. Every claim in the answer carries the number of the paper it came from.
 // POST /api/mobile/resources/overview  { "q": "benefits of creatine" }
 export async function POST(request: NextRequest) {
-  const gate = resourcesGate(verifyRequestSession(request)?.userId ?? null, "overview", 4);
+  const userId = verifyRequestSession(request)?.userId ?? null;
+  const tenantLock = userId ? requireTenantAccessForUserId(userId) : null;
+  if (tenantLock) return tenantLock;
+  const gate = resourcesGate(userId, "overview", 4);
   if ("refusal" in gate) return gate.refusal;
   const { user } = gate;
 

@@ -11,12 +11,16 @@ import { getCachedSummary, setCachedSummary } from "@/lib/paper-summary-cache";
 import { fetchPaper, isPaperId, ResearchUnavailableError } from "@/lib/research-papers";
 import { verifyRequestSession } from "@/lib/mobile-auth";
 import { resourcesGate } from "@/lib/research-routes";
+import { requireTenantAccessForUserId } from "@/lib/tenant-request";
 
 // A plain-English AI summary of one paper's abstract. App Subscription feature (it costs AI allowance), needs the member's AI consent, and the abstract
 // is fetched here by the server from the paper's id, never taken from the app, so the summary can only be about the real paper.
 // POST /api/mobile/resources/summary  { "id": "MED:12345678" }
 export async function POST(request: NextRequest) {
-  const gate = resourcesGate(verifyRequestSession(request)?.userId ?? null, "summary", 8);
+  const userId = verifyRequestSession(request)?.userId ?? null;
+  const tenantLock = userId ? requireTenantAccessForUserId(userId) : null;
+  if (tenantLock) return tenantLock;
+  const gate = resourcesGate(userId, "summary", 8);
   if ("refusal" in gate) return gate.refusal;
   const { user } = gate;
 

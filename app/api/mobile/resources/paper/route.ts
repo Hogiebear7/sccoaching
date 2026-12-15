@@ -4,11 +4,15 @@ import type { NextRequest } from "next/server";
 import { fetchPaper, isPaperId, ResearchUnavailableError } from "@/lib/research-papers";
 import { verifyRequestSession } from "@/lib/mobile-auth";
 import { resourcesGate } from "@/lib/research-routes";
+import { requireTenantAccessForUserId } from "@/lib/tenant-request";
 
 // One paper's details and abstract, from Europe PMC. Free for every signed-in member.
 // GET /api/mobile/resources/paper?id=MED:12345678
 export async function GET(request: NextRequest) {
-  const gate = resourcesGate(verifyRequestSession(request)?.userId ?? null, "paper", 30);
+  const userId = verifyRequestSession(request)?.userId ?? null;
+  const tenantLock = userId ? requireTenantAccessForUserId(userId) : null;
+  if (tenantLock) return tenantLock;
+  const gate = resourcesGate(userId, "paper", 30);
   if ("refusal" in gate) return gate.refusal;
 
   const id = request.nextUrl.searchParams.get("id") ?? "";

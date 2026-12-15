@@ -4,11 +4,15 @@ import type { NextRequest } from "next/server";
 import { cleanQuery, ResearchUnavailableError, searchPapers } from "@/lib/research-papers";
 import { verifyRequestSession } from "@/lib/mobile-auth";
 import { resourcesGate } from "@/lib/research-routes";
+import { requireTenantAccessForUserId } from "@/lib/tenant-request";
 
 // Search public research papers (Europe PMC / PubMed) for the Resources area. Free for every signed-in member: it spends none of the owner's money.
 // GET /api/mobile/resources/search?q=creatine+strength&page=1
 export async function GET(request: NextRequest) {
-  const gate = resourcesGate(verifyRequestSession(request)?.userId ?? null, "search", 20);
+  const userId = verifyRequestSession(request)?.userId ?? null;
+  const tenantLock = userId ? requireTenantAccessForUserId(userId) : null;
+  if (tenantLock) return tenantLock;
+  const gate = resourcesGate(userId, "search", 20);
   if ("refusal" in gate) return gate.refusal;
 
   const q = cleanQuery(request.nextUrl.searchParams.get("q") ?? "");
