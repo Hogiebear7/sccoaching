@@ -89,6 +89,9 @@ const FEATURES: readonly BusinessFeature[] = [
   },
 ];
 
+// The money-back window depends on the gym's size (refundWindowDays in lib/tenant-live.ts).
+const REFUND_FOOTNOTE = "*14 days for gyms with up to 150 members, 7 days for 151 to 300, and 3 days for more than 300.";
+
 const STEPS = [
   { title: "Create your gym", body: "Fill in a short form on this website. It takes a few minutes." },
   { title: "Set it up", body: "Add your logo, your details and address, your classes and your prices. The checklist shows what is left." },
@@ -100,7 +103,7 @@ const WHY = [
   { title: "One app, not five", body: "Booking, training, nutrition, recovery and community in one place, instead of separate tools that do not talk to each other." },
   { title: "Coaching built in", body: "Your members get a real coaching app, not just a booking calendar. That is what keeps them training with you." },
   { title: "No developer needed", body: "No custom build and no technical set-up. If you can use a phone, you can run it." },
-  { title: "Priced for your size", body: "A simple monthly or yearly price based on how many members you have, with a 14-day money-back guarantee. Grow into the next size and you pay only the difference, with your renewal date unchanged." },
+  { title: "Priced for your size", body: "A simple monthly or yearly price based on how many members you have, with a 14-day money-back guarantee*. Grow into the next size and you pay only the difference, with your renewal date unchanged." },
 ] as const;
 
 // /for-business — the pitch for gyms and coaches who want to run their own business on the platform.
@@ -135,6 +138,7 @@ export default function ForBusinessPage() {
               </li>
             ))}
           </ul>
+          <p className="mt-8 text-sm text-zinc-400">{REFUND_FOOTNOTE}</p>
         </div>
       </section>
 
@@ -168,8 +172,9 @@ export default function ForBusinessPage() {
             ))}
           </ol>
           <p className="mt-12 max-w-[60ch] text-base leading-relaxed text-zinc-300">
-            Pricing depends on how many members you have, and you can pay monthly or yearly. If it is not right for you, ask within 14 days of your first payment and you get your money back.
+            Pricing depends on how many members you have, and you can pay monthly or yearly. If it is not right for you, ask within 14 days of your first payment and you get your money back*.
           </p>
+          <p className="mt-3 text-sm text-zinc-400">{REFUND_FOOTNOTE}</p>
         </div>
       </section>
 
