@@ -17,7 +17,7 @@ test coverage in `__tests__/api/`.
 ## Prototype (mock data, unauthenticated)
 
 - `/app` — `app/(member)/` — member-facing mobile UI (home, profile, coach,
-  messages, resources, schedule, workouts)
+  messages, resources, workouts)
 - `/admin` — `app/(admin)/` — staff-facing desktop UI (analytics, inbox,
   members, reports, resources)
 - `/admin-mobile` — `app/(admin-mobile)/` — staff-facing mobile UI (inbox,
