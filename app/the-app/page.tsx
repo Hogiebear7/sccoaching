@@ -106,7 +106,7 @@ export default function TheAppPage() {
           <SectionLabel>For gyms and businesses</SectionLabel>
           <h2 className={`mt-4 max-w-3xl ${H2} text-zinc-50`}>Run your own gym or coaching business on the app.</h2>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-zinc-300">
-            Give your members a coaching app with your name on it, and run classes and booking, memberships and payments, member reports, a community and an AI coach for every member from one place.
+            Give your members a coaching app that shows your gym's name and logo, and run classes and booking, memberships and payments, member reports, a community and an AI coach for every member from one place.
           </p>
           <div className="mt-10">
             <Link href="/for-business" className={BUTTON_PRIMARY}>
