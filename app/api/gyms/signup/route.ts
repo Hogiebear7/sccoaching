@@ -11,6 +11,7 @@ import {
 } from "@/lib/db";
 import { checkClientRateLimit } from "@/lib/client-ip";
 import { newGymId } from "@/lib/gym-search-code";
+import { alertOwnersOfNewGym } from "@/lib/gym-signup-alert";
 import type { GymRecord } from "@/lib/gyms-schema";
 import { hashPassword, validatePasswordStrength } from "@/lib/password";
 import { STAFF_SESSION_LIFETIME_MS, signSession } from "@/lib/session";
@@ -153,6 +154,13 @@ export async function POST(request: Request) {
       createdAt: now,
       updatedAt: now,
     });
+  }
+
+  // A failed alert never fails the sign-up.
+  try {
+    await alertOwnersOfNewGym(gym, fullName);
+  } catch (e) {
+    console.error("[gym signup] owner alert failed:", e instanceof Error ? e.message : e);
   }
 
   const response = NextResponse.json(

@@ -8,8 +8,10 @@ const {
   mockFindUserByEmail,
   mockSetUserGymId,
   mockSaveProfile,
+  mockAlert,
 } = vi.hoisted(() => ({
   mockSaveProfile: vi.fn(),
+  mockAlert: vi.fn(),
   mockCreateGym: vi.fn(),
   mockCreateUserWithRole: vi.fn(),
   mockFindGymBySlug: vi.fn(),
@@ -26,6 +28,8 @@ vi.mock("@/lib/db", () => ({
   setUserGymId: mockSetUserGymId,
   saveProfile: mockSaveProfile,
 }));
+
+vi.mock("@/lib/gym-signup-alert", () => ({ alertOwnersOfNewGym: mockAlert }));
 
 async function callGymsSignup(body: unknown) {
   const { POST } = await import("@/app/api/gyms/signup/route");
@@ -52,9 +56,17 @@ describe("POST /api/gyms/signup", () => {
     mockFindUserByEmail.mockReset();
     mockSetUserGymId.mockReset();
     mockSaveProfile.mockReset();
+    mockAlert.mockReset();
     mockFindGymBySlug.mockReturnValue(undefined);
     mockFindUserByEmail.mockReturnValue(undefined);
     mockCreateUserWithRole.mockReturnValue({ id: "owner-1", email: VALID_BODY.ownerEmail, role: "admin_manager" });
+  });
+
+  it("tells the platform owner about the new gym, and still signs it up if the alert fails", async () => {
+    mockAlert.mockRejectedValue(new Error("mail down"));
+    const res = await callGymsSignup({ ...VALID_BODY, ownerName: "Sam Coach" });
+    expect(res.status).toBe(201);
+    expect(mockAlert).toHaveBeenCalledWith(expect.objectContaining({ name: "Iron Peak Fitness" }), "Sam Coach");
   });
 
   it("keeps the owner's name, so members see it as the coach instead of an email address", async () => {
