@@ -164,8 +164,8 @@ export default function PrivacyPolicyPage() {
             <h2 className="text-base font-semibold text-zinc-50">6a. Searching research papers</h2>
             <p className="mt-3">
               The Resources area lets you search published research papers. The words you type into that search are sent, through our servers, to Europe PMC
-              (run by the European Bioinformatics Institute), a free public database of research papers. We do not send your name, email or any other detail
-              from your account with the search, and Europe PMC does not receive anything about you from us beyond the search words and our server&rsquo;s
+              (run by the European Bioinformatics Institute), a free public database of research papers, or, when that is unavailable, to PubMed (run by the US
+              National Library of Medicine). We do not send your name, email or any other detail from your account with the search, and neither service receives anything about you from us beyond the search words and our server&rsquo;s
               address. If you ask for a plain-English summary of a paper or a group of papers, the public abstracts of those papers (not your own data) are sent
               to Anthropic to write it, and only after you have allowed AI features. Summaries are AI-written, can be wrong, and are not medical advice.
             </p>

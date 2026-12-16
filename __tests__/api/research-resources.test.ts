@@ -87,7 +87,7 @@ describe("search", () => {
     const { GET } = await import("@/app/api/mobile/resources/search/route");
     const res = await GET(req("/api/mobile/resources/search?q=creatine", "GET", cookie));
     expect(res.status).toBe(502);
-    expect((await res.json()).message).toMatch(/not available/i);
+    expect((await res.json()).message).toMatch(/service problem/i);
   });
 });
 

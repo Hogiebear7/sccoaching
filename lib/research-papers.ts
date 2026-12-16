@@ -1,15 +1,17 @@
 // Research paper search for the member app's Resources area. Papers come from Europe PMC (a free, public index of PubMed records), so nothing here is
-// copied from a paid service. We only ever read title, authors, journal, year and the abstract, and every result links back to the paper itself.
+// copied from a paid service. If Europe PMC is down or slow, PubMed itself is asked instead (lib/pubmed.ts). We only ever read title, authors, journal, year and the abstract, and every result links back to the paper itself.
+
+import { pubmedPapers, pubmedSearch } from "@/lib/pubmed";
 
 const EUROPE_PMC = "https://www.ebi.ac.uk/europepmc/webservices/rest/search";
-const REQUEST_TIMEOUT_MS = 8000;
+const REQUEST_TIMEOUT_MS = 5000;
 
 export const MAX_QUERY_LENGTH = 200;
 export const RESULTS_PER_PAGE = 10;
 
 export class ResearchUnavailableError extends Error {
   constructor() {
-    super("The research search is not available right now. Try again in a minute.");
+    super("The research databases are having a service problem right now. This is not a fault in the app. Please try again later.");
   }
 }
 
@@ -34,6 +36,21 @@ const PAPER_ID_RE = /^MED:\d{1,9}$/;
 
 export function isPaperId(value: unknown): value is string {
   return typeof value === "string" && PAPER_ID_RE.test(value);
+}
+
+/** Europe PMC first; PubMed when it cannot answer. Only when both fail does the member see the service message. */
+async function withBackup<T>(primary: () => Promise<T>, backup: () => Promise<T>): Promise<T> {
+  try {
+    return await primary();
+  } catch (err) {
+    if (!(err instanceof ResearchUnavailableError)) throw err;
+    try {
+      return await backup();
+    } catch (backupErr) {
+      console.error("Research backup (PubMed) failed:", backupErr);
+      throw err;
+    }
+  }
 }
 
 /** Cleans a typed search: control characters out, spaces collapsed, quotes and brackets that could change the query's meaning removed, length capped. */
@@ -143,12 +160,20 @@ export function paperUrl(id: string): string {
 export async function searchPapers(rawQuery: string, page = 1): Promise<PaperCard[]> {
   const query = cleanQuery(rawQuery);
   if (query.length < 3) return [];
-  return parseSearchResponse(await getJson(searchUrl(query, page)));
+  const safePage = Math.max(1, Math.min(page, 20));
+  return withBackup(
+    async () => parseSearchResponse(await getJson(searchUrl(query, safePage))),
+    async () =>
+      (await pubmedSearch(query, safePage, RESULTS_PER_PAGE)).map((p) => ({ id: p.id, title: p.title, authors: p.authors, journal: p.journal, year: p.year, openAccess: p.openAccess, doi: p.doi, url: p.url })),
+  );
 }
 
 export async function fetchPaper(id: string): Promise<PaperDetail | null> {
   if (!isPaperId(id)) return null;
-  return parsePaperResponse(await getJson(paperUrl(id)));
+  return withBackup(
+    async () => parsePaperResponse(await getJson(paperUrl(id))),
+    async () => (await pubmedPapers([id.slice("MED:".length)]))[0] ?? null,
+  );
 }
 
 // ── Overview: the top few papers on a topic, with their abstracts ───────────
@@ -186,9 +211,16 @@ export function parseOverviewResponse(json: unknown): OverviewPaper[] {
 export async function fetchOverviewPapers(rawQuery: string): Promise<OverviewPaper[]> {
   const query = cleanQuery(rawQuery);
   if (query.length < 3) return [];
-  const reviews = parseOverviewResponse(await getJson(overviewUrl(query, true)));
+  return withBackup(
+    () => reviewsFirst(async (reviewsOnly) => parseOverviewResponse(await getJson(overviewUrl(query, reviewsOnly)))),
+    () => reviewsFirst(async (reviewsOnly) => (await pubmedSearch(query, 1, OVERVIEW_MAX_PAPERS, reviewsOnly)).filter((p): p is OverviewPaper => !!p.abstract)),
+  );
+}
+
+async function reviewsFirst(find: (reviewsOnly: boolean) => Promise<OverviewPaper[]>): Promise<OverviewPaper[]> {
+  const reviews = await find(true);
   if (reviews.length >= OVERVIEW_MAX_PAPERS) return reviews.slice(0, OVERVIEW_MAX_PAPERS);
-  const others = parseOverviewResponse(await getJson(overviewUrl(query, false)));
+  const others = await find(false);
   const have = new Set(reviews.map((p) => p.id));
   return [...reviews, ...others.filter((p) => !have.has(p.id))].slice(0, OVERVIEW_MAX_PAPERS);
 }
