@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { BusinessFeatureGrid, type BusinessFeature } from "@/components/marketing/BusinessFeatureGrid";
 import { BrochureShelf } from "@/components/marketing/BrochureShelf";
+import { BusinessScreens } from "@/components/marketing/BusinessScreens";
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, CtaBand, H2, MarketingPage, PageIntro, SECTION, SectionLabel } from "@/components/marketing/MarketingPage";
 import { BRAND_NAME } from "@/lib/content";
 
@@ -134,6 +135,14 @@ export default function ForBusinessPage() {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      <section className="relative border-t border-white/[0.06]">
+        <div className={SECTION}>
+          <SectionLabel>See it working</SectionLabel>
+          <h2 className={`mt-4 max-w-3xl ${H2} text-zinc-50`}>What you see, and what it does for you.</h2>
+          <BusinessScreens />
         </div>
       </section>
 
