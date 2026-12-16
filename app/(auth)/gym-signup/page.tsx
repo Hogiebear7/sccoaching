@@ -15,6 +15,7 @@ export default function GymSignupPage() {
   const [gymName, setGymName] = useState("");
   const [addressLine, setAddressLine] = useState("");
   const [contactPhone, setContactPhone] = useState("");
+  const [ownerName, setOwnerName] = useState("");
   const [ownerEmail, setOwnerEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -22,13 +23,17 @@ export default function GymSignupPage() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    setBusy(true);
     setError(null);
+    if (!ownerName.trim()) {
+      setError("Enter your name.");
+      return;
+    }
+    setBusy(true);
     try {
       const res = await fetch("/api/gyms/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ gymName, addressLine, contactPhone, ownerEmail, password }),
+        body: JSON.stringify({ gymName, addressLine, contactPhone, ownerName, ownerEmail, password }),
       });
       const json = (await res.json()) as { success?: boolean; message?: string };
       if (!res.ok || !json.success) {
@@ -64,6 +69,9 @@ export default function GymSignupPage() {
         </AuthField>
         <AuthField id="gym-phone" label="Phone" optional>
           <input id="gym-phone" className={inputClass()} value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} type="tel" autoComplete="tel" />
+        </AuthField>
+        <AuthField id="gym-owner-name" label="Your name" hint="Members see this as the coach on your classes.">
+          <input id="gym-owner-name" className={inputClass()} value={ownerName} onChange={(e) => setOwnerName(e.target.value)} autoComplete="name" maxLength={80} required {...fieldA11y("gym-owner-name", undefined, true)} />
         </AuthField>
         <AuthField id="gym-email" label="Your email" hint="This becomes the owner login and the gym's contact address.">
           <input id="gym-email" className={inputClass()} value={ownerEmail} onChange={(e) => setOwnerEmail(e.target.value)} type="email" autoComplete="email" required {...fieldA11y("gym-email", undefined, true)} />

@@ -20,7 +20,7 @@ import {
   PRIMARY_GOAL_OPTIONS,
 } from "@/lib/profile-options";
 import { useHydrated } from "@/lib/use-hydrated";
-import { AuthShell } from "@/components/auth/AuthShell";
+import { AuthShell, type AuthGym } from "@/components/auth/AuthShell";
 import {
   AuthField,
   BUTTON_SECONDARY,
@@ -70,10 +70,12 @@ export function SignupForm({
   invite = null,
   linkedGym = null,
   linkProblem = null,
+  gymBrand = null,
 }: {
   invite?: { token: string; gymName: string; email: string } | null;
   linkedGym?: { code: string; name: string } | null;
   linkProblem?: string | null;
+  gymBrand?: AuthGym | null;
 }) {
   const router = useRouter();
   const startValues: SignupFormValues = invite ? { ...DEFAULT_SIGNUP_VALUES, email: invite.email } : DEFAULT_SIGNUP_VALUES;
@@ -390,6 +392,7 @@ export function SignupForm({
   return (
     <AuthShell
       wide
+      gym={gymBrand}
       label="Create account"
       title={gymName !== OWN_GYM_NAME ? `Join ${gymName}.` : "Join S&C."}
       intro="Set up your profile so your coach can plan around you. It takes a few minutes, and you can change anything later."

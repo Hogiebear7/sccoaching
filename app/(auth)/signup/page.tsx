@@ -1,3 +1,5 @@
+import { findGymById } from "@/lib/db";
+import { resolveBranding } from "@/lib/gym-branding";
 import { readSearchCode } from "@/lib/gym-search-code";
 import { gymForSignupCode, signupInviteDetails } from "@/lib/signup-gym";
 import { SignupForm } from "./SignupForm";
@@ -10,8 +12,13 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
   // S&C's own link needs nothing: it is what the page does anyway.
   const linked = coded && coded.gymId !== null ? { code: readSearchCode(gym) ?? "", name: coded.name } : null;
 
+  const joiningId = invited?.gymId ?? coded?.gymId ?? null;
+  const joining = joiningId ? findGymById(joiningId) : undefined;
+  const brand = joining ? resolveBranding(joining) : null;
+
   return (
     <SignupForm
+      gymBrand={brand ? { name: brand.name, logoUrl: brand.logoUrl, logoBackground: brand.logoBackground } : null}
       invite={invited && invite ? { token: invite, gymName: invited.name, email: invited.email } : null}
       linkedGym={linked}
       linkProblem={

@@ -7,7 +7,9 @@ const {
   mockFindGymBySlug,
   mockFindUserByEmail,
   mockSetUserGymId,
+  mockSaveProfile,
 } = vi.hoisted(() => ({
+  mockSaveProfile: vi.fn(),
   mockCreateGym: vi.fn(),
   mockCreateUserWithRole: vi.fn(),
   mockFindGymBySlug: vi.fn(),
@@ -22,6 +24,7 @@ vi.mock("@/lib/db", () => ({
   findGyms: () => [],
   findUserByEmail: mockFindUserByEmail,
   setUserGymId: mockSetUserGymId,
+  saveProfile: mockSaveProfile,
 }));
 
 async function callGymsSignup(body: unknown) {
@@ -48,9 +51,20 @@ describe("POST /api/gyms/signup", () => {
     mockFindGymBySlug.mockReset();
     mockFindUserByEmail.mockReset();
     mockSetUserGymId.mockReset();
+    mockSaveProfile.mockReset();
     mockFindGymBySlug.mockReturnValue(undefined);
     mockFindUserByEmail.mockReturnValue(undefined);
     mockCreateUserWithRole.mockReturnValue({ id: "owner-1", email: VALID_BODY.ownerEmail, role: "admin_manager" });
+  });
+
+  it("keeps the owner's name, so members see it as the coach instead of an email address", async () => {
+    await callGymsSignup({ ...VALID_BODY, ownerName: "  Sam Coach  " });
+    expect(mockSaveProfile).toHaveBeenCalledWith(expect.objectContaining({ userId: "owner-1", fullName: "Sam Coach" }));
+  });
+
+  it("saves no profile when no name is sent", async () => {
+    await callGymsSignup(VALID_BODY);
+    expect(mockSaveProfile).not.toHaveBeenCalled();
   });
 
   it("creates a pending gym and an admin_manager owner scoped to it", async () => {

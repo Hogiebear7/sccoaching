@@ -5,6 +5,7 @@ import {
   createUserWithRole,
   findGymBySlug,
   findUserByEmail,
+  saveProfile,
   setUserGymId,
   findGyms,
 } from "@/lib/db";
@@ -48,7 +49,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: false, message: "Invalid JSON body." }, { status: 400 });
   }
 
-  const { gymName, addressLine, contactPhone, ownerEmail, password } = (body ?? {}) as Record<string, unknown>;
+  const { gymName, addressLine, contactPhone, ownerName, ownerEmail, password } = (body ?? {}) as Record<string, unknown>;
 
   if (typeof gymName !== "string" || !gymName.trim()) {
     return NextResponse.json({ success: false, message: "Gym name is required." }, { status: 400 });
@@ -123,6 +124,36 @@ export async function POST(request: Request) {
   };
   createGym(gym);
   setUserGymId(owner.id, gym.id);
+
+  // The owner's name is what members see as the coach on a class. Without it they would see the owner's email address (lib/coach-label.ts).
+  const fullName = typeof ownerName === "string" ? ownerName.trim().slice(0, 80) : "";
+  if (fullName) {
+    saveProfile({
+      userId: owner.id,
+      fullName,
+      email: owner.email,
+      phone: gym.contactPhone ?? "",
+      dateOfBirth: null,
+      gender: "Other",
+      primaryGoal: "General Health",
+      sportPlayed: null,
+      currentWeightKg: null,
+      additionalInfo: null,
+      emergencyContactName: null,
+      emergencyContactPhone: null,
+      emergencyContact2Name: null,
+      emergencyContact2Phone: null,
+      cycleTrackingEligible: false,
+      cycleTrackingEnabled: false,
+      menopauseSupportEnabled: false,
+      reminderTimingsMins: null,
+      emailNotificationsEnabled: true,
+      pushNotificationsEnabled: true,
+      onboardingCompleted: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
 
   const response = NextResponse.json(
     { success: true, message: "Gym created. It'll appear in search once approved.", data: { gymId: gym.id } },
