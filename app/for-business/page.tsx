@@ -109,7 +109,7 @@ export default function ForBusinessPage() {
       <PageIntro
         label="For gyms and businesses"
         title="The app for your business."
-        intro="Give your members a coaching app with your name on it, and run your classes, bookings, payments and reports from one place."
+        intro="Give your members a coaching app that shows your gym's name and logo, and run your classes, bookings, payments and reports from one place."
       >
         <div className="flex flex-col gap-3 sm:flex-row">
           <Link href="/gym-signup" className={BUTTON_PRIMARY}>
