@@ -98,7 +98,6 @@ export default function AppDashboard() {
           <section>
             <div className="mb-2.5 flex items-baseline justify-between">
               <h2 className="label-caps">Up Next · Today</h2>
-              <Link href="/app/schedule" className="text-xs font-medium text-gold transition-colors duration-150 hover:text-gold/80">Full schedule →</Link>
             </div>
             <div className="panel overflow-hidden">
               <div className="flex items-stretch">
@@ -116,14 +115,6 @@ export default function AppDashboard() {
                     <span className="text-[11px] text-zinc-500 tabular-nums">{nextClass.enrolled}/{nextClass.capacity}</span>
                   </div>
                 </div>
-              </div>
-              <div className="border-t border-white/[0.06] p-3">
-                <Link
-                  href="/app/schedule"
-                  className="flex w-full items-center justify-center rounded-[10px] border border-teal-700/60 bg-gradient-to-b from-teal-500 to-teal-600 py-2.5 text-sm font-semibold text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16),0_1px_2px_0_rgba(0,0,0,0.4)] transition-[background-color,transform] duration-150 hover:from-teal-400 hover:to-teal-500 active:translate-y-px"
-                >
-                  Reserve your spot
-                </Link>
               </div>
             </div>
           </section>
