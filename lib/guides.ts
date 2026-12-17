@@ -75,6 +75,14 @@ export const GUIDES: readonly Guide[] = [
   { id: "sets-reps-effort-rest", title: "Sets, reps, effort and rest: how to choose", topic: "Training", summary: "Simple research-based rules for load, reps in reserve, weekly sets and rest.", file: "56-sets-reps-effort-rest.pdf" },
   { id: "pcos-and-training", title: "PCOS: training, food and feeling well", topic: "Women's health", summary: "What PCOS is, how exercise helps, and what to ask your doctor.", file: "57-pcos-and-training.pdf" },
   { id: "period-pain-and-endometriosis", title: "Period pain, heavy periods and endometriosis", topic: "Women's health", summary: "What is normal, training on hard days, iron, and when to get help.", file: "58-period-pain-and-endometriosis.pdf" },
+  { id: "intermittent-fasting", title: "Intermittent fasting: does it work, and is it for you?", topic: "Nutrition", summary: "What trials show, how to protect muscle, and who should avoid fasting.", file: "59-intermittent-fasting.pdf" },
+  { id: "fibre-and-gut-health", title: "Fibre, gut health and bloating", topic: "Nutrition", summary: "How much you need, how to add it without discomfort, and when to see a doctor.", file: "60-fibre-and-gut-health.pdf" },
+  { id: "eating-to-gain-weight", title: "Eating to gain weight: building size without the guesswork", topic: "Nutrition", summary: "How big a surplus, how fast to gain, and ways to eat more.", file: "61-eating-to-gain-weight.pdf" },
+  { id: "recovery-tools", title: "Ice baths, saunas, massage guns: what recovery tools do", topic: "Recovery", summary: "What the research says about cold, heat, massage, rolling and compression.", file: "62-recovery-tools.pdf" },
+  { id: "cycle-syncing", title: "Cycle syncing: what the evidence says", topic: "Women's health", summary: "Why rigid phase-based training is not supported, and what to do instead.", file: "63-cycle-syncing.pdf" },
+  { id: "hot-flushes-and-night-sweats", title: "Hot flushes and night sweats: what helps", topic: "Women's health", summary: "Why they happen, practical steps, relaxation methods and medical options.", file: "64-hot-flushes-and-night-sweats.pdf" },
+  { id: "push-ups-and-pull-ups", title: "Your first push-up and pull-up: step-by-step progressions", topic: "Training", summary: "Clear progressions and weekly plans for both, with troubleshooting.", file: "65-push-ups-and-pull-ups.pdf" },
+  { id: "exercising-when-sick", title: "Should you train when you're sick?", topic: "Recovery", summary: "A simple check for rest or movement, and a staged return, including after COVID.", file: "66-exercising-when-sick.pdf" },
 ];
 
 export function findGuide(id: string): Guide | undefined {
