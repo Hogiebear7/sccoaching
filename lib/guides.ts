@@ -115,6 +115,14 @@ export const GUIDES: readonly Guide[] = [
   { id: "your-hormones-in-the-menopause-transition", title: "Your hormones in the menopause transition: what is actually changing", topic: "Women's health", summary: "Which hormones change, in what order, and what that means for you.", file: "96-your-hormones-in-the-menopause-transition.pdf" },
   { id: "build-a-balanced-plate", title: "Build a balanced plate: portions without the maths", topic: "Nutrition", summary: "A simple hand-based way to build meals, with plant-based options.", file: "97-build-a-balanced-plate.pdf" },
   { id: "menopause-or-ageing", title: "Menopause or ageing? Usually both", topic: "Women's health", summary: "Sorting weight, bone, joints, brain and flushes into what is hormones and what is age.", file: "98-menopause-or-ageing.pdf" },
+  { id: "neck-and-shoulder-tension", title: "Neck and shoulder tension: desk life, training and what to do", topic: "Recovery", summary: "Why the neck and shoulders get tight and the exercises that help.", file: "99-neck-and-shoulder-tension.pdf" },
+  { id: "shoulder-pain-and-overhead-lifting", title: "Shoulder pain and overhead lifting: keep training, smartly", topic: "Recovery", summary: "Rotator cuff related pain, what helps and how to adjust your lifts.", file: "100-shoulder-pain-and-overhead-lifting.pdf" },
+  { id: "heel-and-foot-pain", title: "Heel and foot pain: plantar fasciitis and keeping active", topic: "Recovery", summary: "Causes, heel raise strengthening and how to stay fit while it settles.", file: "101-heel-and-foot-pain.pdf" },
+  { id: "heavy-periods-and-iron", title: "Heavy periods and iron: tiredness, training and when to get checked", topic: "Women's health", summary: "What counts as heavy, low iron and training, and what to ask your doctor.", file: "102-heavy-periods-and-iron.pdf" },
+  { id: "fertility-and-training", title: "Fertility and training: trying to conceive while staying strong", topic: "Women's health", summary: "How exercise and fuelling affect fertility, and when to get help.", file: "103-fertility-and-training.pdf" },
+  { id: "shift-work-and-training", title: "Shift work and training: sleep, food and energy on odd hours", topic: "Recovery", summary: "Practical sleep, food and training tips for nights and rotating shifts.", file: "104-shift-work-and-training.pdf" },
+  { id: "food-body-image-and-training", title: "Food, body image and training: when it stops being healthy", topic: "Mindset", summary: "Warning signs, a simple self-check, and where to find support.", file: "105-food-body-image-and-training.pdf" },
+  { id: "starting-to-run", title: "Starting to run: build the habit without getting hurt", topic: "Training", summary: "A 12-week run-walk plan, gear, strength work and avoiding injury.", file: "106-starting-to-run.pdf" },
 ];
 
 export function findGuide(id: string): Guide | undefined {
