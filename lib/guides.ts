@@ -51,6 +51,14 @@ export const GUIDES: readonly Guide[] = [
   { id: "sore-muscles", title: "Sore muscles: what really helps", topic: "Recovery", summary: "Why it happens, what works, and when soreness is a warning sign.", file: "32-sore-muscles.pdf" },
   { id: "lower-body-stability", title: "Hips and knees: side-to-side strength", topic: "Training", summary: "Self-checks and exercises for steadier knees and stronger hips.", file: "33-lower-body-stability.pdf" },
   { id: "supplements-in-pregnancy", title: "Pregnancy and breastfeeding: supplements and caffeine", topic: "Women's health", summary: "What is recommended, what is fine, and what to avoid.", file: "34-supplements-in-pregnancy.pdf" },
+  { id: "building-muscle", title: "Building muscle: what the research says", topic: "Training", summary: "Hard sets, protein, recovery and realistic progress, for everyone.", file: "35-building-muscle.pdf" },
+  { id: "strength-training-beginners", title: "Strength training: your first 12 weeks", topic: "Training", summary: "Six movements and a simple 12-week plan for new lifters.", file: "36-strength-training-beginners.pdf" },
+  { id: "plant-based-athletes", title: "Plant-based eating for active people", topic: "Nutrition", summary: "Protein, B12, iron and more, with meal ideas and easy swaps.", file: "37-plant-based-athletes.pdf" },
+  { id: "menopause-and-training", title: "Menopause: training and feeling well", topic: "Women's health", summary: "Strength, bone, sleep, mood and questions for your doctor.", file: "38-menopause-and-training.pdf" },
+  { id: "mens-health", title: "Men's health: testosterone, mood, fatherhood", topic: "Recovery", summary: "What really affects testosterone, new-dad changes, and checks worth having.", file: "39-mens-health.pdf" },
+  { id: "alcohol-and-training", title: "Alcohol and your training", topic: "Recovery", summary: "Effects on recovery and sleep, hangovers, and smarter choices.", file: "40-alcohol-and-training.pdf" },
+  { id: "warm-up-and-injury-prevention", title: "Warm-up and injury prevention", topic: "Training", summary: "A 10-minute warm-up and what actually reduces injuries.", file: "41-warm-up-and-injury-prevention.pdf" },
+  { id: "training-as-you-get-older", title: "Training as you get older", topic: "Training", summary: "Strength, power and balance to stay steady and independent.", file: "42-training-as-you-get-older.pdf" },
 ];
 
 export function findGuide(id: string): Guide | undefined {
