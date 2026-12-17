@@ -67,6 +67,14 @@ export const GUIDES: readonly Guide[] = [
   { id: "cardio-and-strength-together", title: "Cardio and strength: doing both well", topic: "Training", summary: "What the research says about combining running, cycling and lifting.", file: "48-cardio-and-strength-together.pdf" },
   { id: "short-workouts-no-time", title: "Short workouts: when you have no time", topic: "Training", summary: "Effective 10 to 30 minute sessions, rest periods and busy-week plans.", file: "49-short-workouts-no-time.pdf" },
   { id: "pelvic-floor-and-training", title: "Pelvic floor health: leaks, heaviness and training", topic: "Women's health", summary: "Why symptoms happen, how to train the pelvic floor, and when to get help.", file: "50-pelvic-floor-and-training.pdf" },
+  { id: "creatine", title: "Creatine: what it does and who it's for", topic: "Nutrition", summary: "How to take it, who benefits, and the myths about kidneys, hair and water.", file: "51-creatine.pdf" },
+  { id: "caffeine-and-pre-workout", title: "Caffeine and pre-workout: how much helps, how much hurts", topic: "Nutrition", summary: "A useful dose, safe limits, sleep, and who should be careful.", file: "52-caffeine-and-pre-workout.pdf" },
+  { id: "hip-and-knee-pain-osteoarthritis", title: "Hip and knee pain: osteoarthritis and exercise", topic: "Recovery", summary: "Why exercise is first-line care, how much pain is okay, and when to get checked.", file: "53-hip-and-knee-pain-osteoarthritis.pdf" },
+  { id: "ankle-sprains", title: "Ankle sprains: getting back to training safely", topic: "Recovery", summary: "When to get an X-ray, early movement, a staged rehab plan and return checks.", file: "54-ankle-sprains.pdf" },
+  { id: "coming-back-after-a-break", title: "Coming back after a break: illness, holidays and life", topic: "Training", summary: "How much you really lose, the minimum to keep it, and how to restart.", file: "55-coming-back-after-a-break.pdf" },
+  { id: "sets-reps-effort-rest", title: "Sets, reps, effort and rest: how to choose", topic: "Training", summary: "Simple research-based rules for load, reps in reserve, weekly sets and rest.", file: "56-sets-reps-effort-rest.pdf" },
+  { id: "pcos-and-training", title: "PCOS: training, food and feeling well", topic: "Women's health", summary: "What PCOS is, how exercise helps, and what to ask your doctor.", file: "57-pcos-and-training.pdf" },
+  { id: "period-pain-and-endometriosis", title: "Period pain, heavy periods and endometriosis", topic: "Women's health", summary: "What is normal, training on hard days, iron, and when to get help.", file: "58-period-pain-and-endometriosis.pdf" },
 ];
 
 export function findGuide(id: string): Guide | undefined {
