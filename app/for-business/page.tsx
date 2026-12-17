@@ -20,8 +20,8 @@ const FEATURES: readonly BusinessFeature[] = [
     title: "Classes and booking",
     icon: "calendar",
     wide: true,
-    tags: ["Repeating series", "QR check-in"],
-    body: "Create classes and repeating series, set how many can come, and let members book in the app. Check people in with a QR code at the door or by hand.",
+    tags: ["Repeating series", "Check in your way"],
+    body: "Create classes and repeating series, set how many can come, and let members book in the app. Check people in however you like: members scan a QR code at the door, a live code on a screen, or you tick them in by hand.",
   },
   {
     title: "Know who is coming",
