@@ -29,7 +29,7 @@ describe("guides list", () => {
     expect(res.status).toBe(200);
     const { data } = await res.json();
     expect(data.locked).toBe(true);
-    expect(data.guides).toHaveLength(42);
+    expect(data.guides).toHaveLength(50);
     for (const g of data.guides) expect(g.path).toBeNull();
   });
 
@@ -40,7 +40,7 @@ describe("guides list", () => {
     expect(res.status).toBe(200);
     const { data } = await res.json();
     expect(data.locked).toBe(false);
-    expect(data.guides).toHaveLength(42);
+    expect(data.guides).toHaveLength(50);
     expect(data.guides[0]).toMatchObject({ id: "energy-balance" })
     expect(data.guides[0].path).toMatch(/^\/api\/guides\/energy-balance\?e=\d+&s=[0-9a-f]{64}$/)
     expect(data.guides[0].file).toBeUndefined();

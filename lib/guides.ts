@@ -59,6 +59,14 @@ export const GUIDES: readonly Guide[] = [
   { id: "alcohol-and-training", title: "Alcohol and your training", topic: "Recovery", summary: "Effects on recovery and sleep, hangovers, and smarter choices.", file: "40-alcohol-and-training.pdf" },
   { id: "warm-up-and-injury-prevention", title: "Warm-up and injury prevention", topic: "Training", summary: "A 10-minute warm-up and what actually reduces injuries.", file: "41-warm-up-and-injury-prevention.pdf" },
   { id: "training-as-you-get-older", title: "Training as you get older", topic: "Training", summary: "Strength, power and balance to stay steady and independent.", file: "42-training-as-you-get-older.pdf" },
+  { id: "low-back-pain", title: "Low back pain: what to do about it", topic: "Recovery", summary: "Why it happens, why scans mislead, and staying active to recover.", file: "43-low-back-pain.pdf" },
+  { id: "tendon-and-joint-pain-lifting", title: "Tendon, shoulder and elbow pain when you train", topic: "Recovery", summary: "Why rest backfires and how gradual loading helps tendons recover.", file: "44-tendon-and-joint-pain-lifting.pdf" },
+  { id: "weight-loss-medicines-and-muscle", title: "Weight-loss medicines and keeping your muscle", topic: "Nutrition", summary: "What GLP-1 medicines do, and how strength training and protein protect muscle.", file: "45-weight-loss-medicines-and-muscle.pdf" },
+  { id: "keeping-weight-off", title: "Keeping weight off: and measuring progress", topic: "Nutrition", summary: "Why weight returns, and better ways to track than the scale.", file: "46-keeping-weight-off.pdf" },
+  { id: "plateaus-and-overtraining", title: "Stalled progress: plateaus and overtraining", topic: "Training", summary: "What overtraining really is and a checklist to get moving again.", file: "47-plateaus-and-overtraining.pdf" },
+  { id: "cardio-and-strength-together", title: "Cardio and strength: doing both well", topic: "Training", summary: "What the research says about combining running, cycling and lifting.", file: "48-cardio-and-strength-together.pdf" },
+  { id: "short-workouts-no-time", title: "Short workouts: when you have no time", topic: "Training", summary: "Effective 10 to 30 minute sessions, rest periods and busy-week plans.", file: "49-short-workouts-no-time.pdf" },
+  { id: "pelvic-floor-and-training", title: "Pelvic floor health: leaks, heaviness and training", topic: "Women's health", summary: "Why symptoms happen, how to train the pelvic floor, and when to get help.", file: "50-pelvic-floor-and-training.pdf" },
 ];
 
 export function findGuide(id: string): Guide | undefined {
