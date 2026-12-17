@@ -43,6 +43,14 @@ export const GUIDES: readonly Guide[] = [
   { id: "conditioning", title: "Conditioning: build your engine", topic: "Training", summary: "The three energy systems, interval sessions and a simple weekly plan.", file: "24-conditioning.pdf" },
   { id: "bone-health", title: "Bone health: build it, keep it", topic: "Training", summary: "The best exercise for bone, calcium and vitamin D, and spotting stress fractures.", file: "25-bone-health.pdf" },
   { id: "contraception-and-training", title: "Contraception and your training", topic: "Women's health", summary: "The main types, what the research says, and questions for your doctor.", file: "26-contraception-and-training.pdf" },
+  { id: "heart-health", title: "Heart health: blood pressure and cholesterol", topic: "Recovery", summary: "Know your numbers, what exercise and food do, and when to get help.", file: "27-heart-health.pdf" },
+  { id: "blood-sugar", title: "Blood sugar and type 2 diabetes", topic: "Nutrition", summary: "How exercise and food keep blood sugar steady, and what to check.", file: "28-blood-sugar.pdf" },
+  { id: "fat-loss", title: "Fat loss: what actually works", topic: "Nutrition", summary: "Pace, protein, muscle, fasting and fad diets, and keeping it off.", file: "29-fat-loss.pdf" },
+  { id: "nutrition-myths", title: "Nutrition myths: what the evidence says", topic: "Nutrition", summary: "Protein, carbs, fat, breakfast, soy, eggs and detoxes, answered.", file: "30-nutrition-myths.pdf" },
+  { id: "strength-training-for-young-people", title: "Strength training for kids and teens", topic: "Training", summary: "Why it is safe, what a good programme looks like, and for parents.", file: "31-strength-training-for-young-people.pdf" },
+  { id: "sore-muscles", title: "Sore muscles: what really helps", topic: "Recovery", summary: "Why it happens, what works, and when soreness is a warning sign.", file: "32-sore-muscles.pdf" },
+  { id: "lower-body-stability", title: "Hips and knees: side-to-side strength", topic: "Training", summary: "Self-checks and exercises for steadier knees and stronger hips.", file: "33-lower-body-stability.pdf" },
+  { id: "supplements-in-pregnancy", title: "Pregnancy and breastfeeding: supplements and caffeine", topic: "Women's health", summary: "What is recommended, what is fine, and what to avoid.", file: "34-supplements-in-pregnancy.pdf" },
 ];
 
 export function findGuide(id: string): Guide | undefined {
