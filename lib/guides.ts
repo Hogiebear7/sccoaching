@@ -99,6 +99,14 @@ export const GUIDES: readonly Guide[] = [
   { id: "hiit-and-impact-training-midlife", title: "HIIT and impact training at midlife: are they worth it?", topic: "Training", summary: "What intervals and jumping do for fat, heart and bone, and how to start safely.", file: "80-hiit-and-impact-training-midlife.pdf" },
   { id: "finding-a-menopause-informed-provider", title: "Finding menopause help you can trust: who to see, and who to avoid", topic: "Women's health", summary: "Who can help, warning signs of unreliable advice, and how to prepare.", file: "81-finding-a-menopause-informed-provider.pdf" },
   { id: "menopause-and-sexual-health", title: "Menopause and sexual health: what changes, and what helps", topic: "Women's health", summary: "Dryness, pain and desire changes, and the treatments that work.", file: "82-menopause-and-sexual-health.pdf" },
+  { id: "testosterone-and-menopause", title: "Testosterone and menopause: what it does, and who it may help", topic: "Women's health", summary: "What the evidence says about testosterone therapy for women at midlife.", file: "83-testosterone-and-menopause.pdf" },
+  { id: "cortisol-stress-and-menopause", title: "Cortisol, stress and menopause: separating fact from fear", topic: "Mindset", summary: "What cortisol really does, why adrenal fatigue is a myth, and what helps.", file: "84-cortisol-stress-and-menopause.pdf" },
+  { id: "keto-and-low-carb-diets", title: "Keto and low-carb diets: what they do, and who should be careful", topic: "Nutrition", summary: "What ketosis is, what the evidence shows, and the downsides.", file: "85-keto-and-low-carb-diets.pdf" },
+  { id: "plant-protein-for-women", title: "Plant protein for women: getting enough, at any age", topic: "Nutrition", summary: "How much protein you need and the best plant sources to get it.", file: "86-plant-protein-for-women.pdf" },
+  { id: "cardio-for-health", title: "Cardio for health: how much, how hard, and what about Zone 2?", topic: "Training", summary: "Weekly targets, how to judge effort, and fitting cardio in.", file: "87-cardio-for-health.pdf" },
+  { id: "eating-well-while-travelling", title: "Eating well while travelling: protein and fuel on the move", topic: "Nutrition", summary: "Practical ideas for road trips, flights, trains, hotels and restaurants.", file: "88-eating-well-while-travelling.pdf" },
+  { id: "gut-health-at-midlife", title: "Gut health at midlife: bloating, constipation and what changes", topic: "Nutrition", summary: "Why digestion changes, what helps, and when to see a doctor.", file: "89-gut-health-at-midlife.pdf" },
+  { id: "hydration-at-midlife", title: "Hydration at midlife: thirst, electrolytes and the bladder balance", topic: "Nutrition", summary: "Why fluid balance changes and how to get it right without over-drinking.", file: "90-hydration-at-midlife.pdf" },
 ];
 
 export function findGuide(id: string): Guide | undefined {
