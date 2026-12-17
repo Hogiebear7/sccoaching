@@ -23,6 +23,7 @@ const TRAINING_NAV_ITEMS = [
   { label: "Overview", href: "/dashboard" },
   { label: "Workouts", href: "/dashboard/workouts" },
   { label: "Exercise Library", href: "/dashboard/exercise-library" },
+  { label: "Resources", href: "/dashboard/resources" },
   { label: "Recovery", href: "/dashboard/recovery" },
   { label: "Nutrition", href: "/dashboard/nutrition" },
 ];
