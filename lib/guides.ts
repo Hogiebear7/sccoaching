@@ -107,6 +107,14 @@ export const GUIDES: readonly Guide[] = [
   { id: "eating-well-while-travelling", title: "Eating well while travelling: protein and fuel on the move", topic: "Nutrition", summary: "Practical ideas for road trips, flights, trains, hotels and restaurants.", file: "88-eating-well-while-travelling.pdf" },
   { id: "gut-health-at-midlife", title: "Gut health at midlife: bloating, constipation and what changes", topic: "Nutrition", summary: "Why digestion changes, what helps, and when to see a doctor.", file: "89-gut-health-at-midlife.pdf" },
   { id: "hydration-at-midlife", title: "Hydration at midlife: thirst, electrolytes and the bladder balance", topic: "Nutrition", summary: "Why fluid balance changes and how to get it right without over-drinking.", file: "90-hydration-at-midlife.pdf" },
+  { id: "recovery-at-midlife", title: "Recovery at midlife: why it slows and how to keep training", topic: "Recovery", summary: "Why recovery changes, how to tell if you are recovering, and what helps.", file: "91-recovery-at-midlife.pdf" },
+  { id: "pelvic-floor-in-pregnancy", title: "Your pelvic floor in pregnancy: what to do, and what to watch", topic: "Women's health", summary: "Leaking and pressure in pregnancy, simple exercises, and when to get checked.", file: "92-pelvic-floor-in-pregnancy.pdf" },
+  { id: "pelvic-floor-after-birth", title: "Your pelvic floor after birth: healing, rebuilding and getting help", topic: "Women's health", summary: "What to expect, how to rebuild, and when to see a physio.", file: "93-pelvic-floor-after-birth.pdf" },
+  { id: "pelvic-floor-in-menopause", title: "Your pelvic floor in menopause: leaks, urgency, heaviness and what helps", topic: "Women's health", summary: "Why the pelvic floor changes at midlife and the treatments that work.", file: "94-pelvic-floor-in-menopause.pdf" },
+  { id: "eating-for-menopause", title: "Eating for menopause: a few high-impact habits", topic: "Nutrition", summary: "The simple food habits that make the biggest difference at midlife.", file: "95-eating-for-menopause.pdf" },
+  { id: "your-hormones-in-the-menopause-transition", title: "Your hormones in the menopause transition: what is actually changing", topic: "Women's health", summary: "Which hormones change, in what order, and what that means for you.", file: "96-your-hormones-in-the-menopause-transition.pdf" },
+  { id: "build-a-balanced-plate", title: "Build a balanced plate: portions without the maths", topic: "Nutrition", summary: "A simple hand-based way to build meals, with plant-based options.", file: "97-build-a-balanced-plate.pdf" },
+  { id: "menopause-or-ageing", title: "Menopause or ageing? Usually both", topic: "Women's health", summary: "Sorting weight, bone, joints, brain and flushes into what is hormones and what is age.", file: "98-menopause-or-ageing.pdf" },
 ];
 
 export function findGuide(id: string): Guide | undefined {
