@@ -83,6 +83,14 @@ export const GUIDES: readonly Guide[] = [
   { id: "hot-flushes-and-night-sweats", title: "Hot flushes and night sweats: what helps", topic: "Women's health", summary: "Why they happen, practical steps, relaxation methods and medical options.", file: "64-hot-flushes-and-night-sweats.pdf" },
   { id: "push-ups-and-pull-ups", title: "Your first push-up and pull-up: step-by-step progressions", topic: "Training", summary: "Clear progressions and weekly plans for both, with troubleshooting.", file: "65-push-ups-and-pull-ups.pdf" },
   { id: "exercising-when-sick", title: "Should you train when you're sick?", topic: "Recovery", summary: "A simple check for rest or movement, and a staged return, including after COVID.", file: "66-exercising-when-sick.pdf" },
+  { id: "midlife-weight-and-body-shape", title: "Midlife weight and body shape: what is really going on", topic: "Women's health", summary: "What changes at menopause and what does not, and what actually helps.", file: "67-midlife-weight-and-body-shape.pdf" },
+  { id: "menopause-hormone-therapy", title: "Menopause hormone therapy (HRT): what to know and what to ask", topic: "Women's health", summary: "Benefits, risks, forms, and how to prepare for the conversation with your doctor.", file: "68-menopause-hormone-therapy.pdf" },
+  { id: "sleep-in-menopause", title: "Sleep in menopause: why 3am happens, and what helps", topic: "Women's health", summary: "Why sleep breaks up in midlife, practical fixes, and when to get help.", file: "69-sleep-in-menopause.pdf" },
+  { id: "pregnancy-and-heavy-lifting", title: "Pregnancy and heavy lifting: what the research says", topic: "Women's health", summary: "How heavy is sensible, the adjustments to make, and the stop signs.", file: "70-pregnancy-and-heavy-lifting.pdf" },
+  { id: "c-section-recovery", title: "After a C-section: recovery and returning to exercise", topic: "Women's health", summary: "Wound care, lifting limits, a staged return to movement, and warning signs.", file: "71-c-section-recovery.pdf" },
+  { id: "breastfeeding-and-weight-loss", title: "Breastfeeding and weight loss: what to expect", topic: "Women's health", summary: "Why results vary, safe ways to lose weight, and protecting your milk supply.", file: "72-breastfeeding-and-weight-loss.pdf" },
+  { id: "thyroid-and-training", title: "Hashimoto's and underactive thyroid: training, food and feeling well", topic: "Recovery", summary: "Signs, diagnosis, why treatment is medical, and how to train and eat.", file: "73-thyroid-and-training.pdf" },
+  { id: "fuelling-female-athletes", title: "Fuelling female athletes: endurance, strength and power", topic: "Nutrition", summary: "Energy, carbohydrate, protein and fat ranges, and signs of under-fuelling.", file: "74-fuelling-female-athletes.pdf" },
 ];
 
 export function findGuide(id: string): Guide | undefined {
