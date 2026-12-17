@@ -26,7 +26,9 @@ describe("guides list", () => {
     expect(res.status).toBe(200);
     const { data } = await res.json();
     expect(data.guides).toHaveLength(8);
-    expect(data.guides[0]).toMatchObject({ id: "energy-balance", path: "/guides/01-energy-balance.pdf" });
+    expect(data.guides[0]).toMatchObject({ id: "energy-balance" })
+    expect(data.guides[0].path).toMatch(/^\/api\/guides\/energy-balance\?e=\d+&s=[0-9a-f]{64}$/)
+    expect(data.guides[0].file).toBeUndefined();
   });
 
   it("shows nothing to a member of another gym, because the guides carry the S&C brand", async () => {
@@ -36,9 +38,49 @@ describe("guides list", () => {
     expect((await res.json()).data.guides).toEqual([]);
   });
 
-  it("only lists PDFs that exist", async () => {
+  it("only lists PDFs that exist, and none of them sit in the public folder", async () => {
     const { GUIDES } = await import("@/lib/guides");
-    for (const g of GUIDES) expect(existsSync(path.join(process.cwd(), "public", g.path)), g.path).toBe(true);
+    for (const g of GUIDES) {
+      expect(existsSync(path.join(process.cwd(), "private-guides", g.file)), g.file).toBe(true);
+      expect(existsSync(path.join(process.cwd(), "public", "guides", g.file)), `${g.file} must not be public`).toBe(false);
+    }
     expect(new Set(GUIDES.map((g) => g.id)).size).toBe(GUIDES.length);
+  });
+});
+
+describe("guide files", () => {
+  const file = (id: string, qs = "", cookie?: string) => new NextRequest(`http://localhost/api/guides/${id}${qs}`, { headers: cookie ? { Cookie: cookie } : {} });
+  const ctx = (id: string) => ({ params: Promise.resolve({ id }) });
+
+  it("gives a plain 404 to anyone not signed in, and to a bad or expired link", async () => {
+    const { GET } = await import("@/app/api/guides/[id]/route");
+    expect((await GET(file("energy-balance"), ctx("energy-balance"))).status).toBe(404);
+    expect((await GET(file("energy-balance", "?e=9999999999999&s=" + "0".repeat(64)), ctx("energy-balance"))).status).toBe(404);
+    const { signedGuidePath } = await import("@/lib/guides");
+    const old = signedGuidePath("energy-balance", Date.now() - 60 * 60 * 1000);
+    expect((await GET(file("energy-balance", old.slice(old.indexOf("?"))), ctx("energy-balance"))).status).toBe(404);
+  });
+
+  it("serves the PDF to a primary-gym member, not to another gym's member", async () => {
+    const { GET } = await import("@/app/api/guides/[id]/route");
+    const ok = await GET(file("speed-training", "", fx.cookie(fx.memberA.id)), ctx("speed-training"));
+    expect(ok.status).toBe(200);
+    expect(ok.headers.get("content-type")).toBe("application/pdf");
+    expect(ok.headers.get("x-robots-tag")).toContain("noindex");
+    expect(Buffer.from(await ok.arrayBuffer()).subarray(0, 4).toString()).toBe("%PDF");
+    expect((await GET(file("speed-training", "", fx.cookie(fx.memberB.id)), ctx("speed-training"))).status).toBe(404);
+  });
+
+  it("serves the PDF to the app through a fresh signed link, but only for the guide it was made for", async () => {
+    const { GET } = await import("@/app/api/guides/[id]/route");
+    const { signedGuidePath } = await import("@/lib/guides");
+    const link = signedGuidePath("motivation");
+    expect((await GET(file("motivation", link.slice(link.indexOf("?"))), ctx("motivation"))).status).toBe(200);
+    expect((await GET(file("speed-training", link.slice(link.indexOf("?"))), ctx("speed-training"))).status).toBe(404);
+  });
+
+  it("404s for a guide that does not exist", async () => {
+    const { GET } = await import("@/app/api/guides/[id]/route");
+    expect((await GET(file("nope", "", fx.cookie(fx.memberA.id)), ctx("nope"))).status).toBe(404);
   });
 });

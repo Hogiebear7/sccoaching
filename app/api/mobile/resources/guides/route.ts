@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { GUIDES } from "@/lib/guides";
+import { GUIDES, signedGuidePath } from "@/lib/guides";
 import { verifyRequestSession } from "@/lib/mobile-auth";
 import { resourcesGate } from "@/lib/research-routes";
 import { requireTenantAccessForUserId } from "@/lib/tenant-request";
@@ -16,6 +16,7 @@ export async function GET(request: NextRequest) {
   const gate = resourcesGate(userId, "guides", 30);
   if ("refusal" in gate) return gate.refusal;
 
-  const guides = gate.user.gymId ? [] : GUIDES;
+  // Each guide comes with a link that works for 15 minutes; the PDFs themselves are not publicly reachable.
+  const guides = gate.user.gymId ? [] : GUIDES.map((g) => ({ id: g.id, title: g.title, topic: g.topic, summary: g.summary, path: signedGuidePath(g.id) }));
   return NextResponse.json({ success: true, data: { guides } });
 }
