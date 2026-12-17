@@ -141,6 +141,7 @@ describe("lib/member-access.ts feature list is fully accounted for", () => {
       "fullHistory",
       "cyclePhaseGuidance",
       "coachMessaging",
+      "guides", // a locked list (titles, no links) plus a plain 404 on the file; covered by resources-guides.test.ts
       "communityLeaderboards", // free for everyone since 2026-11-08; covered by community-leaderboard-free-friends.test.ts
       "communityGym", // gym-Membership-gated (the opposite way round to the digital rows above); covered by community-gym.test.ts
     ]);

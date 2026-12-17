@@ -42,6 +42,8 @@ export type MemberFeature =
   | "weeklyPlanner"
   // Plain-English AI summaries of research papers in the Resources area (App tier and up). Searching papers and reading their abstracts is free.
   | "paperSummaries"
+  // S&C's own guides in the Resources area (App tier and up, which a gym Membership includes; owner decision 2026-12-17). Paper search stays free.
+  | "guides"
   | "calorieTargets"
   | "fullHistory"
   | "cyclePhaseGuidance"
@@ -73,6 +75,7 @@ const FEATURE_REQUIRES: Record<MemberFeature, "free" | "digital" | "gymMembershi
   programmes: "digital",
   weeklyPlanner: "digital",
   paperSummaries: "digital",
+  guides: "digital",
   calorieTargets: "digital",
   fullHistory: "digital",
   cyclePhaseGuidance: "digital",

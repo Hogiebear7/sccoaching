@@ -16,7 +16,7 @@ interface Paper {
 
 const EXAMPLES = ["benefits of creatine", "protein intake and muscle growth", "sleep and recovery in athletes", "stretching and injury risk"];
 
-export function ResourcesView({ guides }: { guides: Guide[] }) {
+export function ResourcesView({ guides, locked }: { guides: Guide[]; locked: boolean }) {
   const [query, setQuery] = useState("");
   const [searched, setSearched] = useState<string | null>(null);
   const [papers, setPapers] = useState<Paper[]>([]);
@@ -48,17 +48,26 @@ export function ResourcesView({ guides }: { guides: Guide[] }) {
         <section aria-labelledby="guides-heading" className="space-y-4">
           <div>
             <h2 id="guides-heading" className="text-headline text-[30px] text-zinc-50">S&amp;C guides</h2>
-            <p className="mt-1 text-sm text-zinc-400">Open one to read it. For members only, so please do not share them.</p>
+            <p className="mt-1 text-sm text-zinc-400">{locked ? "Included with a gym membership or the App Subscription." : "Open one to read it. For members only, so please do not share them."}</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            {guides.map((g) => (
-              <a key={g.id} href={`/api/guides/${g.id}`} target="_blank" rel="noopener noreferrer" className="panel hover-lift block p-5">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">{g.topic}</p>
-                <p className="mt-1.5 text-lg font-semibold leading-snug text-zinc-50">{g.title}</p>
-                <p className="mt-1 text-sm text-zinc-400">{g.summary}</p>
-                <p className="mt-3 text-xs font-semibold text-zinc-300">Read the guide (PDF) &rarr;</p>
-              </a>
-            ))}
+            {guides.map((g) =>
+              locked ? (
+                <div key={g.id} className="panel block p-5 opacity-70" aria-label={`${g.title}. Locked.`}>
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">{g.topic}</p>
+                  <p className="mt-1.5 text-lg font-semibold leading-snug text-zinc-50">{g.title}</p>
+                  <p className="mt-1 text-sm text-zinc-400">{g.summary}</p>
+                  <p className="mt-3 text-xs font-semibold text-zinc-300">Not included in your current plan</p>
+                </div>
+              ) : (
+                <a key={g.id} href={`/api/guides/${g.id}`} target="_blank" rel="noopener noreferrer" className="panel hover-lift block p-5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">{g.topic}</p>
+                  <p className="mt-1.5 text-lg font-semibold leading-snug text-zinc-50">{g.title}</p>
+                  <p className="mt-1 text-sm text-zinc-400">{g.summary}</p>
+                  <p className="mt-3 text-xs font-semibold text-zinc-300">Read the guide (PDF) &rarr;</p>
+                </a>
+              ),
+            )}
           </div>
         </section>
       ) : null}
