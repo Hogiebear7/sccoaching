@@ -9,6 +9,9 @@ import { createFixture, type IapFixture } from "../helpers/iap-fixture";
 let fx: IapFixture;
 const req = (cookie?: string) => new NextRequest("http://localhost/api/mobile/resources/guides", { headers: cookie ? { Cookie: cookie } : {} });
 
+// memberA starts on the Free plan; this makes them a paid member (a staff grant of the App Subscription).
+const makePaid = async (userId: string) => (await import("@/lib/digital-entitlement")).grantStaffDigitalEntitlement({ userId, grantedByUserId: null });
+
 beforeEach(async () => {
   fx = await createFixture();
 });
@@ -20,18 +23,30 @@ describe("guides list", () => {
     expect((await GET(req())).status).toBe(401);
   });
 
-  it("shows every guide to a member of the primary gym", async () => {
+  it("shows a Free member the titles locked, with no links", async () => {
     const { GET } = await import("@/app/api/mobile/resources/guides/route");
     const res = await GET(req(fx.cookie(fx.memberA.id)));
     expect(res.status).toBe(200);
     const { data } = await res.json();
+    expect(data.locked).toBe(true);
+    expect(data.guides).toHaveLength(8);
+    for (const g of data.guides) expect(g.path).toBeNull();
+  });
+
+  it("shows every guide, with links, to a paid member of the primary gym", async () => {
+    await makePaid(fx.memberA.id);
+    const { GET } = await import("@/app/api/mobile/resources/guides/route");
+    const res = await GET(req(fx.cookie(fx.memberA.id)));
+    expect(res.status).toBe(200);
+    const { data } = await res.json();
+    expect(data.locked).toBe(false);
     expect(data.guides).toHaveLength(8);
     expect(data.guides[0]).toMatchObject({ id: "energy-balance" })
     expect(data.guides[0].path).toMatch(/^\/api\/guides\/energy-balance\?e=\d+&s=[0-9a-f]{64}$/)
     expect(data.guides[0].file).toBeUndefined();
   });
 
-  it("shows nothing to a member of another gym, because the guides carry the S&C brand", async () => {
+  it("shows nothing to a member of another gym (even a paid one), because the guides carry the S&C brand", async () => {
     const { GET } = await import("@/app/api/mobile/resources/guides/route");
     const res = await GET(req(fx.cookie(fx.memberB.id)));
     expect(res.status).toBe(200);
@@ -61,7 +76,13 @@ describe("guide files", () => {
     expect((await GET(file("energy-balance", old.slice(old.indexOf("?"))), ctx("energy-balance"))).status).toBe(404);
   });
 
-  it("serves the PDF to a primary-gym member, not to another gym's member", async () => {
+  it("does not serve the PDF to a Free member", async () => {
+    const { GET } = await import("@/app/api/guides/[id]/route");
+    expect((await GET(file("speed-training", "", fx.cookie(fx.memberA.id)), ctx("speed-training"))).status).toBe(404);
+  });
+
+  it("serves the PDF to a paid primary-gym member, not to another gym's member", async () => {
+    await makePaid(fx.memberA.id);
     const { GET } = await import("@/app/api/guides/[id]/route");
     const ok = await GET(file("speed-training", "", fx.cookie(fx.memberA.id)), ctx("speed-training"));
     expect(ok.status).toBe(200);
