@@ -10,7 +10,7 @@ import { getConfiguredSessionSecret } from "./app-config";
 export interface Guide {
   id: string;
   title: string;
-  topic: "Nutrition" | "Training" | "Recovery" | "Mindset";
+  topic: "Nutrition" | "Training" | "Recovery" | "Mindset" | "Women's health";
   summary: string;
   /** The file in private-guides. */
   file: string;
@@ -25,6 +25,16 @@ export const GUIDES: readonly Guide[] = [
   { id: "motivation", title: "Staying motivated, the practical way", topic: "Mindset", summary: "Choice, progress and belonging, and goals that help.", file: "06-motivation.pdf" },
   { id: "mobility-and-flexibility", title: "Mobility and flexibility", topic: "Recovery", summary: "Quick checks, what works, and how to warm up and cool down.", file: "07-mobility-and-flexibility.pdf" },
   { id: "eating-for-injury-recovery", title: "Eating well while you recover from injury", topic: "Nutrition", summary: "Protein, energy and nutrients that matter when you're injured.", file: "08-eating-for-injury-recovery.pdf" },
+  { id: "power-training", title: "Power training: strong and fast", topic: "Training", summary: "Jumps, throws and fast lifts, with a 6-week starter plan.", file: "09-power-training.pdf" },
+  { id: "eccentric-training", title: "Eccentric training: the lowering phase", topic: "Training", summary: "Tempo reps, Nordic curls and tendon-friendly loading, without the soreness.", file: "10-eccentric-training.pdf" },
+  { id: "female-physiology", title: "Female physiology and training", topic: "Women's health", summary: "Cycle, contraception, bone and life stages, and what the research says.", file: "11-female-physiology.pdf" },
+  { id: "low-energy-availability", title: "Low energy availability: fuelling enough", topic: "Women's health", summary: "Warning signs, why it matters for men and women, and what to do.", file: "12-low-energy-availability.pdf" },
+  { id: "hydration", title: "Hydration for training", topic: "Nutrition", summary: "How much to drink, finding your sweat rate, and when not to overdo it.", file: "13-hydration.pdf" },
+  { id: "micronutrients", title: "Vitamins and minerals for active people", topic: "Nutrition", summary: "Iron, vitamin D, calcium and more: food first, supplements second.", file: "14-micronutrients.pdf" },
+  { id: "sport-psychology", title: "Sport psychology: simple mental skills", topic: "Mindset", summary: "Breathing, goals, self-talk, imagery and a pre-performance routine.", file: "15-sport-psychology.pdf" },
+  { id: "acl-return-to-play", title: "ACL injury: returning to play", topic: "Recovery", summary: "Stages of rehab and the tests that show you are ready.", file: "16-acl-return-to-play.pdf" },
+  { id: "training-in-pregnancy", title: "Training in pregnancy", topic: "Women's health", summary: "What is safe, how hard, and what changes each trimester.", file: "17-training-in-pregnancy.pdf" },
+  { id: "return-to-exercise-after-birth", title: "Returning to exercise after birth", topic: "Women's health", summary: "A gentle 12-week return, pelvic floor, running and feeding.", file: "18-return-to-exercise-after-birth.pdf" },
 ];
 
 export function findGuide(id: string): Guide | undefined {
