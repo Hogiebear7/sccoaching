@@ -91,6 +91,14 @@ export const GUIDES: readonly Guide[] = [
   { id: "breastfeeding-and-weight-loss", title: "Breastfeeding and weight loss: what to expect", topic: "Women's health", summary: "Why results vary, safe ways to lose weight, and protecting your milk supply.", file: "72-breastfeeding-and-weight-loss.pdf" },
   { id: "thyroid-and-training", title: "Hashimoto's and underactive thyroid: training, food and feeling well", topic: "Recovery", summary: "Signs, diagnosis, why treatment is medical, and how to train and eat.", file: "73-thyroid-and-training.pdf" },
   { id: "fuelling-female-athletes", title: "Fuelling female athletes: endurance, strength and power", topic: "Nutrition", summary: "Energy, carbohydrate, protein and fat ranges, and signs of under-fuelling.", file: "74-fuelling-female-athletes.pdf" },
+  { id: "perimenopause", title: "Perimenopause: how to tell, and what helps", topic: "Women's health", summary: "What the transition is, how it is diagnosed, and where to start.", file: "75-perimenopause.pdf" },
+  { id: "menopause-and-brain-health", title: "Menopause and brain health: brain fog, memory and what helps", topic: "Women's health", summary: "Why thinking can feel foggy at midlife, and the habits that protect your brain.", file: "76-menopause-and-brain-health.pdf" },
+  { id: "diastasis-recti", title: "Diastasis recti: the tummy gap, explained", topic: "Women's health", summary: "What it is, why it is normal, and how to train around it.", file: "77-diastasis-recti.pdf" },
+  { id: "midlife-joint-pain", title: "Joint pain at midlife: why it happens and what to do", topic: "Recovery", summary: "Causes, what helps, and how to keep training with sore joints.", file: "78-midlife-joint-pain.pdf" },
+  { id: "midlife-mood-and-menopause", title: "Mood swings at midlife: when it is hormones, and when to get help", topic: "Mindset", summary: "Why mood swings in perimenopause, what helps, and when to get support.", file: "79-midlife-mood-and-menopause.pdf" },
+  { id: "hiit-and-impact-training-midlife", title: "HIIT and impact training at midlife: are they worth it?", topic: "Training", summary: "What intervals and jumping do for fat, heart and bone, and how to start safely.", file: "80-hiit-and-impact-training-midlife.pdf" },
+  { id: "finding-a-menopause-informed-provider", title: "Finding menopause help you can trust: who to see, and who to avoid", topic: "Women's health", summary: "Who can help, warning signs of unreliable advice, and how to prepare.", file: "81-finding-a-menopause-informed-provider.pdf" },
+  { id: "menopause-and-sexual-health", title: "Menopause and sexual health: what changes, and what helps", topic: "Women's health", summary: "Dryness, pain and desire changes, and the treatments that work.", file: "82-menopause-and-sexual-health.pdf" },
 ];
 
 export function findGuide(id: string): Guide | undefined {
