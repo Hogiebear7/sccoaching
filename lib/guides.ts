@@ -35,6 +35,14 @@ export const GUIDES: readonly Guide[] = [
   { id: "acl-return-to-play", title: "ACL injury: returning to play", topic: "Recovery", summary: "Stages of rehab and the tests that show you are ready.", file: "16-acl-return-to-play.pdf" },
   { id: "training-in-pregnancy", title: "Training in pregnancy", topic: "Women's health", summary: "What is safe, how hard, and what changes each trimester.", file: "17-training-in-pregnancy.pdf" },
   { id: "return-to-exercise-after-birth", title: "Returning to exercise after birth", topic: "Women's health", summary: "A gentle 12-week return, pelvic floor, running and feeding.", file: "18-return-to-exercise-after-birth.pdf" },
+  { id: "protein", title: "Protein: how much, when, which", topic: "Nutrition", summary: "Daily targets, spreading it out, and plant-based protein that works.", file: "19-protein.pdf" },
+  { id: "carbohydrates", title: "Carbohydrates: fuel for training", topic: "Nutrition", summary: "How much you need, and what to eat before, during and after.", file: "20-carbohydrates.pdf" },
+  { id: "supplements-what-works", title: "Supplements: what works, what doesn't", topic: "Nutrition", summary: "Creatine, caffeine and vitamin D, what to skip, and how to stay safe.", file: "21-supplements-what-works.pdf" },
+  { id: "sleep", title: "Sleep: your best recovery tool", topic: "Recovery", summary: "How much you need, what damages it, and habits that help.", file: "22-sleep.pdf" },
+  { id: "stress-and-anxiety", title: "Stress and anxiety: coping that works", topic: "Mindset", summary: "Quick tools, lasting habits, and when to ask for help.", file: "23-stress-and-anxiety.pdf" },
+  { id: "conditioning", title: "Conditioning: build your engine", topic: "Training", summary: "The three energy systems, interval sessions and a simple weekly plan.", file: "24-conditioning.pdf" },
+  { id: "bone-health", title: "Bone health: build it, keep it", topic: "Training", summary: "The best exercise for bone, calcium and vitamin D, and spotting stress fractures.", file: "25-bone-health.pdf" },
+  { id: "contraception-and-training", title: "Contraception and your training", topic: "Women's health", summary: "The main types, what the research says, and questions for your doctor.", file: "26-contraception-and-training.pdf" },
 ];
 
 export function findGuide(id: string): Guide | undefined {
