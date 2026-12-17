@@ -14,12 +14,12 @@ export default async function DashboardResourcesPage() {
   const cookieStore = await cookies();
   const userId = verifySession(cookieStore.get("session")?.value)?.userId ?? null;
   const user = userId ? findUserById(userId) : undefined;
-  const guides = user && !user.gymId ? GUIDES : [];
+  const guides = user && !user.gymId ? GUIDES.map((g) => ({ id: g.id, title: g.title, topic: g.topic, summary: g.summary })) : [];
 
   return (
     <div className="space-y-10">
       <ScreenHeader section="Training" title="Resources" subtitle="Short guides from our coaches, and a search of real research on training, nutrition and recovery." />
-      <ResourcesView guides={[...guides]} />
+      <ResourcesView guides={guides} />
     </div>
   );
 }

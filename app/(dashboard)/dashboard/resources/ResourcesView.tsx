@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import type { Guide } from "@/lib/guides";
+type Guide = { id: string; title: string; topic: string; summary: string };
 
 interface Paper {
   id: string;
@@ -48,11 +48,11 @@ export function ResourcesView({ guides }: { guides: Guide[] }) {
         <section aria-labelledby="guides-heading" className="space-y-4">
           <div>
             <h2 id="guides-heading" className="text-headline text-[30px] text-zinc-50">S&amp;C guides</h2>
-            <p className="mt-1 text-sm text-zinc-400">Open one to read it, or save it to keep.</p>
+            <p className="mt-1 text-sm text-zinc-400">Open one to read it. For members only, so please do not share them.</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {guides.map((g) => (
-              <a key={g.id} href={g.path} target="_blank" rel="noopener noreferrer" className="panel hover-lift block p-5">
+              <a key={g.id} href={`/api/guides/${g.id}`} target="_blank" rel="noopener noreferrer" className="panel hover-lift block p-5">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">{g.topic}</p>
                 <p className="mt-1.5 text-lg font-semibold leading-snug text-zinc-50">{g.title}</p>
                 <p className="mt-1 text-sm text-zinc-400">{g.summary}</p>
