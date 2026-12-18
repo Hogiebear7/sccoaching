@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { GUIDES, signedGuidePath } from "@/lib/guides";
+import { GUIDES, guideGroup, signedGuidePath } from "@/lib/guides";
 import { hasAccess } from "@/lib/member-access";
 import { resolveMemberAccessForUser } from "@/lib/membership-entitlement";
 import { verifyRequestSession } from "@/lib/mobile-auth";
@@ -21,6 +21,6 @@ export async function GET(request: NextRequest) {
   if (gate.user.gymId) return NextResponse.json({ success: true, data: { guides: [], locked: false } });
   // Each guide of a paid member comes with a link that works for 15 minutes; the PDFs themselves are not publicly reachable.
   const locked = !hasAccess(resolveMemberAccessForUser(gate.user.id), "guides");
-  const guides = GUIDES.map((g) => ({ id: g.id, title: g.title, topic: g.topic, summary: g.summary, path: locked ? null : signedGuidePath(g.id) }));
+  const guides = GUIDES.map((g) => ({ id: g.id, title: g.title, topic: g.topic, ...guideGroup(g), summary: g.summary, path: locked ? null : signedGuidePath(g.id) }));
   return NextResponse.json({ success: true, data: { guides, locked } });
 }

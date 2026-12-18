@@ -169,6 +169,48 @@ export const GUIDES: readonly Guide[] = [
   { id: "when-to-refer-red-flags-for-coaches", title: "Red flags and when to refer: a guide for coaches and trainers", topic: "Recovery", summary: "Warning signs, emergencies and how to refer.", file: "150-when-to-refer-red-flags-for-coaches.pdf" },
 ];
 
+/** The sub-categories inside each topic, in the order the app shows them. Every guide must be listed once (the test checks it), so a new guide cannot be added without a place. */
+export const GUIDE_GROUPS: Record<Guide["topic"], readonly { name: string; ids: readonly string[] }[]> = {
+  "Training": [
+    { name: "Getting started", ids: ["beginner-12-week-programme", "home-workouts-with-minimal-equipment", "upper-lower-four-day-programme", "strength-training-beginners", "squat-hinge-deadlift-basics", "push-ups-and-pull-ups", "short-workouts-no-time", "coming-back-after-a-break"] },
+    { name: "Strength and muscle", ids: ["building-muscle", "sets-reps-effort-rest", "periodisation", "plateaus-and-overtraining", "eccentric-training", "core-training-and-abs", "lower-body-stability", "warm-up-and-injury-prevention"] },
+    { name: "Speed and power", ids: ["speed-training", "power-training", "velocity-based-training"] },
+    { name: "Cardio and running", ids: ["starting-to-run", "from-5k-to-10k", "cardio-for-health", "cardio-and-strength-together", "conditioning", "daily-steps-and-walking", "hiit-and-impact-training-midlife", "training-in-the-heat"] },
+    { name: "Age and health", ids: ["strength-training-for-young-people", "training-as-you-get-older", "bone-health", "balance-and-preventing-falls", "grip-strength-and-healthy-ageing", "training-with-asthma", "training-with-high-blood-pressure"] },
+  ],
+  "Nutrition": [
+    { name: "The basics", ids: ["build-a-balanced-plate", "energy-balance", "protein", "carbohydrates", "nutrient-timing", "micronutrients", "fibre-and-gut-health", "hydration", "nutrition-myths", "reading-food-labels", "sugar-and-sweeteners", "salt-and-blood-pressure", "blood-sugar"] },
+    { name: "Weight and body composition", ids: ["fat-loss", "keeping-weight-off", "tracking-calories-and-macros", "intermittent-fasting", "keto-and-low-carb-diets", "weight-loss-medicines-and-muscle", "eating-to-gain-weight"] },
+    { name: "Performance and supplements", ids: ["supplements-what-works", "creatine", "caffeine-and-pre-workout", "protein-powders-and-bars", "collagen-and-joint-supplements", "omega-3-fish-oil-and-algae", "vitamin-d-sun-and-food", "eating-for-strength-and-power", "fuelling-female-athletes", "eating-for-injury-recovery"] },
+    { name: "Plant-based", ids: ["plant-based-athletes", "plant-protein-for-women", "vegan-nutrition-nutrients-to-watch"] },
+    { name: "Everyday eating", ids: ["meal-prep-and-batch-cooking", "eating-out-and-takeaways", "eating-well-while-travelling"] },
+    { name: "Midlife", ids: ["eating-for-menopause", "gut-health-at-midlife", "hydration-at-midlife"] },
+  ],
+  "Recovery": [
+    { name: "Aches and injuries", ids: ["low-back-pain", "neck-and-shoulder-tension", "shoulder-pain-and-overhead-lifting", "elbow-and-wrist-pain", "outer-hip-pain", "hip-and-knee-pain-osteoarthritis", "knee-pain-and-squatting", "midlife-joint-pain", "tendon-and-joint-pain-lifting", "ankle-sprains", "heel-and-foot-pain", "acl-return-to-play", "when-to-refer-red-flags-for-coaches"] },
+    { name: "Sleep and recovery", ids: ["sleep", "training-on-little-sleep", "shift-work-and-training", "sore-muscles", "muscle-cramps", "mobility-and-flexibility", "foam-rolling-and-self-massage", "recovery-tools", "sauna-and-cold-exposure", "recovery-at-midlife"] },
+    { name: "Health and illness", ids: ["heart-health", "thyroid-and-training", "mens-health", "exercising-when-sick", "alcohol-and-training"] },
+  ],
+  "Mindset": [
+    { name: "Motivation and habits", ids: ["motivation", "building-habits-that-stick", "goal-setting-that-works", "tracking-progress-beyond-the-scale", "sport-psychology", "the-mental-side-of-injury"] },
+    { name: "Mood and stress", ids: ["stress-and-anxiety", "exercise-and-low-mood", "breathing-exercises-for-calm", "cortisol-stress-and-menopause", "midlife-mood-and-menopause"] },
+    { name: "Food and confidence", ids: ["food-body-image-and-training", "cravings-and-emotional-eating", "gym-anxiety-and-getting-started"] },
+  ],
+  "Women's health": [
+    { name: "Cycle and hormones", ids: ["female-physiology", "cycle-syncing", "contraception-and-training", "period-pain-and-endometriosis", "heavy-periods-and-iron", "pcos-and-training", "fertility-and-training", "low-energy-availability"] },
+    { name: "Pregnancy", ids: ["training-in-pregnancy", "pregnancy-and-heavy-lifting", "supplements-in-pregnancy", "pelvic-floor-in-pregnancy"] },
+    { name: "After birth", ids: ["return-to-exercise-after-birth", "returning-to-running-after-birth", "c-section-recovery", "pelvic-floor-after-birth", "diastasis-recti", "breastfeeding-and-weight-loss"] },
+    { name: "Menopause", ids: ["perimenopause", "menopause-or-ageing", "your-hormones-in-the-menopause-transition", "menopause-and-training", "menopause-strength-programme", "hot-flushes-and-night-sweats", "sleep-in-menopause", "midlife-weight-and-body-shape", "menopause-hormone-therapy", "testosterone-and-menopause", "menopause-and-brain-health", "menopause-and-sexual-health", "pelvic-floor-in-menopause", "finding-a-menopause-informed-provider"] },
+    { name: "Pelvic floor and breast health", ids: ["pelvic-floor-and-training", "prolapse-and-training", "sports-bras-and-breast-health"] },
+  ],
+};
+
+export function guideGroup(guide: Pick<Guide, "id" | "topic">): { group: string; groupOrder: number } {
+  const groups = GUIDE_GROUPS[guide.topic];
+  const i = groups.findIndex((g) => g.ids.includes(guide.id));
+  return i === -1 ? { group: "More", groupOrder: groups.length } : { group: groups[i].name, groupOrder: i };
+}
+
 export function findGuide(id: string): Guide | undefined {
   return GUIDES.find((g) => g.id === id);
 }
