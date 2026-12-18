@@ -105,3 +105,11 @@ describe("guide files", () => {
     expect((await GET(file("nope", "", fx.cookie(fx.memberA.id)), ctx("nope"))).status).toBe(404);
   });
 });
+
+describe("guide sub-categories", () => {
+  it("places every guide in exactly one group of its own topic", async () => {
+    const { GUIDES, GUIDE_GROUPS } = await import("@/lib/guides");
+    const listed = Object.entries(GUIDE_GROUPS).flatMap(([topic, groups]) => groups.flatMap((g) => g.ids.map((id) => `${topic}/${id}`)));
+    expect([...listed].sort()).toEqual(GUIDES.map((g) => `${g.topic}/${g.id}`).sort());
+  });
+});
