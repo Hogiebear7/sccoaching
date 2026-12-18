@@ -131,6 +131,14 @@ export const GUIDES: readonly Guide[] = [
   { id: "meal-prep-and-batch-cooking", title: "Meal prep and batch cooking: eat well with less effort", topic: "Nutrition", summary: "Planning, batch cooking and safe storage, with vegan options.", file: "112-meal-prep-and-batch-cooking.pdf" },
   { id: "training-in-the-heat", title: "Training in the heat: stay safe, stay performing", topic: "Training", summary: "How to adapt, hydrate, and spot heat illness.", file: "113-training-in-the-heat.pdf" },
   { id: "sauna-and-cold-exposure", title: "Sauna and cold exposure: what the evidence says", topic: "Recovery", summary: "Likely benefits, the muscle-growth catch, and who should avoid them.", file: "114-sauna-and-cold-exposure.pdf" },
+  { id: "outer-hip-pain", title: "Outer hip pain: gluteal tendon pain and how to train through it", topic: "Recovery", summary: "Why the outside of the hip hurts, what to avoid, and how to load it back.", file: "115-outer-hip-pain.pdf" },
+  { id: "balance-and-preventing-falls", title: "Balance and preventing falls: train it like any other skill", topic: "Training", summary: "Balance progressions, strength work and ways to lower fall risk.", file: "116-balance-and-preventing-falls.pdf" },
+  { id: "daily-steps-and-walking", title: "Daily steps and walking: how much is enough?", topic: "Training", summary: "What the research says about steps, pace and sitting less.", file: "117-daily-steps-and-walking.pdf" },
+  { id: "breathing-exercises-for-calm", title: "Breathing exercises for calm: simple tools that work", topic: "Mindset", summary: "Five easy techniques for stress, sleep and recovery.", file: "118-breathing-exercises-for-calm.pdf" },
+  { id: "vitamin-d-sun-and-food", title: "Vitamin D: sun, food and supplements", topic: "Nutrition", summary: "Who runs low, how much to take and what the research says.", file: "119-vitamin-d-sun-and-food.pdf" },
+  { id: "omega-3-fish-oil-and-algae", title: "Omega-3, fish oil and algae: food first, then supplements?", topic: "Nutrition", summary: "What omega-3 does, and plant-based options for vegans.", file: "120-omega-3-fish-oil-and-algae.pdf" },
+  { id: "sugar-and-sweeteners", title: "Sugar and sweeteners: what to know without the panic", topic: "Nutrition", summary: "How much sugar matters, what sweeteners do, and easy ways to cut back.", file: "121-sugar-and-sweeteners.pdf" },
+  { id: "cravings-and-emotional-eating", title: "Cravings and emotional eating: understand them, do not fight them", topic: "Mindset", summary: "Why cravings happen, practical steps, and where to get help.", file: "122-cravings-and-emotional-eating.pdf" },
 ];
 
 export function findGuide(id: string): Guide | undefined {
