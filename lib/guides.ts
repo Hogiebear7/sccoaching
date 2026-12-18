@@ -139,6 +139,14 @@ export const GUIDES: readonly Guide[] = [
   { id: "omega-3-fish-oil-and-algae", title: "Omega-3, fish oil and algae: food first, then supplements?", topic: "Nutrition", summary: "What omega-3 does, and plant-based options for vegans.", file: "120-omega-3-fish-oil-and-algae.pdf" },
   { id: "sugar-and-sweeteners", title: "Sugar and sweeteners: what to know without the panic", topic: "Nutrition", summary: "How much sugar matters, what sweeteners do, and easy ways to cut back.", file: "121-sugar-and-sweeteners.pdf" },
   { id: "cravings-and-emotional-eating", title: "Cravings and emotional eating: understand them, do not fight them", topic: "Mindset", summary: "Why cravings happen, practical steps, and where to get help.", file: "122-cravings-and-emotional-eating.pdf" },
+  { id: "grip-strength-and-healthy-ageing", title: "Grip strength and healthy ageing: why a strong hand matters", topic: "Training", summary: "What grip strength tells us and how to build it.", file: "123-grip-strength-and-healthy-ageing.pdf" },
+  { id: "core-training-and-abs", title: "Core training and abs: what works, and what is a myth", topic: "Training", summary: "Why you cannot spot-reduce belly fat, and how to train the core well.", file: "124-core-training-and-abs.pdf" },
+  { id: "muscle-cramps", title: "Muscle cramps: causes, relief and prevention", topic: "Recovery", summary: "What really causes cramps, how to ease them and when to get checked.", file: "125-muscle-cramps.pdf" },
+  { id: "tracking-progress-beyond-the-scale", title: "Tracking progress beyond the scale: what to measure and why", topic: "Mindset", summary: "Better ways to track progress than weight alone.", file: "126-tracking-progress-beyond-the-scale.pdf" },
+  { id: "tracking-calories-and-macros", title: "Tracking calories and macros: a tool, not a rule", topic: "Nutrition", summary: "When food tracking helps, how accurate it is, and who should avoid it.", file: "127-tracking-calories-and-macros.pdf" },
+  { id: "eating-out-and-takeaways", title: "Eating out and takeaways: enjoy it and stay on track", topic: "Nutrition", summary: "Simple ordering habits and takeaway swaps without guilt.", file: "128-eating-out-and-takeaways.pdf" },
+  { id: "training-on-little-sleep", title: "Training on little sleep: new parents, night shifts and rough weeks", topic: "Recovery", summary: "How to decide whether to train, and how to adjust.", file: "129-training-on-little-sleep.pdf" },
+  { id: "exercise-and-low-mood", title: "Exercise and low mood: what it can do, and what it cannot", topic: "Mindset", summary: "What the research shows, how to start with low energy, and where to get help.", file: "130-exercise-and-low-mood.pdf" },
 ];
 
 export function findGuide(id: string): Guide | undefined {
