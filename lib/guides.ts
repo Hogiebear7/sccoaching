@@ -123,6 +123,14 @@ export const GUIDES: readonly Guide[] = [
   { id: "shift-work-and-training", title: "Shift work and training: sleep, food and energy on odd hours", topic: "Recovery", summary: "Practical sleep, food and training tips for nights and rotating shifts.", file: "104-shift-work-and-training.pdf" },
   { id: "food-body-image-and-training", title: "Food, body image and training: when it stops being healthy", topic: "Mindset", summary: "Warning signs, a simple self-check, and where to find support.", file: "105-food-body-image-and-training.pdf" },
   { id: "starting-to-run", title: "Starting to run: build the habit without getting hurt", topic: "Training", summary: "A 12-week run-walk plan, gear, strength work and avoiding injury.", file: "106-starting-to-run.pdf" },
+  { id: "knee-pain-and-squatting", title: "Knee pain and squatting: patellofemoral pain and how to keep training", topic: "Recovery", summary: "Pain around the kneecap, the exercises that help, and how to adjust squats.", file: "107-knee-pain-and-squatting.pdf" },
+  { id: "elbow-and-wrist-pain", title: "Elbow and wrist pain: tennis elbow, gripping and lifting", topic: "Recovery", summary: "Tendon overload at the elbow and wrist, and how to load it back.", file: "108-elbow-and-wrist-pain.pdf" },
+  { id: "squat-hinge-deadlift-basics", title: "Squat, hinge and deadlift basics: move well, lift safely", topic: "Training", summary: "How to start these lifts, the myths to ignore, and how to progress.", file: "109-squat-hinge-deadlift-basics.pdf" },
+  { id: "building-habits-that-stick", title: "Building habits that stick: consistency without perfection", topic: "Mindset", summary: "How habits form and simple ways to keep them going.", file: "110-building-habits-that-stick.pdf" },
+  { id: "reading-food-labels", title: "Reading food labels: a quick guide for the supermarket", topic: "Nutrition", summary: "What to check on a label, and which claims to be wary of.", file: "111-reading-food-labels.pdf" },
+  { id: "meal-prep-and-batch-cooking", title: "Meal prep and batch cooking: eat well with less effort", topic: "Nutrition", summary: "Planning, batch cooking and safe storage, with vegan options.", file: "112-meal-prep-and-batch-cooking.pdf" },
+  { id: "training-in-the-heat", title: "Training in the heat: stay safe, stay performing", topic: "Training", summary: "How to adapt, hydrate, and spot heat illness.", file: "113-training-in-the-heat.pdf" },
+  { id: "sauna-and-cold-exposure", title: "Sauna and cold exposure: what the evidence says", topic: "Recovery", summary: "Likely benefits, the muscle-growth catch, and who should avoid them.", file: "114-sauna-and-cold-exposure.pdf" },
 ];
 
 export function findGuide(id: string): Guide | undefined {
