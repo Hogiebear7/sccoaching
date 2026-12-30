@@ -365,6 +365,8 @@ export const ROUTE_SCOPE_MANIFEST: readonly RouteScopeEntry[] = [
   { route: "staff/gyms/billing", scope: "platform", capabilities: ["gyms.moderate"] },
   { route: "staff/campaigns", scope: "platform", capabilities: ["gyms.moderate"], note: "Homepage campaign wording and dates for the S&C site. Platform operator only; changes no price or package." },
   { route: "staff/campaigns/delete", scope: "platform", capabilities: ["gyms.moderate"], note: "Removes a homepage campaign." },
+  { route: "staff/planner", scope: "platform", capabilities: ["gyms.moderate"], note: "S&C's own social planner: adds or changes a post or key date. A notebook only; posts nothing anywhere." },
+  { route: "staff/planner/delete", scope: "platform", capabilities: ["gyms.moderate"], note: "Removes a planner item." },
   { route: "staff/integrations/api-keys", scope: "own-tenant", capabilities: ["gym.manageBranding"], evidence: ["gymRecordForUser"], note: "Lists and makes the asking gym's API keys; the gym comes from the account, never the request. The key is shown once.", lockoutEnforced: true },
   { route: "staff/integrations/api-keys/[id]", scope: "own-tenant", capabilities: ["gym.manageBranding"], evidence: ["gymRecordForUser"], note: "Revokes one of the asking gym's own API keys.", lockoutEnforced: true },
   { route: "v1/classes", scope: "public", note: "Authorised by a gym API key (lib/gym-api-keys.ts); the gym is the key's own. Lists that gym's upcoming classes." },

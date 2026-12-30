@@ -141,6 +141,7 @@ export const COLLECTION_SCOPE = {
   emailSettings: platform("Singleton transactional-email toggles."),
   financeSettings: platform("Singleton platform finance settings."),
   campaigns: platform("Homepage campaign wording and dates for the S&C site."),
+  socialPlanner: platform("The platform operator's social planner: post ideas and key dates for S&C's own accounts."),
   readinessAlertSettings: platform("Singleton readiness-alert settings."),
   bugReports: user("userId", "Staff triage is same-gym only."),
   recipes: user(),
