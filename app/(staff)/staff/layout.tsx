@@ -86,6 +86,7 @@ const navSections: StaffNavSection[] = [
       // and the page itself re-checks the same capability on the server.
       { label: "Tenants",               href: "/staff/tenants",   capability: NAV_CAPABILITY["/staff/tenants"], icon: "finances", hint: "Every gym's payments, access and limits", platformOnly: true },
       { label: "Campaigns",             href: "/staff/campaigns", capability: NAV_CAPABILITY["/staff/campaigns"], icon: "reports", hint: "Christmas, New Year, Easter: what the homepage says and when", platformOnly: true },
+      { label: "Planner",               href: "/staff/planner",   capability: NAV_CAPABILITY["/staff/planner"], icon: "reports", hint: "Social posts and key dates through the year", platformOnly: true },
     ],
   },
   {

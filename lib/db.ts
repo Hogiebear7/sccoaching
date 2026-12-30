@@ -2480,6 +2480,28 @@ export interface CampaignRecord {
   updatedAt: string;
 }
 
+// One entry in the platform operator's social planner (Staff > Planner, lib/social-planner.ts): either a post idea/draft on a date, or a key date such as a bank holiday
+// or the end of an offer. The list is optional: absent means it was never edited, and the built-in starting list applies.
+export interface PlannerItemRecord {
+  id: string;
+  kind: "post" | "date";
+  title: string;
+  /** Dublin date, YYYY-MM-DD. */
+  date: string;
+  /** "HH:MM" or "" when no time is set. */
+  time: string;
+  /** Posts only. */
+  format: "reel" | "carousel" | "single" | "story";
+  /** Posts only. */
+  status: "idea" | "drafted" | "approved" | "scheduled" | "posted";
+  /** Key dates only. */
+  category: "holiday" | "offer" | "awareness" | "gym" | "business";
+  caption: string;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 // Staff-configured settings for the Finances workspace (singleton).
 //  - taxRatePercent: a manually-entered estimate rate. Still not a filing
 //    figure — this app doesn't know the business's real tax treatment — but
@@ -2636,6 +2658,7 @@ interface Database {
   // TRIAL-ONLY — see BugReportRecord above and docs/bug-reports.md.
   bugReports: BugReportRecord[];
   campaigns?: CampaignRecord[];
+  socialPlanner?: PlannerItemRecord[];
   recipes: RecipeRecord[];
   shoppingListItems: ShoppingListItemRecord[];
   dishes: DishRecord[];
@@ -3027,6 +3050,7 @@ function normalizeDatabase(raw: string | null): Database {
     readinessAlertSettings: { ...DEFAULT_READINESS_ALERT_SETTINGS, ...(parsed.readinessAlertSettings ?? {}) },
     bugReports: parsed.bugReports ?? [],
     campaigns: parsed.campaigns,
+    socialPlanner: parsed.socialPlanner,
     recipes: parsed.recipes ?? [],
     shoppingListItems: parsed.shoppingListItems ?? [],
     dishes: parsed.dishes ?? [],
@@ -6321,6 +6345,20 @@ export function updateCampaigns(seed: CampaignRecord[], change: (current: Campai
   db.campaigns = change(db.campaigns ?? seed);
   writeDb(db);
   return db.campaigns;
+}
+
+// ── Social planner (lib/social-planner.ts) ────────────────────────────
+/** The stored planner items, or undefined when they have never been edited. */
+export function findStoredPlanner(): PlannerItemRecord[] | undefined {
+  return readDbShared().socialPlanner;
+}
+
+/** Read-modify-write on the planner list. `change` receives the list as it is now (or the starting list to begin from) and returns the new one. */
+export function updatePlanner(seed: PlannerItemRecord[], change: (current: PlannerItemRecord[]) => PlannerItemRecord[]): PlannerItemRecord[] {
+  const db = readDb();
+  db.socialPlanner = change(db.socialPlanner ?? seed);
+  writeDb(db);
+  return db.socialPlanner;
 }
 
 // ── TRIAL-ONLY: bug reports — see docs/bug-reports.md ──────────────────
