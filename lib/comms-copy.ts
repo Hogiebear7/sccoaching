@@ -404,7 +404,7 @@ export function firstMonthEmail(stepId: string, c: NewYearContext): BuiltEmail |
         [
           { p: hi(c.name) },
           { p: "You are a week in. How are you finding it? Is there anything about the sessions, the times or the app that I can make easier?" },
-          { p: "A tip: most people get the most out of the month by coming three or four times a week. Pick the days you know you can keep, and put them in your diary like appointments. Reply to this email or message me in the app. Both come straight to me." },
+          { p: "A tip: two to three sessions a week, week after week, is what builds lasting results. Pick the days you know you can keep, and put them in your diary like appointments. Reply to this email or message me in the app. Both come straight to me." },
           { p: SIGN_OFF_CONOR },
         ],
         footer
@@ -427,7 +427,7 @@ export function firstMonthEmail(stepId: string, c: NewYearContext): BuiltEmail |
         [
           { p: hi(c.name) },
           { p: `Your month ends on ${c.endDate}. You have been to ${sessions(c.used)} so far, and there is still time to fit more in.` },
-          { p: "If you want to keep going after that, semi-private memberships start from €160 a month and carry on from where this finishes. You can see them here and choose what suits you." },
+          { p: "If you want to keep what you have built, semi-private memberships start from €160 a month and carry on from where this finishes. Two to three sessions a week is what builds lasting results, and there is a plan to match. You can see them here and choose what suits you." },
           options,
           { p: "If you have any questions about which one fits, reply and ask me." },
           { p: SIGN_OFF_CONOR },
