@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
   mockFindBookingsByClassId,
@@ -84,6 +84,15 @@ function activeSubscription(overrides: Partial<Record<string, unknown>> = {}) {
     ...overrides,
   };
 }
+
+// These tests use a class on 2026-12-25. Pin "now" so they do not start failing once that date has passed.
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-01T12:00:00.000Z"));
+});
+afterAll(() => {
+  vi.useRealTimers();
+});
 
 describe("buildMemberOperationalSummaries", () => {
   beforeEach(() => {

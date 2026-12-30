@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { classStartMs, currentHourInGymTimeZone, gymLocalDateString } from "@/lib/class-time";
 
@@ -109,6 +109,15 @@ function waitlistEntry(userId: string, minutesAgo: number) {
     createdAt: new Date(Date.now() - minutesAgo * 60000).toISOString(),
   };
 }
+
+// These tests use a class on 2026-12-25. Pin "now" so they do not start failing once that date has passed.
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-01T12:00:00.000Z"));
+});
+afterAll(() => {
+  vi.useRealTimers();
+});
 
 describe("getCancellationCutoffHours / isCancellationEarly", () => {
   const originalEnv = process.env.CANCELLATION_CUTOFF_HOURS;
