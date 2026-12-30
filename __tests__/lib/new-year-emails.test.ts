@@ -85,12 +85,12 @@ describe("New Year email wording", () => {
 });
 
 describe("New Year homepage banner dates", () => {
-  it("shows from 28 Dec to 31 Jan (Dublin), both days included, and not before or after", async () => {
+  it("shows from 28 Dec to 28 Feb (Dublin), both days included, and not before or after", async () => {
     const { newYearOfferOn } = await import("@/components/marketing/NewYearBand");
     expect(newYearOfferOn(new Date("2026-12-27T23:59:00Z"))).toBe(false);
     expect(newYearOfferOn(new Date("2026-12-28T00:00:00Z"))).toBe(true);
-    expect(newYearOfferOn(new Date("2027-01-31T23:59:00Z"))).toBe(true);
-    expect(newYearOfferOn(new Date("2027-02-01T00:00:00Z"))).toBe(false);
+    expect(newYearOfferOn(new Date("2027-02-28T23:59:00Z"))).toBe(true);
+    expect(newYearOfferOn(new Date("2027-03-01T00:00:00Z"))).toBe(false);
   });
 });
 
@@ -102,10 +102,9 @@ describe("Christmas wording, then New Year wording", () => {
     expect(currentOffer(new Date("2026-12-24T23:59:00Z"))?.eyebrow).toBe("Christmas special");
     expect(currentOffer(new Date("2026-12-26T23:59:00Z"))?.eyebrow).toBe("Christmas special");
     expect(currentOffer(new Date("2026-12-27T12:00:00Z"))).toBeNull();
-    expect(currentOffer(new Date("2026-12-28T00:00:00Z"))?.eyebrow).toBe("New Year special");
-    expect(currentOffer(new Date("2027-01-31T23:59:00Z"))?.eyebrow).toBe("New Year special");
-    expect(currentOffer(new Date("2027-02-01T00:00:00Z"))).toBeNull();
-    const { HOME_OFFERS } = await import("@/lib/homepage-content");
-    expect(new Set(HOME_OFFERS.map((o) => o.headline)).size).toBe(1);
+    expect(currentOffer(new Date("2026-12-28T00:00:00Z"))?.eyebrow).toBe("Launch offer");
+    expect(currentOffer(new Date("2027-02-28T23:59:00Z"))?.eyebrow).toBe("Launch offer");
+    expect(currentOffer(new Date("2027-03-01T00:00:00Z"))).toBeNull();
+    expect(currentOffer(new Date("2027-01-10T12:00:00Z"))?.headline).toBe("Your first month for €60.");
   });
 });

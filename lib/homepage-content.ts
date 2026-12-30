@@ -85,8 +85,8 @@ export const HOME_CONTACT = {
   secondaryCta: "Call the floor",
 } as const;
 
-// The 16-session offer (owner decisions 2026-12-07): 16 sessions over 6 weeks for EUR 160, for people who have never been a member. Same price and rules all the way through;
-// only the wording changes with the season. Shown on the homepage only between each window's two Dublin dates (both included) and gone by itself after. The pass itself is
+// The offers (owner decisions 2026-12-07 and 2026-12-30): the Christmas special was 16 sessions over 6 weeks for EUR 160. From 28 Dec 2026 the launch offer is the first month of
+// Semi-Private for EUR 60 (unlimited, one session a day, new people only, until about 20-25 full Semi-Private members, then the 16-session offer and the 3-class pass come back). Shown on the homepage only between each window's two Dublin dates (both included) and gone by itself after. The pass itself is
 // created in Staff > Catalog with its own sale dates; checkout enforces them there.
 export const HOME_OFFERS = [
   {
@@ -101,11 +101,11 @@ export const HOME_OFFERS = [
   {
     key: "new-year",
     from: "2026-12-28",
-    until: "2027-01-31",
-    eyebrow: "New Year special",
-    headline: "16 sessions over 6 weeks for €160.",
-    body: "For anyone who has never been a member. Your 6 weeks start when you book your first class, or 10 days after you pay, whichever comes first. Semi-Private Personal Training.",
-    cta: { label: "Join the New Year special", href: "/signup" },
+    until: "2027-02-28",
+    eyebrow: "Launch offer",
+    headline: "Your first month for €60.",
+    body: "Train as often as you like, one session a day, for a month. For anyone who has never been a member. Your month starts at your first session, or 10 days after you pay, whichever comes first. Semi-Private Personal Training.",
+    cta: { label: "Start your first month", href: "/signup" },
   },
 ] as const;
 

@@ -100,11 +100,12 @@ export function findMarketingClass(slug: string | undefined): MarketingClass | u
   return MARKETING_CLASSES.find((c) => c.slug === slug);
 }
 
-/** The 3-class trial pass: Semi-Private only. `slug` is the value /contact?class=trial uses to preselect it; `interest` is what the enquiry form records. */
+/** The launch offer (owner decision 2026-12-30): the first month of Semi-Private for EUR 60, unlimited sessions (one a day), new people only. It replaces the 3-class trial pass for now.
+ *  `slug` is the value /contact?class=trial uses to preselect it; `interest` is what the enquiry form records. */
 export const TRIAL_PASS = {
   slug: "trial",
-  classes: 3,
-  price: "€50",
-  interest: "3-class trial pass (Semi-Private, €50)",
+  price: "€60",
+  label: "First month",
+  interest: "First month offer (Semi-Private, €60)",
 } as const;
 

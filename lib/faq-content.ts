@@ -57,6 +57,11 @@ const CLASSES_AND_PRICING: FaqItem[] = [
       "Semi-Private Personal Training starts from €160/month. Parent & Baby and Over 50s classes start from €15/class. Every plan includes coach messaging, class booking and full workout tracking in the app.",
   },
   {
+    question: "Is there an offer for new people?",
+    answer:
+      "Yes. If you have never been a member, your first month of Semi-Private Personal Training is €60, with as many sessions as you like (one a day). Your month starts at your first class, or 10 days after you pay, whichever comes first. It is a limited launch offer and may end without much notice.",
+  },
+  {
     question: "Where are you located?",
     answer: "Navan, Co. Meath. Get in touch and we'll share everything you need for your first visit.",
   },
