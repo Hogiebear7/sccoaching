@@ -64,6 +64,7 @@ export default function ClassesPage() {
                 <span className="text-headline text-[52px] leading-none text-gold">{cls.price.from}</span>
                 <span>/ {cls.price.per}</span>
               </p>
+              {cls.firstClass ? <p className="mt-2 text-sm font-semibold text-gold">{cls.firstClass}</p> : null}
               <p className="mt-5 max-w-md text-lg leading-relaxed text-zinc-300">{cls.tagline}</p>
               <Link href={`/contact?class=${cls.slug}`} className={`mt-8 ${BUTTON_PRIMARY}`}>
                 {cls.cta}

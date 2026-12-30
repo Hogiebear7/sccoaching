@@ -59,7 +59,7 @@ const CLASSES_AND_PRICING: FaqItem[] = [
   {
     question: "Is there an offer for new people?",
     answer:
-      "Yes. If you have never been a member, your first month of Semi-Private Personal Training is €60, with as many sessions as you like (one a day). Your month starts at your first class, or 10 days after you pay, whichever comes first. It is a limited launch offer and may end without much notice.",
+      "Yes. If you have never been a member, your first month of Semi-Private Personal Training is €60, with as many sessions as you like (one a day). Your month starts at your first class, or 10 days after you pay, whichever comes first. It is a limited launch offer and may end without much notice. For Parent & Baby and Over 50s, your first class is on us if you are new to S&C.",
   },
   {
     question: "Where are you located?",
