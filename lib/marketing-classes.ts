@@ -58,7 +58,7 @@ export const MARKETING_CLASSES: MarketingClass[] = [
     description:
       "A supportive session for the postnatal period, to improve movement and return to training safely, without needing childcare sorted first.",
     price: { from: "€15", per: "class" },
-    firstClass: "Your first class is on us. New people only.",
+    firstClass: "Your first class is on us. New members only.",
     forWho: [
       "You're in the postnatal period and ready to return to training",
       "You want to rebuild strength at a sensible pace",
@@ -82,7 +82,7 @@ export const MARKETING_CLASSES: MarketingClass[] = [
     description:
       "Strength, balance and mobility training that builds stronger joints and confidence in everyday movement, so you can protect your independence.",
     price: { from: "€15", per: "class" },
-    firstClass: "Your first class is on us. New people only.",
+    firstClass: "Your first class is on us. New members only.",
     forWho: [
       "You're over 50 and want to stay strong and capable",
       "You'd like better balance and confidence on your feet",
