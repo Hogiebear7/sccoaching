@@ -3,6 +3,7 @@
 // SERVER-ONLY.
 import { findMembers, findProfileByUserId, findSubscriptionByUserId, type StoredUser } from "./db";
 import { sameGym } from "./gym-scope";
+import { firstMonthPurchasesOf } from "./first-month-emails";
 import { newYearPurchasesOf } from "./new-year-emails";
 import { purchasedPassPools } from "./payments";
 
@@ -13,7 +14,7 @@ export interface FinishedPass {
   name: string;
   /** none = no membership yet; waiting = joined, held until the pass ends (can be started now); joined = membership is running. */
   membership: FinishedPassMembership;
-  finishedHow: "used up" | "6 weeks over";
+  finishedHow: "used up" | "6 weeks over" | "month over";
 }
 
 const RECENT_DAYS = 90;
@@ -23,7 +24,8 @@ export function finishedPassesFor(staff: { gymId?: string | null }, now: Date = 
   const out: FinishedPass[] = [];
   for (const user of findMembers() as StoredUser[]) {
     if (user.role !== "member" || user.archivedAt || !sameGym(staff, user)) continue;
-    const purchases = newYearPurchasesOf(user.id);
+    const monthIds = new Set(firstMonthPurchasesOf(user.id).map((p) => p.id));
+    const purchases = [...newYearPurchasesOf(user.id), ...firstMonthPurchasesOf(user.id)];
     if (purchases.length === 0) continue;
     const pools = purchasedPassPools(user.id);
     for (const purchase of purchases) {
@@ -36,7 +38,7 @@ export function finishedPassesFor(staff: { gymId?: string | null }, now: Date = 
       const sub = findSubscriptionByUserId(user.id);
       const waiting = sub?.status === "paused" && !!sub.activatesAt;
       const joined = !waiting && (sub?.status === "active" || sub?.status === "past_due") && !!sub.packageId;
-      out.push({ userId: user.id, name: findProfileByUserId(user.id)?.fullName || user.email, membership: waiting ? "waiting" : joined ? "joined" : "none", finishedHow: usedUp ? "used up" : "6 weeks over" });
+      out.push({ userId: user.id, name: findProfileByUserId(user.id)?.fullName || user.email, membership: waiting ? "waiting" : joined ? "joined" : "none", finishedHow: usedUp ? "used up" : monthIds.has(purchase.id) ? "month over" : "6 weeks over" });
     }
   }
   // Those who still need a follow-up first.
