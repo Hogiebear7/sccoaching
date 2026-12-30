@@ -180,7 +180,8 @@ export function journeyEmail(stepId: string, c: JourneyContext): BuiltEmail | nu
               "Go to Schedule and book your first class.",
             ],
           },
-          { p: "If you have any injuries, health conditions or anything else I should know about before you train, reply to this email, message me in the app, or tell me in person." },
+          { p: "Your first class is simple: we talk, I look at how you move during your warm-up, then you train at your level." },
+          { p: "If you play a sport, tell me which one and where you want to take it, and I will build your training around it. If you have any injuries, health conditions or anything else I should know about before you train, reply to this email, message me in the app, or tell me in person." },
           open,
           { p: SIGN_OFF_CONOR },
         ],
@@ -278,7 +279,8 @@ export function newYearEmail(stepId: string, c: NewYearContext): BuiltEmail | nu
               "Go to Schedule and book your first session.",
             ],
           },
-          { p: "If you have any injuries, health conditions or anything else I should know about before you train, reply to this email or message me in the app." },
+          { p: "Your first session is simple: we talk, I look at how you move during your warm-up, then you train at your level." },
+          { p: "If you play a sport, tell me which one and where you want to take it, and I will build your training around it. If you have any injuries, health conditions or anything else I should know about, reply to this email or message me in the app." },
           { p: SIGN_OFF_CONOR },
         ],
         footer
@@ -373,7 +375,7 @@ export function firstMonthEmail(stepId: string, c: NewYearContext): BuiltEmail |
         "Your first month is ready",
         [
           { p: hi(c.name) },
-          { p: "Thanks for joining. You can train as often as you like for a month, one session a day, and your month starts when you book your first class, or 10 days from today, whichever comes first." },
+          { p: "Thanks for joining. You can train as often as you like for a month, and your month starts when you book your first class, or 10 days from today, whichever comes first." },
           { heading: "To get started" },
           {
             list: [
@@ -382,7 +384,8 @@ export function firstMonthEmail(stepId: string, c: NewYearContext): BuiltEmail |
               "Go to Schedule and book your first session.",
             ],
           },
-          { p: "If you have any injuries, health conditions or anything else I should know about before you train, reply to this email or message me in the app." },
+          { p: "Your first session is simple: we talk, I look at how you move during your warm-up, then you train at your level." },
+          { p: "If you play a sport, tell me which one and where you want to take it, and I will build your training around it. If you have any injuries, health conditions or anything else I should know about, reply to this email or message me in the app." },
           { p: SIGN_OFF_CONOR },
         ],
         footer
