@@ -13,10 +13,10 @@ export interface SignupGym {
   name: string;
 }
 
-/** The gym a linked code belongs to, or null. Only a gym that is live and taking new members, the same rule the app's gym search uses. */
+/** The gym a linked code belongs to, or null. Only a gym that is live and taking new members, the same rule the app's gym search uses. S&C itself is never held back by the new-gym payment gate (it has no payment record to show). */
 export function gymForSignupCode(code: unknown): SignupGym | null {
   if (!readSearchCode(code)) return null;
-  const open = withPrimaryGym(findGyms()).filter((g) => g.status === "active" && g.acceptingNewEnquiries !== false && !gymNotLive(g));
+  const open = withPrimaryGym(findGyms()).filter((g) => g.status === "active" && g.acceptingNewEnquiries !== false && (g.slug === PRIMARY_GYM_SLUG || !gymNotLive(g)));
   const gym = findGymBySearchCode(open, code);
   if (!gym) return null;
   return { gymId: gym.slug === PRIMARY_GYM_SLUG ? null : gym.id, name: gym.name };
