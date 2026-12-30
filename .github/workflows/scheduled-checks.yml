@@ -1,0 +1,48 @@
+name: Weekly checks
+
+# Early warning, every Monday morning. Tests that quietly depend on today's date pass until the date passes, then fail on someone's next pull
+# request. This runs the whole test suite twice on the default branch: once as of today, and once with the clock moved 120 days ahead
+# (vitest.future.config.ts). A red run here means "a test is about to rot", and GitHub emails the failure. It reads no secret, contacts no
+# provider, and deploys nothing. It can also be started by hand from the Actions tab.
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SESSION_SECRET: ci-placeholder-session-secret-not-for-production-use
+  DATA_DIR: /tmp/gymapp-ci-data
+  NODE_ENV: test
+
+jobs:
+  tests:
+    name: Tests (${{ matrix.clock }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        clock: [today, "120 days ahead"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: redesign/index-html-blueprint
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Pin npm to 11.13.0 (see pr-checks.yml)
+        run: npm install -g npm@11.13.0
+      - run: npm ci --include=dev
+      - name: Run the tests as of today
+        if: ${{ matrix.clock == 'today' }}
+        run: npm test
+      - name: Run the tests with the clock 120 days ahead
+        if: ${{ matrix.clock != 'today' }}
+        run: |
+          export FUTURE_NOW="$(date -u -d '+120 days' +%Y-%m-%dT12:00:00Z)"
+          echo "Clock moved to $FUTURE_NOW"
+          npx vitest run --config vitest.future.config.ts
