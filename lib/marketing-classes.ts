@@ -14,6 +14,8 @@ export interface MarketingClass {
   /** Shown on hover, keyboard focus, or the Details toggle. */
   description: string;
   price: { from: string; per: string };
+  /** Optional line under the price: the first class is free for new people (owner decision 2026-12-30). Parent & Baby and Over 50s only. */
+  firstClass?: string;
   /** /classes page: who the class suits, as short self-select statements. */
   forWho: string[];
   /** /classes page: what a member gets. */
@@ -56,6 +58,7 @@ export const MARKETING_CLASSES: MarketingClass[] = [
     description:
       "A supportive session for the postnatal period, to improve movement and return to training safely, without needing childcare sorted first.",
     price: { from: "€15", per: "class" },
+    firstClass: "Your first class is on us. New members only.",
     forWho: [
       "You're in the postnatal period and ready to return to training",
       "You want to rebuild strength at a sensible pace",
@@ -79,6 +82,7 @@ export const MARKETING_CLASSES: MarketingClass[] = [
     description:
       "Strength, balance and mobility training that builds stronger joints and confidence in everyday movement, so you can protect your independence.",
     price: { from: "€15", per: "class" },
+    firstClass: "Your first class is on us. New members only.",
     forWho: [
       "You're over 50 and want to stay strong and capable",
       "You'd like better balance and confidence on your feet",
@@ -100,11 +104,12 @@ export function findMarketingClass(slug: string | undefined): MarketingClass | u
   return MARKETING_CLASSES.find((c) => c.slug === slug);
 }
 
-/** The 3-class trial pass: Semi-Private only. `slug` is the value /contact?class=trial uses to preselect it; `interest` is what the enquiry form records. */
+/** The launch offer (owner decision 2026-12-30): the first month of Semi-Private for EUR 60, unlimited sessions (one a day), new people only. It replaces the 3-class trial pass for now.
+ *  `slug` is the value /contact?class=trial uses to preselect it; `interest` is what the enquiry form records. */
 export const TRIAL_PASS = {
   slug: "trial",
-  classes: 3,
-  price: "€50",
-  interest: "3-class trial pass (Semi-Private, €50)",
+  price: "€60",
+  label: "First month",
+  interest: "First month offer (Semi-Private, €60)",
 } as const;
 

@@ -23,10 +23,10 @@ describe("homepage campaigns", () => {
   it("uses the built-in campaigns until staff first save, with Christmas to 26 Dec and nothing on 27 Dec", async () => {
     const { allCampaigns, currentCampaign } = await import("@/lib/campaigns");
     const list = allCampaigns();
-    expect(list.map((c) => c.eyebrow)).toEqual(["Christmas special", "New Year special"]);
+    expect(list.map((c) => c.eyebrow)).toEqual(["Christmas special", "Launch offer"]);
     expect(currentCampaign(list, new Date("2026-12-26T23:00:00Z"))?.eyebrow).toBe("Christmas special");
     expect(currentCampaign(list, new Date("2026-12-27T12:00:00Z"))).toBeNull();
-    expect(currentCampaign(list, new Date("2026-12-28T00:00:00Z"))?.eyebrow).toBe("New Year special");
+    expect(currentCampaign(list, new Date("2026-12-28T00:00:00Z"))?.eyebrow).toBe("Launch offer");
   });
 
   it("adds a campaign (keeping the built-in ones), shows it on its dates and not before or after", async () => {
@@ -34,7 +34,7 @@ describe("homepage campaigns", () => {
     expect(res.status).toBe(200);
     const { allCampaigns, currentCampaign } = await import("@/lib/campaigns");
     const list = allCampaigns();
-    expect(list.map((c) => c.name)).toEqual(["Christmas special", "New Year special", "Easter 2027"]);
+    expect(list.map((c) => c.name)).toEqual(["Christmas special", "Launch offer", "Easter 2027"]);
     expect(currentCampaign(list, new Date("2027-03-19T12:00:00Z"))).toBeNull();
     expect(currentCampaign(list, new Date("2027-03-20T00:00:00Z"))?.eyebrow).toBe("Easter special");
     expect(currentCampaign(list, new Date("2027-04-05T12:00:00Z"))?.eyebrow).toBe("Easter special");
