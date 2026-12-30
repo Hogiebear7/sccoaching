@@ -238,6 +238,19 @@ production build using fixed, non-secret placeholder environment values. It
 contacts no external service and references no repository secret, so it is
 safe to run on a pull request from a fork.
 
+**Weekly early-warning run (added 2026-12-30).** `.github/workflows/scheduled-checks.yml` runs every Monday at 07:00 UTC on
+`redesign/index-html-blueprint` (and on demand from the Actions tab): the full test suite as of today, and again with the clock moved 120 days
+ahead (`vitest.future.config.ts`, `__tests__/setup/future-clock.ts`). It exists because tests that quietly depend on today's date pass until that
+date passes, then fail on someone's next pull request; in December 2026 about 30 booking and waitlist tests did exactly that (they used a class on
+25 Dec 2026). A red run means a test is about to rot, and GitHub emails the failure. Four files are left out of the future run only, because they
+compare against real file times or a child process's real clock (`__tests__/datastore/{core,multiprocess,shared-state}.test.ts` and
+`__tests__/lib/iap-report-script.test.ts`). When writing a test, never use a fixed future date as "a class that has not happened yet": pin the
+clock (`vi.useFakeTimers({ toFake: ["Date"] })` and `vi.setSystemTime(...)`) or compute the date from now.
+
+**Who looks at it:** the owner's weekly habit is to glance at the Actions tab (or the failure email) on Monday. If it is red, ask Claude to find out why;
+fix it in its own pull request, because a red check on an unrelated pull request means nothing to anyone. As of 2026-12-30 the base branch is **not**
+protected (see `repository-branch-protection-2026-10.md`), so a red check never blocks a merge: the habit is the protection.
+
 **Recommended branch protection** (not enabled by this session — a repository
 settings change needs explicit owner approval):
 - Require the `pr-checks.yml` jobs to pass before merging into
