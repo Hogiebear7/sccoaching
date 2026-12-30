@@ -36,7 +36,27 @@ const KEY_DATES: Seed[] = [
   { date: "2027-08-02", title: "August bank holiday", notes: "Check the holiday hours." },
   { date: "2027-10-25", title: "October bank holiday", notes: "Check the holiday hours." },
   { date: "2027-10-31", title: "Clocks go back", category: "awareness" },
-  { date: "2027-12-25", title: "Christmas Day", notes: "Post the Christmas hours notice in November." },
+  { date: "2027-12-25", title: "Christmas Day (Saturday)", notes: "Post the Christmas hours notice in November." },
+  { date: "2027-12-26", title: "St Stephen's Day (Sunday)", notes: "Check the holiday hours." },
+  { date: "2027-01-18", title: "Blue Monday (popular hashtag day)", category: "awareness", notes: "Keep it light. Not a medical topic." },
+  { date: "2027-02-09", title: "Pancake Tuesday", category: "awareness" },
+  { date: "2027-02-14", title: "Valentine's Day (Sunday)", category: "awareness", notes: "Train with a partner or friend." },
+  { date: "2027-03-26", title: "Good Friday", notes: "Easter holiday hours 28 Mar to 5 Apr. Check them." },
+  { date: "2027-04-07", title: "World Health Day", category: "awareness", notes: "Health posts carry the general guidance line." },
+  { date: "2027-04-30", title: "Last day of April: plan May", category: "business" },
+  { date: "2027-06-02", title: "Global Running Day", category: "awareness", notes: "Athletes and 100m to 800m angle." },
+  { date: "2027-06-21", title: "First day of summer", category: "awareness", notes: "Summer routine: two to three sessions a week." },
+  { date: "2027-06-30", title: "Schools break for summer (approx.)", category: "awareness", notes: "Check the summer class times and hours. Confirm the dates nearer the time." },
+  { date: "2027-07-01", title: "Mid-year check: plan the autumn", category: "business", notes: "Look at what worked, plan September." },
+  { date: "2027-08-25", title: "Schools go back (approx.)", category: "awareness", notes: "Back-to-routine build-up. Confirm the dates nearer the time." },
+  { date: "2027-09-01", title: "Second new year: fresh offer decision", category: "offer", notes: "Decide whether to run a first-month style offer." },
+  { date: "2027-10-10", title: "World Mental Health Day", category: "awareness", notes: "General guidance line. No medical claims." },
+  { date: "2027-10-18", title: "World Menopause Day", category: "awareness", notes: "Health post: needs the general guidance line." },
+  { date: "2027-10-31", title: "Halloween", category: "awareness" },
+  { date: "2027-11-01", title: "Post the Christmas hours notice", category: "business" },
+  { date: "2027-11-26", title: "Black Friday", category: "offer", notes: "Only if an offer is agreed. Never reuse old offers." },
+  { date: "2027-12-24", title: "Christmas Eve", notes: "Last-day-before-Christmas hours." },
+  { date: "2027-12-31", title: "New Year's Eve: plan January 2028", category: "business" },
 ];
 
 // January 2027: the posts already scheduled in Meta Business Suite, and the proposals still waiting for a yes.
@@ -55,6 +75,10 @@ const POSTS: Seed[] = [
   { date: "2027-01-22", title: "Parent & Baby: safe and relaxing", format: "carousel", notes: "No baby or child faces." },
   { date: "2027-01-27", title: "App: book in 10 seconds", format: "reel" },
   { date: "2027-01-29", title: "Last week of the month: offer reminder" },
+  { date: "2027-01-03", title: "Before Monday: pick your sessions for the week", notes: "Two to three sessions is plenty." },
+  { date: "2027-01-18", title: "Blue Monday? Book the session, not the mood", notes: "Light tone. If it mentions mood, add the general guidance line." },
+  { date: "2027-01-24", title: "Week three: what a good week looks like", format: "carousel", notes: "Two to three sessions, not every day." },
+  { date: "2027-01-31", title: "Month one done: what next?", format: "carousel", notes: "Reminder that the first-month offer runs to 28 Feb. Real numbers only with member consent." },
 ];
 
 /** The built-in starting list: used while the planner has never been edited, and as the base for the first edit. */

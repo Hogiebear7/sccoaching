@@ -91,3 +91,36 @@ describe("planSummaryText", () => {
     expect(text).not.toContain("2027-03-");
   });
 });
+
+describe("key dates for 2027", () => {
+  const dates = defaultPlanner().filter((i) => i.kind === "date");
+  const dayOf = (iso: string) => new Date(`${iso}T12:00:00Z`).getUTCDay(); // 0 = Sunday
+
+  it("has at least one key date in every month of 2027", () => {
+    for (let m = 1; m <= 12; m++) {
+      const prefix = `2027-${String(m).padStart(2, "0")}`;
+      expect(dates.some((d) => d.date.startsWith(prefix)), prefix).toBe(true);
+    }
+  });
+
+  it("puts the moving dates on the right weekday", () => {
+    const at = (title: string) => dates.find((d) => d.title.startsWith(title))!.date;
+    expect(dayOf(at("Good Friday"))).toBe(5);
+    expect(dayOf(at("Easter Sunday"))).toBe(0);
+    expect(dayOf(at("Easter Monday"))).toBe(1);
+    expect(dayOf(at("Mother's Day"))).toBe(0);
+    expect(dayOf(at("Father's Day"))).toBe(0);
+    expect(dayOf(at("Black Friday"))).toBe(5);
+    expect(dayOf(at("Blue Monday"))).toBe(1);
+    expect(dayOf(at("Pancake Tuesday"))).toBe(2);
+    expect(dayOf(at("May bank holiday"))).toBe(1);
+    expect(dayOf(at("June bank holiday"))).toBe(1);
+    expect(dayOf(at("August bank holiday"))).toBe(1);
+    expect(dayOf(at("October bank holiday"))).toBe(1);
+  });
+
+  it("has a post planned for each of the four weekly slots through January", () => {
+    const jan = defaultPlanner().filter((i) => i.kind === "post" && i.date.startsWith("2027-01"));
+    for (const d of ["2027-01-03", "2027-01-18", "2027-01-24", "2027-01-31"]) expect(jan.some((p) => p.date === d), d).toBe(true);
+  });
+});
