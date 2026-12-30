@@ -15,8 +15,8 @@ export type NewYearStepId = (typeof NEW_YEAR_STEP_IDS)[number];
 /** A step missed by more than this many days is dropped, not sent late. */
 export const NEW_YEAR_EXPIRY_DAYS = 3;
 
-interface StepRule {
-  id: NewYearStepId;
+export interface StepRule {
+  id: string;
   /** "paid" = days after buying; "start" = days after the first class was booked. */
   from: "paid" | "start";
   afterDays: number;
@@ -26,7 +26,7 @@ interface StepRule {
   stopsOnMembership?: boolean;
 }
 
-export const NEW_YEAR_STEPS: StepRule[] = [
+export const NEW_YEAR_STEPS: (StepRule & { id: NewYearStepId })[] = [
   { id: "ny-welcome", from: "paid", afterDays: 0 },
   { id: "ny-ready-to-book", from: "paid", afterDays: 7, onlyUnstarted: true },
   { id: "ny-first-week", from: "start", afterDays: 7 },
@@ -46,8 +46,13 @@ export interface NewYearState {
 }
 
 /** The next step due, or null. At most one per run, so nobody gets two on the same day. */
-export function nextNewYearStep(s: NewYearState): StepRule | null {
-  for (const step of NEW_YEAR_STEPS) {
+export function nextNewYearStep(s: NewYearState): (StepRule & { id: NewYearStepId }) | null {
+  return nextJourneyStep(NEW_YEAR_STEPS, s) as (StepRule & { id: NewYearStepId }) | null;
+}
+
+/** The same rule for any journey's list of steps (the New Year pass, the first-month pass). */
+export function nextJourneyStep(steps: StepRule[], s: NewYearState): StepRule | null {
+  for (const step of steps) {
     if (s.sent.has(step.id)) continue;
     if (step.onlyUnstarted && s.startedAtISO) continue;
     if (step.stopsOnMembership && s.hasMembership) continue;
@@ -61,15 +66,23 @@ export function nextNewYearStep(s: NewYearState): StepRule | null {
   return null;
 }
 
-/** True for the package that carries these emails: its days start at the first class and it is for new members only. */
-export function isNewYearPackage(pkg: { passStartsAtFirstSession?: boolean; newMembersOnly?: boolean } | undefined): boolean {
-  return pkg?.passStartsAtFirstSession === true && pkg.newMembersOnly === true;
+type PassShape = { passStartsAtFirstSession?: boolean; newMembersOnly?: boolean; passValidityDays?: number | null };
+
+/** A new-people-only pass that runs for a month or less from the first class: the EUR 60 first-month offer (owner decision 2026-12-30). It has its own emails (lib/first-month-emails.ts). */
+export const FIRST_MONTH_MAX_DAYS = 31;
+export function isFirstMonthPackage(pkg: PassShape | undefined): boolean {
+  return pkg?.passStartsAtFirstSession === true && pkg.newMembersOnly === true && typeof pkg.passValidityDays === "number" && pkg.passValidityDays <= FIRST_MONTH_MAX_DAYS;
+}
+
+/** True for the package that carries these emails: its days start at the first class, it is for new members only, and it runs longer than a month (the 6-week New Year pass). */
+export function isNewYearPackage(pkg: PassShape | undefined): boolean {
+  return pkg?.passStartsAtFirstSession === true && pkg.newMembersOnly === true && !isFirstMonthPackage(pkg);
 }
 
 const dateOf = (iso: string) => new Intl.DateTimeFormat("en-IE", { timeZone: "Europe/Dublin", day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
 
 /** One buyer's state for one New Year purchase, or null when it is not one (or was never credited). */
-export function newYearStateFor(userId: string, purchaseId: string, now: Date): (NewYearState & { total: number; left: number; endISO: string | null }) | null {
+export function newYearStateFor(userId: string, purchaseId: string, now: Date, stepIds: readonly string[] = NEW_YEAR_STEP_IDS): (NewYearState & { total: number; left: number; endISO: string | null }) | null {
   const credit = findPassLedgerByPurchaseId(purchaseId).find((e) => e.reason === "purchase");
   if (!credit) return null;
   const pool = purchasedPassPools(userId, now).find((p) => p.purchaseId === purchaseId);
@@ -78,7 +91,7 @@ export function newYearStateFor(userId: string, purchaseId: string, now: Date): 
     paidAtISO: credit.createdAt,
     startedAtISO: pool.startedAt ?? null,
     hasMembership: hasEverHadMembership(userId),
-    sent: new Set(NEW_YEAR_STEP_IDS.filter((id) => hasEmailSend(`journey:${id}:${purchaseId}`))),
+    sent: new Set(stepIds.filter((id) => hasEmailSend(`journey:${id}:${purchaseId}`))),
     now,
     total: credit.delta,
     left: Math.max(0, pool.remaining),

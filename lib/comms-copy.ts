@@ -358,3 +358,107 @@ export function newYearEmail(stepId: string, c: NewYearContext): BuiltEmail | nu
       return null;
   }
 }
+
+// ── The first-month pass follow-up emails (owner decision 2026-12-30: EUR 60 for the first month of Semi-Private, new people only). DRAFT wording from Conor; the owner
+// approves it before COMMS_ENABLED is switched on. Timed from the first class, see lib/first-month-emails.ts. ──
+export const FIRST_MONTH_STEP_IDS = ["fm-welcome", "fm-ready-to-book", "fm-first-week", "fm-halfway", "fm-one-week-left", "fm-last-day", "fm-follow-up"] as const;
+
+export function firstMonthEmail(stepId: string, c: NewYearContext): BuiltEmail | null {
+  const footer = { reason: "You're getting this because you bought the first-month offer at S&C Performance Coaching.", unsubscribeUrl: c.unsubscribeUrl, unsubscribeLabel: "Stop these emails" };
+  const options: Block = { link: { label: "See your membership options", href: `${appUrl()}/dashboard/membership` } };
+  const sessions = (n: number) => `${n} session${n === 1 ? "" : "s"}`;
+  switch (stepId) {
+    case "fm-welcome":
+      return render(
+        "Your first month is ready",
+        [
+          { p: hi(c.name) },
+          { p: "Thanks for joining. You can train as often as you like for a month, one session a day, and your month starts when you book your first class, or 10 days from today, whichever comes first." },
+          { heading: "To get started" },
+          {
+            list: [
+              "Open the app and check your profile, including your emergency contact. We need it before you can book.",
+              ...(c.parqOn ? ["Complete the quick health check (about two minutes) before your first session."] : []),
+              "Go to Schedule and book your first session.",
+            ],
+          },
+          { p: "If you have any injuries, health conditions or anything else I should know about before you train, reply to this email or message me in the app." },
+          { p: SIGN_OFF_CONOR },
+        ],
+        footer
+      );
+    case "fm-ready-to-book":
+      return render(
+        "Ready to book your first session?",
+        [
+          { p: hi(c.name) },
+          { p: "Your first month is waiting. It starts when you book your first session, or 10 days after you joined if you haven't booked by then, so now is a good time to pick one." },
+          { p: "Open Schedule in the app and choose a time that suits you. If you are not sure which session to start with, reply and I will help you choose." },
+          { p: SIGN_OFF_CONOR },
+        ],
+        footer
+      );
+    case "fm-first-week":
+      return render(
+        "How is your first week going?",
+        [
+          { p: hi(c.name) },
+          { p: "You are a week in. How are you finding it? Is there anything about the sessions, the times or the app that I can make easier?" },
+          { p: "A tip: most people get the most out of the month by coming three or four times a week. Pick the days you know you can keep, and put them in your diary like appointments. Reply to this email or message me in the app. Both come straight to me." },
+          { p: SIGN_OFF_CONOR },
+        ],
+        footer
+      );
+    case "fm-halfway":
+      return render(
+        "Halfway through your first month",
+        [
+          { p: hi(c.name) },
+          { p: "You are halfway through your month. Here is where you are:" },
+          { list: [`Sessions so far: ${c.used}`, `Your month ends on ${c.endDate}`] },
+          { p: "If you have been fewer times than you hoped, there is plenty of time. Book this week's sessions now. If you are on a roll, keep it going, you are building a real habit." },
+          { p: SIGN_OFF_CONOR },
+        ],
+        footer
+      );
+    case "fm-one-week-left":
+      return render(
+        "One week left of your first month",
+        [
+          { p: hi(c.name) },
+          { p: `Your month ends on ${c.endDate}. You have been to ${sessions(c.used)} so far, and there is still time to fit more in.` },
+          { p: "If you want to keep going after that, semi-private memberships start from €160 a month and carry on from where this finishes. You can see them here and choose what suits you." },
+          options,
+          { p: "If you have any questions about which one fits, reply and ask me." },
+          { p: SIGN_OFF_CONOR },
+        ],
+        footer
+      );
+    case "fm-last-day":
+      return render(
+        "Your first month ends tomorrow",
+        [
+          { p: hi(c.name) },
+          { p: `Your first month finishes on ${c.endDate}. You have been to ${sessions(c.used)}, and that is a good start.` },
+          { p: "If you would like to carry on, you can join a semi-private membership today and keep your routine going with no gap." },
+          options,
+          { p: "Thank you for trusting me with your first weeks of the year." },
+          { p: SIGN_OFF_CONOR },
+        ],
+        footer
+      );
+    case "fm-follow-up":
+      return render(
+        "Still thinking about it?",
+        [
+          { p: hi(c.name) },
+          { p: "Your first month finished last week. If you are still deciding what to do next, that is completely fine. If it helps, reply and tell me what you would like to get from your training, and I will tell you which option fits." },
+          options,
+          { p: SIGN_OFF_CONOR },
+        ],
+        footer
+      );
+    default:
+      return null;
+  }
+}
