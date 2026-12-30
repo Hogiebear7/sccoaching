@@ -85,7 +85,7 @@ export function ClassOffers() {
                 <span className="text-headline text-[36px] leading-none text-gold lg:text-[42px]">{cls.price.from}</span>
                 <span>/ {cls.price.per}</span>
               </p>
-              {cls.firstClass ? <p className="mt-2 text-sm font-semibold text-gold">{cls.firstClass}</p> : null}
+              {cls.firstClass ? <p className="mt-2 text-sm font-semibold text-gold lg:min-h-10">{cls.firstClass}</p> : null}
 
               <div className="mt-4 lg:mt-5">
                 <ClassText id={descId} tagline={cls.tagline} description={cls.description} isOpen={isOpen} />
