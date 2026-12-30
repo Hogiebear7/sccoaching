@@ -6,6 +6,7 @@ import { findProfileByUserId, findUserById } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { journeyEmail, membershipEndedEmail, paymentFailedEmail } from "@/lib/comms-copy";
 import { effectivePrefs, unsubscribeToken } from "@/lib/comms-prefs";
+import { audienceFor } from "@/lib/email-audience";
 import { parqRequired } from "@/lib/parq";
 
 export function commsEnabled(): boolean {
@@ -55,6 +56,7 @@ export async function sendJourneyStep(userId: string, stepId: string): Promise<s
     name: profile.fullName || "",
     unsubscribeUrl: unsubscribeUrl(userId, "tips"),
     parqOn: parqRequired(),
+    audience: audienceFor(userId),
   });
   if (!built) return "unknown step";
   await sendEmail({

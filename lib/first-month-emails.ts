@@ -6,6 +6,7 @@ import { firstMonthEmail, FIRST_MONTH_STEP_IDS } from "@/lib/comms-copy";
 import { commsEnabled, linksAreReal, unsubscribeHeaders, unsubscribeUrl } from "@/lib/comms";
 import { effectivePrefs } from "@/lib/comms-prefs";
 import { sendEmail } from "@/lib/email";
+import { audienceFor } from "@/lib/email-audience";
 import { parqRequired } from "@/lib/parq";
 import { isFirstMonthPackage, newYearStateFor, nextJourneyStep, type StepRule } from "@/lib/new-year-emails";
 
@@ -45,6 +46,7 @@ export async function sendFirstMonthStep(userId: string, purchaseId: string, ste
     name: profile.fullName || "",
     unsubscribeUrl: unsubscribeUrl(userId, "tips"),
     parqOn: parqRequired(),
+    audience: audienceFor(userId),
     total: numbers.total,
     used: numbers.total - numbers.left,
     left: numbers.left,

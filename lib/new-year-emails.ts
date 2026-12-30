@@ -7,6 +7,7 @@ import { commsEnabled, linksAreReal, unsubscribeHeaders, unsubscribeUrl } from "
 import { effectivePrefs } from "@/lib/comms-prefs";
 import { sendEmail } from "@/lib/email";
 import { hasEverHadMembership } from "@/lib/intro-pass";
+import { audienceFor } from "@/lib/email-audience";
 import { parqRequired } from "@/lib/parq";
 import { purchasedPassPools } from "@/lib/payments";
 
@@ -112,6 +113,7 @@ export async function sendNewYearStep(userId: string, purchaseId: string, stepId
     name: profile.fullName || "",
     unsubscribeUrl: unsubscribeUrl(userId, "tips"),
     parqOn: parqRequired(),
+    audience: audienceFor(userId),
     total: numbers.total,
     used: numbers.total - numbers.left,
     left: numbers.left,

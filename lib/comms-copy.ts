@@ -2,6 +2,7 @@
 // place for every word, so changing a sentence is a one-line edit. Plain on purpose: one column, one link per email, no hard selling.
 // Voice: app-only emails are from "The S&C Team" and use "we"; gym-member emails are from Conor, in the first person.
 import { getConfiguredAppUrl } from "@/lib/app-config";
+import type { EmailAudience } from "@/lib/email-audience";
 
 export const BUSINESS_NAME = "S&C Performance Coaching";
 export const BUSINESS_ADDRESS = "The Willows, Liscarton, Navan, Co. Meath, Ireland";
@@ -81,6 +82,8 @@ export interface JourneyContext {
   unsubscribeUrl: string;
   /** True when the PAR-Q health check is switched on (lib/parq.ts parqRequired). */
   parqOn: boolean;
+  /** Who this is, for the extra paragraphs in the welcome emails (lib/email-audience.ts). Optional: without it the email is the standard one. */
+  audience?: EmailAudience;
 }
 
 const hi = (name: string) => `Hi ${name.split(" ")[0] || "there"},`;
@@ -89,6 +92,55 @@ const tipsFooter = (c: JourneyContext) => ({
   unsubscribeUrl: c.unsubscribeUrl,
   unsubscribeLabel: "Stop these getting-started emails",
 });
+
+const GENERAL_GUIDANCE = "General guidance only, not medical advice.";
+
+/** The extra paragraphs for one person: a goal line, then at most one health line. Empty for the standard email. */
+export function tailoredBlocks(a: EmailAudience | undefined): Block[] {
+  if (!a) return [];
+  const out: Block[] = [];
+  const sport = a.sport ? a.sport.slice(0, 60) : null;
+  switch (a.goal) {
+    case "Weight Loss":
+      out.push({ p: "You chose weight loss as your goal. The steady way is two to three sessions a week, enough protein, and logging your meals in the app so your targets adjust to you. Small and regular beats big and occasional." });
+      break;
+    case "Build Muscle":
+      out.push({ p: "You chose building muscle as your goal. Aim for two to three strength sessions a week, add a little weight or a rep when it feels easy, and eat enough protein. The app tracks your lifts so you can see it building." });
+      break;
+    case "Sports Performance":
+      out.push({ p: sport ? `You told us you play ${sport}. Tell me where you want to take it and what your season looks like, and we'll build your training around it. Play like an athlete means train like one.` : "You chose sports performance as your goal. Tell me which sport and where you want to take it, and we'll build your training around it. Play like an athlete means train like one." });
+      break;
+    case "Injury Recovery":
+      out.push({ p: "You chose injury recovery as your goal. Tell me what happened and what your physio or doctor has cleared you to do, and we'll train around it. There's no rush back." });
+      break;
+    case "General Health":
+      out.push({ p: "You chose general health as your goal. Two to three sessions a week, a walk on the days between, and a regular daily check-in will do more than you'd expect." });
+      break;
+    case "Improve Fitness":
+      out.push({ p: "You chose improving your fitness as your goal. Start lighter than you think and build up. Two to three sessions a week, week after week, is what makes the difference." });
+      break;
+    case "Improve Mobility":
+      out.push({ p: "You chose improving mobility as your goal. We'll look at how you move in your warm-up and work from there. Strength through a full range of movement is a big part of it." });
+      break;
+    case "Maintenance":
+      out.push({ p: "You chose maintenance as your goal. Two sessions a week, done consistently, is enough to hold on to what you've built, and we can push on from there whenever you like." });
+      break;
+    default:
+      if (sport) out.push({ p: `You told us you play ${sport}. Tell me where you want to take it and we'll build your training around it.` });
+  }
+  switch (a.health) {
+    case "pregnancy":
+      out.push({ p: `Pregnant, or had a baby in the last year? There is a pregnancy and postnatal section in the app, and I can adapt any session for you. ${GENERAL_GUIDANCE} Check with your GP or midwife before you start, and tell me anything I should know.` });
+      break;
+    case "menopause":
+      out.push({ p: `Going through perimenopause or menopause? Strength training can help, and the app has menopause support you can switch on. I can adapt sessions to how you're feeling. ${GENERAL_GUIDANCE} Check with your GP if you have any concerns.` });
+      break;
+    case "cycle":
+      out.push({ p: `If you'd like to see how your energy and training change through the month, the app has an optional cycle tracker. It's private, and you can switch it on from your profile settings whenever you want. ${GENERAL_GUIDANCE}` });
+      break;
+  }
+  return out;
+}
 
 export function journeyEmail(stepId: string, c: JourneyContext): BuiltEmail | null {
   const open: Block = { link: { label: "Open your dashboard", href: `${appUrl()}/dashboard` } };
@@ -113,6 +165,7 @@ export function journeyEmail(stepId: string, c: JourneyContext): BuiltEmail | nu
           { heading: "Your data is yours" },
           { p: "We never sell your data or share it with advertisers." },
           { p: "Over the next few days we'll send a few short tips. If you have a question at any point, just reply to this email and one of the team will get back to you." },
+          ...tailoredBlocks(c.audience),
           open,
           { p: SIGN_OFF_TEAM },
         ],
@@ -182,6 +235,7 @@ export function journeyEmail(stepId: string, c: JourneyContext): BuiltEmail | nu
           },
           { p: "Your first class is simple: we talk, I look at how you move during your warm-up, then you train at your level." },
           { p: "If you play a sport, tell me which one and where you want to take it, and I will build your training around it. If you have any injuries, health conditions or anything else I should know about before you train, reply to this email, message me in the app, or tell me in person." },
+          ...tailoredBlocks(c.audience),
           open,
           { p: SIGN_OFF_CONOR },
         ],
@@ -252,6 +306,7 @@ export interface NewYearContext {
   /** Signed link that stops these emails. */
   unsubscribeUrl: string;
   parqOn: boolean;
+  audience?: EmailAudience;
   /** Real numbers for the halfway and one-week-left emails. */
   used: number;
   left: number;
@@ -281,6 +336,7 @@ export function newYearEmail(stepId: string, c: NewYearContext): BuiltEmail | nu
           },
           { p: "Your first session is simple: we talk, I look at how you move during your warm-up, then you train at your level." },
           { p: "If you play a sport, tell me which one and where you want to take it, and I will build your training around it. If you have any injuries, health conditions or anything else I should know about, reply to this email or message me in the app." },
+          ...tailoredBlocks(c.audience),
           { p: SIGN_OFF_CONOR },
         ],
         footer
@@ -386,6 +442,7 @@ export function firstMonthEmail(stepId: string, c: NewYearContext): BuiltEmail |
           },
           { p: "Your first session is simple: we talk, I look at how you move during your warm-up, then you train at your level." },
           { p: "If you play a sport, tell me which one and where you want to take it, and I will build your training around it. If you have any injuries, health conditions or anything else I should know about, reply to this email or message me in the app." },
+          ...tailoredBlocks(c.audience),
           { p: SIGN_OFF_CONOR },
         ],
         footer
