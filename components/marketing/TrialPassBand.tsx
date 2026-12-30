@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { TRIAL_PASS } from "@/lib/marketing-classes";
 
-// The first-month offer (EUR 60, unlimited, one session a day) for Semi-Private Personal Training. Deliberately quieter than the membership it sits beside: an outlined button, never a filled one.
+// The first-month offer (EUR 60, unlimited) for Semi-Private Personal Training. Deliberately quieter than the membership it sits beside: an outlined button, never a filled one.
 // `compact` (the Semi-Private section on /classes) is a small dashed note under the main button; otherwise (homepage, under the class cards) it is a slim
 // ticket strip: price stub, dashed tear line, offer and a link-style button.
 export function TrialPassBand({ compact = false }: { compact?: boolean }) {
@@ -14,7 +14,7 @@ export function TrialPassBand({ compact = false }: { compact?: boolean }) {
         <p className="text-sm font-semibold leading-snug text-zinc-50">
           New here? Your first month is <span className="text-gold">{TRIAL_PASS.price}</span>.
         </p>
-        <p className="mt-0.5 text-sm leading-relaxed text-zinc-400">Train as often as you like, one session a day, for Semi-Private Personal Training. New members only.</p>
+        <p className="mt-0.5 text-sm leading-relaxed text-zinc-400">Train as often as you like for Semi-Private Personal Training. New members only.</p>
         <Link href={href} className="group mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-gold transition-colors duration-150 hover:text-[var(--primary-hover)]">
           Ask about the first month
           <span aria-hidden className="transition-transform duration-150 group-hover:translate-x-0.5">→</span>
@@ -30,7 +30,7 @@ export function TrialPassBand({ compact = false }: { compact?: boolean }) {
         <span className="text-xs font-semibold uppercase tracking-[0.14em] text-zinc-300">{TRIAL_PASS.label}</span>
       </p>
       <p className="flex-1 text-sm leading-relaxed text-zinc-300">
-        <span className="font-semibold text-zinc-50">New here? Your first month is {TRIAL_PASS.price}.</span> Unlimited Semi-Private Personal Training, one session a day. New members only.
+        <span className="font-semibold text-zinc-50">New here? Your first month is {TRIAL_PASS.price}.</span> Unlimited Semi-Private Personal Training. New members only.
       </p>
       <Link
         href={href}

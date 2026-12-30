@@ -86,7 +86,7 @@ export const HOME_CONTACT = {
 } as const;
 
 // The offers (owner decisions 2026-12-07 and 2026-12-30): the Christmas special was 16 sessions over 6 weeks for EUR 160. From 28 Dec 2026 the launch offer is the first month of
-// Semi-Private for EUR 60 (unlimited, one session a day, new people only, until about 20-25 full Semi-Private members, then the 16-session offer and the 3-class pass come back). Shown on the homepage only between each window's two Dublin dates (both included) and gone by itself after. The pass itself is
+// Semi-Private for EUR 60 (unlimited, new people only, until about 20-25 full Semi-Private members, then the 16-session offer and the 3-class pass come back). Shown on the homepage only between each window's two Dublin dates (both included) and gone by itself after. The pass itself is
 // created in Staff > Catalog with its own sale dates; checkout enforces them there.
 export const HOME_OFFERS = [
   {
@@ -104,7 +104,7 @@ export const HOME_OFFERS = [
     until: "2027-02-28",
     eyebrow: "Launch offer",
     headline: "Your first month for €60.",
-    body: "Train as often as you like, one session a day, for a month. For anyone who has never been a member. Your month starts at your first session, or 10 days after you pay, whichever comes first. Semi-Private Personal Training.",
+    body: "Train as often as you like for a month. For anyone who has never been a member. Your month starts at your first session, or 10 days after you pay, whichever comes first. Semi-Private Personal Training.",
     cta: { label: "Start your first month", href: "/signup" },
   },
 ] as const;
