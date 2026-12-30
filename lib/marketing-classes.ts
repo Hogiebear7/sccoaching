@@ -48,6 +48,7 @@ export const MARKETING_CLASSES: MarketingClass[] = [
     ],
     different:
       "The cost of a group, the attention of personal training. You train alongside others, but your block is your own.",
+    firstClass: "Your first month is €60. New members only.",
     cta: "Enquire about Semi-Private",
   },
   {
