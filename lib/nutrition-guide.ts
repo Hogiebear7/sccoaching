@@ -39,12 +39,14 @@ export interface GuideEntry {
   takeCare: string;
   plant: GuideFood[];
   animal: GuideFood[];
+  /** Shown under a short or empty list so it is never read as "there is nothing". */
+  listNote: string | null;
 }
 
 export const GUIDE_DISCLAIMER =
   "General guidance only. Amounts are typical adult values from UK and EU health bodies, not personal advice. If you have a health condition, are pregnant or breastfeeding, take medication or are coming back from an injury, check with your GP or a dietitian first.";
 
-type Base = Omit<GuideEntry, "plant" | "animal" | "unit"> & { unit?: string };
+type Base = Omit<GuideEntry, "plant" | "animal" | "unit" | "listNote"> & { unit?: string };
 
 const BASES: Base[] = [
   // Macros
@@ -81,7 +83,15 @@ const microUnit = (key: GuideKey): string => MICRONUTRIENTS.find((m) => m.key ==
 export function buildGuide(): GuideEntry[] {
   return BASES.map((b) => {
     const src = SOURCES.foods?.[b.key];
-    return { ...b, unit: b.unit ?? microUnit(b.key), plant: src?.plant ?? [], animal: src?.animal ?? [] };
+    const plant = src?.plant ?? [];
+    const animal = src?.animal ?? [];
+    const listNote =
+      plant.length < 3 && b.veganEase !== "easy"
+        ? "The UK food table lists few reliable plant figures for this one, so the list is short. Read the note above for what works on a vegan diet."
+        : plant.length === 0 || animal.length === 0
+          ? "Nothing in the everyday foods we list reaches a useful amount for this one."
+          : null;
+    return { ...b, unit: b.unit ?? microUnit(b.key), plant, animal, listNote };
   });
 }
 

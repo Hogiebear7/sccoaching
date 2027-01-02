@@ -1,1 +1,1206 @@
-{ "version": 0, "credit": "Food values: McCance and Widdowson's Composition of Foods Integrated Dataset (CoFID) 2021, UK Health Security Agency, Open Government Licence v3.0.", "foods": {} }
+{
+  "version": 1,
+  "credit": "Contains public sector information licensed under the Open Government Licence v3.0. McCance and Widdowson's The Composition of Foods Integrated Dataset (CoFID), 2021.",
+  "notes": {
+    "seaweed": "Seaweed is left out: its iodine swings from tiny to far too much, and CoFID's B12 figures for it are not a usable vegan source.",
+    "offal": "Liver and other offal are left out: very high in vitamin A, which is not advised in pregnancy.",
+    "herbs": "Herbs and spices are left out: nobody eats a portion large enough to matter."
+  },
+  "foods": {
+    "protein": {
+      "plant": [
+        {
+          "name": "Soya beans, boiled",
+          "portion": "150 g cooked",
+          "amount": 21,
+          "foodId": null
+        },
+        {
+          "name": "Tempeh",
+          "portion": "100 g",
+          "amount": 20.7,
+          "foodId": null
+        },
+        {
+          "name": "Quorn pieces",
+          "portion": "100 g",
+          "amount": 14,
+          "foodId": null
+        },
+        {
+          "name": "Black-eyed beans, boiled",
+          "portion": "150 g cooked",
+          "amount": 13.2,
+          "foodId": null
+        },
+        {
+          "name": "Kidney beans, boiled",
+          "portion": "150 g cooked",
+          "amount": 12.9,
+          "foodId": null
+        },
+        {
+          "name": "Chickpeas, boiled",
+          "portion": "150 g cooked",
+          "amount": 12.6,
+          "foodId": null
+        }
+      ],
+      "animal": [
+        {
+          "name": "Pork loin chop, grilled, lean",
+          "portion": "100 g cooked",
+          "amount": 35.1,
+          "foodId": null
+        },
+        {
+          "name": "Turkey breast, grilled",
+          "portion": "100 g cooked",
+          "amount": 35,
+          "foodId": null
+        },
+        {
+          "name": "Chicken breast, grilled",
+          "portion": "100 g cooked",
+          "amount": 32,
+          "foodId": null
+        },
+        {
+          "name": "Beef rump steak, grilled, lean",
+          "portion": "100 g cooked",
+          "amount": 31,
+          "foodId": null
+        },
+        {
+          "name": "Lamb leg, roasted, lean",
+          "portion": "100 g cooked",
+          "amount": 30.8,
+          "foodId": null
+        },
+        {
+          "name": "Salmon, baked",
+          "portion": "100 g cooked",
+          "amount": 25.2,
+          "foodId": null
+        }
+      ]
+    },
+    "carbohydrate": {
+      "plant": [
+        {
+          "name": "Brown rice, boiled",
+          "portion": "150 g cooked",
+          "amount": 44,
+          "foodId": null
+        },
+        {
+          "name": "Sweet potato, baked",
+          "portion": "1 medium (150 g)",
+          "amount": 42,
+          "foodId": null
+        },
+        {
+          "name": "Baked potato, with skin",
+          "portion": "1 medium (180 g)",
+          "amount": 41,
+          "foodId": null
+        },
+        {
+          "name": "Quinoa",
+          "portion": "60 g dry",
+          "amount": 33,
+          "foodId": null
+        },
+        {
+          "name": "Black-eyed beans, boiled",
+          "portion": "150 g cooked",
+          "amount": 30,
+          "foodId": null
+        },
+        {
+          "name": "Wholemeal bread",
+          "portion": "2 slices (72 g)",
+          "amount": 30,
+          "foodId": null
+        }
+      ],
+      "animal": [
+        {
+          "name": "Plain yoghurt",
+          "portion": "a small pot (125 g)",
+          "amount": 10,
+          "foodId": null
+        },
+        {
+          "name": "Semi-skimmed milk",
+          "portion": "a glass (200 ml)",
+          "amount": 9,
+          "foodId": null
+        }
+      ]
+    },
+    "fat": {
+      "plant": [
+        {
+          "name": "Walnuts",
+          "portion": "a small handful (30 g)",
+          "amount": 20.6,
+          "foodId": null
+        },
+        {
+          "name": "Hazelnuts",
+          "portion": "a small handful (30 g)",
+          "amount": 19.1,
+          "foodId": null
+        },
+        {
+          "name": "Peanut butter",
+          "portion": "2 tablespoons (30 g)",
+          "amount": 15.5,
+          "foodId": null
+        },
+        {
+          "name": "Almonds",
+          "portion": "a small handful (30 g)",
+          "amount": 15,
+          "foodId": null
+        },
+        {
+          "name": "Cashew nuts",
+          "portion": "a small handful (30 g)",
+          "amount": 14.5,
+          "foodId": null
+        },
+        {
+          "name": "Sunflower seeds",
+          "portion": "a small handful (30 g)",
+          "amount": 14.3,
+          "foodId": null
+        }
+      ],
+      "animal": [
+        {
+          "name": "Mackerel, grilled",
+          "portion": "100 g cooked",
+          "amount": 22.4,
+          "foodId": null
+        },
+        {
+          "name": "Salmon, baked",
+          "portion": "100 g cooked",
+          "amount": 14.6,
+          "foodId": null
+        },
+        {
+          "name": "Sardines in olive oil, drained",
+          "portion": "100 g (1 small tin)",
+          "amount": 14.1,
+          "foodId": null
+        },
+        {
+          "name": "Eggs, boiled",
+          "portion": "2 eggs (120 g)",
+          "amount": 11.5,
+          "foodId": null
+        },
+        {
+          "name": "Herring, grilled",
+          "portion": "100 g cooked",
+          "amount": 11.2,
+          "foodId": null
+        },
+        {
+          "name": "Sardines in tomato sauce",
+          "portion": "100 g (1 small tin)",
+          "amount": 10.8,
+          "foodId": null
+        }
+      ]
+    },
+    "fibre": {
+      "plant": [
+        {
+          "name": "Kidney beans, boiled",
+          "portion": "150 g cooked",
+          "amount": 16.7,
+          "foodId": null
+        },
+        {
+          "name": "Chickpeas, boiled",
+          "portion": "150 g cooked",
+          "amount": 15.9,
+          "foodId": null
+        },
+        {
+          "name": "Green or brown lentils, boiled",
+          "portion": "150 g cooked",
+          "amount": 11.1,
+          "foodId": null
+        },
+        {
+          "name": "Red lentils, boiled",
+          "portion": "150 g cooked",
+          "amount": 9.5,
+          "foodId": null
+        },
+        {
+          "name": "Quorn pieces",
+          "portion": "100 g",
+          "amount": 8.3,
+          "foodId": null
+        },
+        {
+          "name": "Sweet potato, baked",
+          "portion": "1 medium (150 g)",
+          "amount": 7.8,
+          "foodId": null
+        }
+      ],
+      "animal": []
+    },
+    "ironMg": {
+      "plant": [
+        {
+          "name": "Bran flakes, fortified",
+          "portion": "a bowl (40 g)",
+          "amount": 5.4,
+          "foodId": null
+        },
+        {
+          "name": "Quinoa",
+          "portion": "60 g dry",
+          "amount": 4.7,
+          "foodId": null
+        },
+        {
+          "name": "Soya beans, boiled",
+          "portion": "150 g cooked",
+          "amount": 4.5,
+          "foodId": null
+        },
+        {
+          "name": "Haricot beans, boiled",
+          "portion": "150 g cooked",
+          "amount": 3.8,
+          "foodId": null
+        },
+        {
+          "name": "Tempeh",
+          "portion": "100 g",
+          "amount": 3.6,
+          "foodId": null
+        },
+        {
+          "name": "Kidney beans, boiled",
+          "portion": "150 g cooked",
+          "amount": 3.4,
+          "foodId": null
+        }
+      ],
+      "animal": [
+        {
+          "name": "Oysters",
+          "portion": "6 oysters (100 g)",
+          "amount": 5.7,
+          "foodId": null
+        },
+        {
+          "name": "Beef rump steak, grilled, lean",
+          "portion": "100 g cooked",
+          "amount": 3.6,
+          "foodId": null
+        },
+        {
+          "name": "Mussels, cooked",
+          "portion": "100 g",
+          "amount": 3.3,
+          "foodId": null
+        },
+        {
+          "name": "Sardines in tomato sauce",
+          "portion": "100 g (1 small tin)",
+          "amount": 2.7,
+          "foodId": null
+        },
+        {
+          "name": "Eggs, boiled",
+          "portion": "2 eggs (120 g)",
+          "amount": 2.4,
+          "foodId": null
+        },
+        {
+          "name": "Lamb leg, roasted, lean",
+          "portion": "100 g cooked",
+          "amount": 2.3,
+          "foodId": null
+        }
+      ]
+    },
+    "calciumMg": {
+      "plant": [
+        {
+          "name": "Soya drink, fortified",
+          "portion": "a glass (200 ml)",
+          "amount": 240,
+          "foodId": null
+        },
+        {
+          "name": "Kale, boiled",
+          "portion": "80 g",
+          "amount": 185,
+          "foodId": null
+        },
+        {
+          "name": "Spinach, boiled",
+          "portion": "80 g",
+          "amount": 128,
+          "foodId": null
+        },
+        {
+          "name": "Soya beans, boiled",
+          "portion": "150 g cooked",
+          "amount": 125,
+          "foodId": null
+        },
+        {
+          "name": "Tempeh",
+          "portion": "100 g",
+          "amount": 120,
+          "foodId": null
+        },
+        {
+          "name": "Tahini",
+          "portion": "1 tablespoon (15 g)",
+          "amount": 102,
+          "foodId": null
+        }
+      ],
+      "animal": [
+        {
+          "name": "Sardines in olive oil, drained",
+          "portion": "100 g (1 small tin)",
+          "amount": 500,
+          "foodId": null
+        },
+        {
+          "name": "Sardines in tomato sauce",
+          "portion": "100 g (1 small tin)",
+          "amount": 455,
+          "foodId": null
+        },
+        {
+          "name": "Plain yoghurt",
+          "portion": "a small pot (125 g)",
+          "amount": 250,
+          "foodId": null
+        },
+        {
+          "name": "Semi-skimmed milk",
+          "portion": "a glass (200 ml)",
+          "amount": 240,
+          "foodId": null
+        },
+        {
+          "name": "Cheddar cheese",
+          "portion": "a matchbox (30 g)",
+          "amount": 222,
+          "foodId": null
+        },
+        {
+          "name": "Oysters",
+          "portion": "6 oysters (100 g)",
+          "amount": 140,
+          "foodId": null
+        }
+      ]
+    },
+    "magnesiumMg": {
+      "plant": [
+        {
+          "name": "Quinoa",
+          "portion": "60 g dry",
+          "amount": 126,
+          "foodId": null
+        },
+        {
+          "name": "Sunflower seeds",
+          "portion": "a small handful (30 g)",
+          "amount": 117,
+          "foodId": null
+        },
+        {
+          "name": "Soya beans, boiled",
+          "portion": "150 g cooked",
+          "amount": 95,
+          "foodId": null
+        },
+        {
+          "name": "Pumpkin seeds",
+          "portion": "a small handful (30 g)",
+          "amount": 81,
+          "foodId": null
+        },
+        {
+          "name": "Almonds",
+          "portion": "a small handful (30 g)",
+          "amount": 81,
+          "foodId": null
+        },
+        {
+          "name": "Cashew nuts",
+          "portion": "a small handful (30 g)",
+          "amount": 81,
+          "foodId": null
+        }
+      ],
+      "animal": [
+        {
+          "name": "Mussels, cooked",
+          "portion": "100 g",
+          "amount": 50,
+          "foodId": null
+        },
+        {
+          "name": "Sardines in olive oil, drained",
+          "portion": "100 g (1 small tin)",
+          "amount": 46,
+          "foodId": null
+        },
+        {
+          "name": "Turkey breast, grilled",
+          "portion": "100 g cooked",
+          "amount": 42,
+          "foodId": null
+        },
+        {
+          "name": "Herring, grilled",
+          "portion": "100 g cooked",
+          "amount": 42,
+          "foodId": null
+        },
+        {
+          "name": "Oysters",
+          "portion": "6 oysters (100 g)",
+          "amount": 42,
+          "foodId": null
+        }
+      ]
+    },
+    "potassiumMg": {
+      "plant": [
+        {
+          "name": "Baked potato, with skin",
+          "portion": "1 medium (180 g)",
+          "amount": 1080,
+          "foodId": null
+        },
+        {
+          "name": "Soya beans, boiled",
+          "portion": "150 g cooked",
+          "amount": 765,
+          "foodId": null
+        },
+        {
+          "name": "Sweet potato, baked",
+          "portion": "1 medium (150 g)",
+          "amount": 720,
+          "foodId": null
+        },
+        {
+          "name": "Kidney beans, boiled",
+          "portion": "150 g cooked",
+          "amount": 549,
+          "foodId": null
+        },
+        {
+          "name": "Black-eyed beans, boiled",
+          "portion": "150 g cooked",
+          "amount": 480,
+          "foodId": null
+        },
+        {
+          "name": "Haricot beans, boiled",
+          "portion": "150 g cooked",
+          "amount": 480,
+          "foodId": null
+        }
+      ],
+      "animal": [
+        {
+          "name": "Turkey breast, grilled",
+          "portion": "100 g cooked",
+          "amount": 550,
+          "foodId": null
+        },
+        {
+          "name": "Chicken breast, grilled",
+          "portion": "100 g cooked",
+          "amount": 460,
+          "foodId": null
+        },
+        {
+          "name": "Pork loin chop, grilled, lean",
+          "portion": "100 g cooked",
+          "amount": 453,
+          "foodId": null
+        },
+        {
+          "name": "Haddock, grilled",
+          "portion": "100 g cooked",
+          "amount": 433,
+          "foodId": null
+        },
+        {
+          "name": "Beef rump steak, grilled, lean",
+          "portion": "100 g cooked",
+          "amount": 430,
+          "foodId": null
+        },
+        {
+          "name": "Herring, grilled",
+          "portion": "100 g cooked",
+          "amount": 430,
+          "foodId": null
+        }
+      ]
+    },
+    "zincMg": {
+      "plant": [
+        {
+          "name": "Quorn pieces",
+          "portion": "100 g",
+          "amount": 7,
+          "foodId": null
+        },
+        {
+          "name": "Quinoa",
+          "portion": "60 g dry",
+          "amount": 2,
+          "foodId": null
+        },
+        {
+          "name": "Pumpkin seeds",
+          "portion": "a small handful (30 g)",
+          "amount": 2,
+          "foodId": null
+        },
+        {
+          "name": "Tempeh",
+          "portion": "100 g",
+          "amount": 1.8,
+          "foodId": null
+        },
+        {
+          "name": "Cashew nuts",
+          "portion": "a small handful (30 g)",
+          "amount": 1.8,
+          "foodId": null
+        },
+        {
+          "name": "Chickpeas, boiled",
+          "portion": "150 g cooked",
+          "amount": 1.7,
+          "foodId": null
+        }
+      ],
+      "animal": [
+        {
+          "name": "Oysters",
+          "portion": "6 oysters (100 g)",
+          "amount": 59.2,
+          "foodId": null
+        },
+        {
+          "name": "Beef rump steak, grilled, lean",
+          "portion": "100 g cooked",
+          "amount": 5.6,
+          "foodId": null
+        },
+        {
+          "name": "Lamb leg, roasted, lean",
+          "portion": "100 g cooked",
+          "amount": 5.2,
+          "foodId": null
+        },
+        {
+          "name": "Mussels, cooked",
+          "portion": "100 g",
+          "amount": 3.4,
+          "foodId": null
+        },
+        {
+          "name": "Sardines in olive oil, drained",
+          "portion": "100 g (1 small tin)",
+          "amount": 2.2,
+          "foodId": null
+        },
+        {
+          "name": "Pork loin chop, grilled, lean",
+          "portion": "100 g cooked",
+          "amount": 2.1,
+          "foodId": null
+        }
+      ]
+    },
+    "iodineUg": {
+      "plant": [],
+      "animal": [
+        {
+          "name": "Haddock, grilled",
+          "portion": "100 g cooked",
+          "amount": 421,
+          "foodId": null
+        },
+        {
+          "name": "Mussels, cooked",
+          "portion": "100 g",
+          "amount": 247,
+          "foodId": null
+        },
+        {
+          "name": "Cod, baked",
+          "portion": "100 g cooked",
+          "amount": 161,
+          "foodId": null
+        },
+        {
+          "name": "Plain yoghurt",
+          "portion": "a small pot (125 g)",
+          "amount": 79,
+          "foodId": null
+        },
+        {
+          "name": "Eggs, boiled",
+          "portion": "2 eggs (120 g)",
+          "amount": 62,
+          "foodId": null
+        },
+        {
+          "name": "Oysters",
+          "portion": "6 oysters (100 g)",
+          "amount": 60,
+          "foodId": null
+        }
+      ]
+    },
+    "seleniumUg": {
+      "plant": [
+        {
+          "name": "Chickpeas, boiled",
+          "portion": "150 g cooked",
+          "amount": 45,
+          "foodId": null
+        },
+        {
+          "name": "Green or brown lentils, boiled",
+          "portion": "150 g cooked",
+          "amount": 27,
+          "foodId": null
+        },
+        {
+          "name": "Brazil nuts",
+          "portion": "2 nuts (10 g)",
+          "amount": 25,
+          "foodId": null
+        },
+        {
+          "name": "Red lentils, boiled",
+          "portion": "150 g cooked",
+          "amount": 15,
+          "foodId": null
+        },
+        {
+          "name": "Sunflower seeds",
+          "portion": "a small handful (30 g)",
+          "amount": 15,
+          "foodId": null
+        },
+        {
+          "name": "Mushrooms, raw",
+          "portion": "80 g",
+          "amount": 14,
+          "foodId": null
+        }
+      ],
+      "animal": [
+        {
+          "name": "Tuna in brine, drained",
+          "portion": "100 g (1 tin)",
+          "amount": 69,
+          "foodId": null
+        },
+        {
+          "name": "Mussels, cooked",
+          "portion": "100 g",
+          "amount": 66,
+          "foodId": null
+        },
+        {
+          "name": "Mackerel, grilled",
+          "portion": "100 g cooked",
+          "amount": 60,
+          "foodId": null
+        },
+        {
+          "name": "Sardines in olive oil, drained",
+          "portion": "100 g (1 small tin)",
+          "amount": 49,
+          "foodId": null
+        },
+        {
+          "name": "Haddock, grilled",
+          "portion": "100 g cooked",
+          "amount": 48,
+          "foodId": null
+        },
+        {
+          "name": "Herring, grilled",
+          "portion": "100 g cooked",
+          "amount": 46,
+          "foodId": null
+        }
+      ]
+    },
+    "vitaminAUg": {
+      "plant": [
+        {
+          "name": "Carrots, boiled",
+          "portion": "80 g",
+          "amount": 1480,
+          "foodId": null
+        },
+        {
+          "name": "Sweet potato, baked",
+          "portion": "1 medium (150 g)",
+          "amount": 1283,
+          "foodId": null
+        },
+        {
+          "name": "Spinach, boiled",
+          "portion": "80 g",
+          "amount": 512,
+          "foodId": null
+        },
+        {
+          "name": "Spring greens, boiled",
+          "portion": "80 g",
+          "amount": 302,
+          "foodId": null
+        },
+        {
+          "name": "Kale, boiled",
+          "portion": "80 g",
+          "amount": 280,
+          "foodId": null
+        }
+      ],
+      "animal": [
+        {
+          "name": "Eggs, boiled",
+          "portion": "2 eggs (120 g)",
+          "amount": 144,
+          "foodId": null
+        },
+        {
+          "name": "Mussels, cooked",
+          "portion": "100 g",
+          "amount": 117,
+          "foodId": null
+        },
+        {
+          "name": "Cheddar cheese",
+          "portion": "a matchbox (30 g)",
+          "amount": 116,
+          "foodId": null
+        }
+      ]
+    },
+    "vitaminCMg": {
+      "plant": [
+        {
+          "name": "Blackcurrants",
+          "portion": "80 g",
+          "amount": 160,
+          "foodId": null
+        },
+        {
+          "name": "Red pepper, raw",
+          "portion": "half a pepper (80 g)",
+          "amount": 101,
+          "foodId": null
+        },
+        {
+          "name": "Kiwi fruit",
+          "portion": "2 kiwis (120 g)",
+          "amount": 85,
+          "foodId": null
+        },
+        {
+          "name": "Orange",
+          "portion": "1 orange (130 g)",
+          "amount": 68,
+          "foodId": null
+        },
+        {
+          "name": "Spring greens, boiled",
+          "portion": "80 g",
+          "amount": 62,
+          "foodId": null
+        },
+        {
+          "name": "Strawberries",
+          "portion": "80 g",
+          "amount": 46,
+          "foodId": null
+        }
+      ],
+      "animal": []
+    },
+    "vitaminDUg": {
+      "plant": [
+        {
+          "name": "Bran flakes, fortified",
+          "portion": "a bowl (40 g)",
+          "amount": 1.8,
+          "foodId": null
+        },
+        {
+          "name": "Soya drink, fortified",
+          "portion": "a glass (200 ml)",
+          "amount": 1.6,
+          "foodId": null
+        }
+      ],
+      "animal": [
+        {
+          "name": "Herring, grilled",
+          "portion": "100 g cooked",
+          "amount": 16.1,
+          "foodId": null
+        },
+        {
+          "name": "Mackerel, grilled",
+          "portion": "100 g cooked",
+          "amount": 8.5,
+          "foodId": null
+        },
+        {
+          "name": "Salmon, baked",
+          "portion": "100 g cooked",
+          "amount": 7.3,
+          "foodId": null
+        },
+        {
+          "name": "Eggs, boiled",
+          "portion": "2 eggs (120 g)",
+          "amount": 3.8,
+          "foodId": null
+        },
+        {
+          "name": "Sardines in olive oil, drained",
+          "portion": "100 g (1 small tin)",
+          "amount": 3.6,
+          "foodId": null
+        },
+        {
+          "name": "Sardines in tomato sauce",
+          "portion": "100 g (1 small tin)",
+          "amount": 3.3,
+          "foodId": null
+        }
+      ]
+    },
+    "vitaminEMg": {
+      "plant": [
+        {
+          "name": "Sunflower seeds",
+          "portion": "a small handful (30 g)",
+          "amount": 11.3,
+          "foodId": null
+        },
+        {
+          "name": "Almonds",
+          "portion": "a small handful (30 g)",
+          "amount": 7.7,
+          "foodId": null
+        },
+        {
+          "name": "Hazelnuts",
+          "portion": "a small handful (30 g)",
+          "amount": 7.5,
+          "foodId": null
+        },
+        {
+          "name": "Bran flakes, fortified",
+          "portion": "a bowl (40 g)",
+          "amount": 3.3,
+          "foodId": null
+        },
+        {
+          "name": "Peanuts",
+          "portion": "a small handful (30 g)",
+          "amount": 3,
+          "foodId": null
+        },
+        {
+          "name": "Chickpeas, boiled",
+          "portion": "150 g cooked",
+          "amount": 2.6,
+          "foodId": null
+        }
+      ],
+      "animal": [
+        {
+          "name": "Salmon, baked",
+          "portion": "100 g cooked",
+          "amount": 3.7,
+          "foodId": null
+        },
+        {
+          "name": "Eggs, boiled",
+          "portion": "2 eggs (120 g)",
+          "amount": 2,
+          "foodId": null
+        },
+        {
+          "name": "Sardines in tomato sauce",
+          "portion": "100 g (1 small tin)",
+          "amount": 1.8,
+          "foodId": null
+        },
+        {
+          "name": "Mussels, cooked",
+          "portion": "100 g",
+          "amount": 1.7,
+          "foodId": null
+        },
+        {
+          "name": "King prawns, cooked",
+          "portion": "100 g",
+          "amount": 1.6,
+          "foodId": null
+        },
+        {
+          "name": "Cod, baked",
+          "portion": "100 g cooked",
+          "amount": 1,
+          "foodId": null
+        }
+      ]
+    },
+    "vitaminKUg": {
+      "plant": [
+        {
+          "name": "Spring greens, boiled",
+          "portion": "80 g",
+          "amount": 714,
+          "foodId": null
+        },
+        {
+          "name": "Spinach, boiled",
+          "portion": "80 g",
+          "amount": 460,
+          "foodId": null
+        },
+        {
+          "name": "Broccoli, boiled",
+          "portion": "80 g",
+          "amount": 108,
+          "foodId": null
+        },
+        {
+          "name": "Brussels sprouts, boiled",
+          "portion": "80 g",
+          "amount": 102,
+          "foodId": null
+        },
+        {
+          "name": "Peas, boiled",
+          "portion": "80 g",
+          "amount": 31,
+          "foodId": null
+        },
+        {
+          "name": "Cauliflower, boiled",
+          "portion": "80 g",
+          "amount": 23,
+          "foodId": null
+        }
+      ],
+      "animal": []
+    },
+    "vitaminB12Ug": {
+      "plant": [
+        {
+          "name": "Bran flakes, fortified",
+          "portion": "a bowl (40 g)",
+          "amount": 0.9,
+          "foodId": null
+        },
+        {
+          "name": "Soya drink, fortified",
+          "portion": "a glass (200 ml)",
+          "amount": 0.8,
+          "foodId": null
+        },
+        {
+          "name": "Quorn pieces",
+          "portion": "100 g",
+          "amount": 0.3,
+          "foodId": null
+        }
+      ],
+      "animal": [
+        {
+          "name": "Oysters",
+          "portion": "6 oysters (100 g)",
+          "amount": 17,
+          "foodId": null
+        },
+        {
+          "name": "Herring, grilled",
+          "portion": "100 g cooked",
+          "amount": 15,
+          "foodId": null
+        },
+        {
+          "name": "Sardines in olive oil, drained",
+          "portion": "100 g (1 small tin)",
+          "amount": 15,
+          "foodId": null
+        },
+        {
+          "name": "Mussels, cooked",
+          "portion": "100 g",
+          "amount": 10.6,
+          "foodId": null
+        },
+        {
+          "name": "Mackerel, grilled",
+          "portion": "100 g cooked",
+          "amount": 9.1,
+          "foodId": null
+        },
+        {
+          "name": "Sardines in tomato sauce",
+          "portion": "100 g (1 small tin)",
+          "amount": 8.9,
+          "foodId": null
+        }
+      ]
+    },
+    "folateUg": {
+      "plant": [
+        {
+          "name": "Black-eyed beans, boiled",
+          "portion": "150 g cooked",
+          "amount": 315,
+          "foodId": null
+        },
+        {
+          "name": "Green or brown lentils, boiled",
+          "portion": "150 g cooked",
+          "amount": 228,
+          "foodId": null
+        },
+        {
+          "name": "Bran flakes, fortified",
+          "portion": "a bowl (40 g)",
+          "amount": 147,
+          "foodId": null
+        },
+        {
+          "name": "Brussels sprouts, boiled",
+          "portion": "80 g",
+          "amount": 99,
+          "foodId": null
+        },
+        {
+          "name": "Asparagus, steamed",
+          "portion": "80 g",
+          "amount": 82,
+          "foodId": null
+        },
+        {
+          "name": "Soya beans, boiled",
+          "portion": "150 g cooked",
+          "amount": 81,
+          "foodId": null
+        }
+      ],
+      "animal": []
+    },
+    "omega3G": {
+      "plant": [
+        {
+          "name": "Walnuts",
+          "portion": "a small handful (30 g)",
+          "amount": 2.24,
+          "foodId": null
+        },
+        {
+          "name": "Rapeseed oil",
+          "portion": "1 dessertspoon (10 g)",
+          "amount": 0.96,
+          "foodId": null
+        },
+        {
+          "name": "Kiwi fruit",
+          "portion": "2 kiwis (120 g)",
+          "amount": 0.48,
+          "foodId": null
+        },
+        {
+          "name": "Soya drink, fortified",
+          "portion": "a glass (200 ml)",
+          "amount": 0.24,
+          "foodId": null
+        },
+        {
+          "name": "Baked beans",
+          "portion": "half a can (135 g)",
+          "amount": 0.2,
+          "foodId": null
+        }
+      ],
+      "animal": [
+        {
+          "name": "Mackerel, grilled",
+          "portion": "100 g cooked",
+          "amount": 4.83,
+          "foodId": null
+        },
+        {
+          "name": "Salmon, baked",
+          "portion": "100 g cooked",
+          "amount": 3.1,
+          "foodId": null
+        },
+        {
+          "name": "Sardines in tomato sauce",
+          "portion": "100 g (1 small tin)",
+          "amount": 2.98,
+          "foodId": null
+        },
+        {
+          "name": "Sardines in olive oil, drained",
+          "portion": "100 g (1 small tin)",
+          "amount": 2.54,
+          "foodId": null
+        },
+        {
+          "name": "Mussels, cooked",
+          "portion": "100 g",
+          "amount": 0.54,
+          "foodId": null
+        },
+        {
+          "name": "Oysters",
+          "portion": "6 oysters (100 g)",
+          "amount": 0.37,
+          "foodId": null
+        }
+      ]
+    }
+  }
+}
