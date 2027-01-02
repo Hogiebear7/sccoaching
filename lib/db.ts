@@ -2502,6 +2502,22 @@ export interface PlannerItemRecord {
   updatedAt: string;
 }
 
+// A gym's own social media figures for one calendar month, typed in by its managers (Staff > Briefings) and shown in the monthly report email (lib/jobs/monthly-report-email.ts).
+// Numbers come from Instagram/Facebook's own insights pages; nothing here talks to them. gymId null = S&C's own gym, matching how the monthly report is addressed.
+// The list is optional: absent means nobody has entered anything yet.
+export interface SocialUpdateRecord {
+  gymId: string | null;
+  /** Calendar month, "YYYY-MM". */
+  month: string;
+  posts: number | null;
+  reach: number | null;
+  newFollowers: number | null;
+  /** One short line the manager wants the report to mention. Empty when none. */
+  highlight: string;
+  updatedAt: string;
+  updatedBy: string;
+}
+
 // Staff-configured settings for the Finances workspace (singleton).
 //  - taxRatePercent: a manually-entered estimate rate. Still not a filing
 //    figure — this app doesn't know the business's real tax treatment — but
@@ -2659,6 +2675,7 @@ interface Database {
   bugReports: BugReportRecord[];
   campaigns?: CampaignRecord[];
   socialPlanner?: PlannerItemRecord[];
+  socialUpdates?: SocialUpdateRecord[];
   recipes: RecipeRecord[];
   shoppingListItems: ShoppingListItemRecord[];
   dishes: DishRecord[];
@@ -3051,6 +3068,7 @@ function normalizeDatabase(raw: string | null): Database {
     bugReports: parsed.bugReports ?? [],
     campaigns: parsed.campaigns,
     socialPlanner: parsed.socialPlanner,
+    socialUpdates: parsed.socialUpdates,
     recipes: parsed.recipes ?? [],
     shoppingListItems: parsed.shoppingListItems ?? [],
     dishes: parsed.dishes ?? [],
@@ -6359,6 +6377,20 @@ export function updatePlanner(seed: PlannerItemRecord[], change: (current: Plann
   db.socialPlanner = change(db.socialPlanner ?? seed);
   writeDb(db);
   return db.socialPlanner;
+}
+
+// ── Gym social updates for the monthly email (lib/social-update.ts) ───
+/** One gym's social figures for a month, or undefined when none were entered. */
+export function findSocialUpdate(gymId: string | null, month: string): SocialUpdateRecord | undefined {
+  return (readDbShared().socialUpdates ?? []).find((u) => u.gymId === gymId && u.month === month);
+}
+
+/** Saves (or replaces) one gym's figures for one month. With `record` null it removes that month's entry. Other gyms and months are never touched. */
+export function saveSocialUpdate(gymId: string | null, month: string, record: SocialUpdateRecord | null): void {
+  const db = readDb();
+  const rest = (db.socialUpdates ?? []).filter((u) => !(u.gymId === gymId && u.month === month));
+  db.socialUpdates = record ? [...rest, record] : rest;
+  writeDb(db);
 }
 
 // ── TRIAL-ONLY: bug reports — see docs/bug-reports.md ──────────────────

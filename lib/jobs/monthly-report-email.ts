@@ -4,6 +4,7 @@ import { createNotification, findNotificationByDedupeKey, findStaffUsers } from 
 import { sendEmail } from "@/lib/email";
 import { buildMasterWorkbook, rangeBounds } from "@/lib/exports";
 import { toXlsx } from "@/lib/exports-format";
+import { socialUpdateLines } from "@/lib/social-update";
 import type { JobDefinition } from "./types";
 
 // Emails each gym's managers last month's master workbook on the first days of the month (admin revamp slice S5,
@@ -40,6 +41,7 @@ export const monthlyReportEmailJob: JobDefinition = {
       const gymId = user.role === "platform_operator" ? null : user.gymId ?? null;
       const sheets = buildMasterWorkbook({ gymId }, "last-month", now);
       const summary = sheets[0].rows.slice(1).map((r) => ({ measure: String(r.measure), value: formatValue(String(r.measure), r.value) }));
+      const social = socialUpdateLines(gymId, month);
       const workbook = await toXlsx(sheets, { title: `S&C report, ${monthName}` });
       const title = `Your ${monthName} report`;
       const body = `Last month's figures for your gym are attached as one spreadsheet (a Summary sheet plus members, memberships, classes, bookings and app access).`;
@@ -57,10 +59,10 @@ export const monthlyReportEmailJob: JobDefinition = {
       await sendEmail({
         to: user.email,
         subject: `S&C monthly report: ${monthName}`,
-        text: `${body}\n\n${summary.map((s) => `${s.measure}: ${s.value}`).join("\n")}\n\nYou can also download it any time from Staff > Exports.`,
+        text: `${body}\n\n${summary.map((s) => `${s.measure}: ${s.value}`).join("\n")}${social ? `\n\nSocial media\n${social.map((s) => `${s.measure}: ${s.value}`).join("\n")}` : ""}\n\nYou can also download it any time from Staff > Exports.`,
         html: `<p>${escape(body)}</p><table cellpadding="6" style="border-collapse:collapse">${summary
           .map((s) => `<tr><td style="color:#555">${escape(s.measure)}</td><td style="font-weight:600;text-align:right">${escape(s.value)}</td></tr>`)
-          .join("")}</table><p style="color:#555">You can also download it any time from Staff &gt; Exports.</p>`,
+          .join("")}</table>${social ? `<p style="margin:16px 0 4px;font-weight:600">Social media</p><table cellpadding="6" style="border-collapse:collapse">${social.map((s) => `<tr><td style="color:#555">${escape(s.measure)}</td><td style="font-weight:600;text-align:right">${escape(s.value)}</td></tr>`).join("")}</table>` : ""}<p style="color:#555">You can also download it any time from Staff &gt; Exports.</p>`,
         attachments: [{ filename: `sc-report-${month}.xlsx`, content: workbook.toString("base64") }],
       });
       sent++;

@@ -1,3 +1,4 @@
+import { findSocialUpdate } from "@/lib/db";
 import { buildManagerReport } from "@/lib/manager-report";
 import { isPlatformOperator } from "@/lib/permissions";
 import { requireStaffPage } from "@/lib/staff-auth";
@@ -15,5 +16,6 @@ export default async function StaffBriefingsPage({ searchParams }: { searchParam
   const offset = Number.isFinite(parsed) ? Math.min(Math.max(parsed, 0), maxOffset) : 0;
   const actor = { id: staff.id, role: staff.role, gymId: isPlatformOperator(staff.role) ? null : staff.gymId ?? null };
   const report = buildManagerReport(actor, cadence, offset);
-  return <BriefingsView report={report} offset={offset} maxOffset={maxOffset} />;
+  const social = cadence === "monthly" ? findSocialUpdate(actor.gymId, report.period.key) ?? null : null;
+  return <BriefingsView report={report} offset={offset} maxOffset={maxOffset} social={social} />;
 }
