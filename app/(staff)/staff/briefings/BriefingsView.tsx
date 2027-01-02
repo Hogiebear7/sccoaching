@@ -1,13 +1,14 @@
 import Link from "next/link";
 
 import { reportBlocks } from "@/lib/manager-report-render";
+import { SocialUpdateForm } from "./SocialUpdateForm";
 import { StoreDownloadsForm } from "./StoreDownloadsForm";
 import type { ManagerReport } from "@/lib/manager-report-shared";
 
 const pill = (active: boolean) =>
   `rounded-full px-3 py-1.5 text-xs font-semibold transition ${active ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-secondary/80"}`;
 
-export function BriefingsView({ report, offset, maxOffset }: { report: ManagerReport; offset: number; maxOffset: number }) {
+export function BriefingsView({ report, offset, maxOffset, social }: { report: ManagerReport; offset: number; maxOffset: number; social?: { posts: number | null; reach: number | null; newFollowers: number | null; highlight: string } | null }) {
   const { cadence } = report;
   const href = (c: string, p: number) => `/staff/briefings?cadence=${c}&p=${p}`;
   const blocks = reportBlocks(report);
@@ -82,6 +83,8 @@ export function BriefingsView({ report, offset, maxOffset }: { report: ManagerRe
           ) : null}
         </div>
       ))}
+
+      {cadence === "monthly" ? <SocialUpdateForm key={report.period.key} month={report.period.key} label={report.period.label} saved={social ?? null} /> : null}
 
       <div className="panel p-6">
         <h3 className="text-lg font-semibold">About these figures</h3>

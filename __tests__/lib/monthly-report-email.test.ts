@@ -5,6 +5,7 @@ const h = vi.hoisted(() => ({
   createNotification: vi.fn(),
   findNotificationByDedupeKey: vi.fn(),
   findStaffUsers: vi.fn(),
+  findSocialUpdate: vi.fn(),
 }));
 vi.mock("@/lib/db", () => h);
 const mail = vi.hoisted(() => ({ sendEmail: vi.fn() }));
@@ -29,6 +30,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.findStaffUsers.mockReturnValue(staff);
   h.findNotificationByDedupeKey.mockReturnValue(undefined);
+  h.findSocialUpdate.mockReturnValue(undefined);
 });
 afterEach(() => vi.useRealTimers());
 
@@ -64,5 +66,22 @@ describe("monthly-report-email", () => {
     h.findNotificationByDedupeKey.mockReturnValue({ id: "already" });
     expect(await monthlyReportEmailJob.run()).toBe("October 2026 report sent to 0 managers.");
     expect(mail.sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("adds a Social media section only for a gym that entered figures, and never another gym's", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-02T09:00:00.000Z"));
+    h.findSocialUpdate.mockImplementation((gymId: string | null, month: string) =>
+      gymId === "gym-b" && month === "2026-10" ? { gymId: "gym-b", month, posts: 12, reach: 4200, newFollowers: null, highlight: "Start here was most saved <b>", updatedAt: "x", updatedBy: "manager-b" } : undefined
+    );
+    await monthlyReportEmailJob.run();
+    const byTo = Object.fromEntries(mail.sendEmail.mock.calls.map((c) => [c[0].to, c[0]]));
+    expect(byTo["b@x.test"].text).toContain("Social media\nPosts published: 12\nPeople reached: 4,200\nHighlight: Start here was most saved <b>");
+    expect(byTo["b@x.test"].text).not.toContain("New followers");
+    expect(byTo["b@x.test"].html).toContain("Social media");
+    expect(byTo["b@x.test"].html).toContain("most saved &lt;b&gt;");
+    expect(byTo["owner@x.test"].text).not.toContain("Social media");
+    expect(byTo["owner@x.test"].html).not.toContain("Social media");
+    expect(byTo["op@x.test"].text).not.toContain("Social media");
   });
 });

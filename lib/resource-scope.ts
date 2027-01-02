@@ -142,6 +142,7 @@ export const COLLECTION_SCOPE = {
   financeSettings: platform("Singleton platform finance settings."),
   campaigns: platform("Homepage campaign wording and dates for the S&C site."),
   socialPlanner: platform("The platform operator's social planner: post ideas and key dates for S&C's own accounts."),
+  socialUpdates: gym("A gym's own social media figures for one month (posts, reach, new followers, a highlight), typed in by its managers for the monthly report email. Read and written by the gym's own id; gymId null is S&C's own gym."),
   readinessAlertSettings: platform("Singleton readiness-alert settings."),
   bugReports: user("userId", "Staff triage is same-gym only."),
   recipes: user(),
