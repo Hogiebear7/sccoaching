@@ -22,12 +22,6 @@
           "foodId": null
         },
         {
-          "name": "Quorn pieces",
-          "portion": "100 g",
-          "amount": 14,
-          "foodId": null
-        },
-        {
           "name": "Black-eyed beans, boiled",
           "portion": "150 g cooked",
           "amount": 13.2,
@@ -43,6 +37,12 @@
           "name": "Chickpeas, boiled",
           "portion": "150 g cooked",
           "amount": 12.6,
+          "foodId": null
+        },
+        {
+          "name": "Red lentils, boiled",
+          "portion": "150 g cooked",
+          "amount": 12.2,
           "foodId": null
         }
       ],
@@ -244,15 +244,15 @@
           "foodId": null
         },
         {
-          "name": "Quorn pieces",
-          "portion": "100 g",
-          "amount": 8.3,
-          "foodId": null
-        },
-        {
           "name": "Sweet potato, baked",
           "portion": "1 medium (150 g)",
           "amount": 7.8,
+          "foodId": null
+        },
+        {
+          "name": "Baked beans",
+          "portion": "half a can (135 g)",
+          "amount": 6.6,
           "foodId": null
         }
       ],
@@ -567,12 +567,6 @@
     "zincMg": {
       "plant": [
         {
-          "name": "Quorn pieces",
-          "portion": "100 g",
-          "amount": 7,
-          "foodId": null
-        },
-        {
           "name": "Quinoa",
           "portion": "60 g dry",
           "amount": 2,
@@ -598,6 +592,12 @@
         },
         {
           "name": "Chickpeas, boiled",
+          "portion": "150 g cooked",
+          "amount": 1.7,
+          "foodId": null
+        },
+        {
+          "name": "Black-eyed beans, boiled",
           "portion": "150 g cooked",
           "amount": 1.7,
           "foodId": null
@@ -1041,12 +1041,6 @@
           "name": "Soya drink, fortified",
           "portion": "a glass (200 ml)",
           "amount": 0.8,
-          "foodId": null
-        },
-        {
-          "name": "Quorn pieces",
-          "portion": "100 g",
-          "amount": 0.3,
           "foodId": null
         }
       ],

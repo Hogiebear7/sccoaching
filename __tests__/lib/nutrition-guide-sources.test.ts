@@ -50,6 +50,6 @@ describe("nutrition guide sources", () => {
       expect(f.amount).toBeGreaterThan(0);
       expect(f.portion.length).toBeGreaterThan(0);
     }
-    expect(guide.find((e) => e.key === "vitaminB12Ug")?.plant.every((f) => /fortified|Quorn|Tempeh|Soya drink|Tofu/i.test(f.name) || f.amount < 1)).toBe(true);
+    expect(guide.find((e) => e.key === "vitaminB12Ug")?.plant.every((f) => /fortified|Soya drink/i.test(f.name) || f.amount < 1)).toBe(true);
   });
 });

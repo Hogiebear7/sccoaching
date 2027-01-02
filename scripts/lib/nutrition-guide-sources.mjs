@@ -28,7 +28,6 @@ export const ALLOWLIST = [
   g(P, "Beans, soya, dried, boiled in unsalted water", "Soya beans, boiled", 150, "150 g cooked"),
   g(P, "Tofu, soya bean, steamed", "Tofu", 100, "100 g"),
   g(P, "Tempeh", "Tempeh", 100, "100 g"),
-  g(P, "Quorn, pieces, as purchased", "Quorn pieces", 100, "100 g"),
   g(P, "Peas, boiled in unsalted water", "Peas, boiled", 80, "80 g"),
   g(P, "Spinach, mature, boiled in unsalted water", "Spinach, boiled", 80, "80 g"),
   g(P, "Curly kale, boiled in unsalted water", "Kale, boiled", 80, "80 g"),
