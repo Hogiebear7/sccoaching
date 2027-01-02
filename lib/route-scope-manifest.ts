@@ -193,6 +193,7 @@ export const ROUTE_SCOPE_MANIFEST: readonly RouteScopeEntry[] = [
   { route: "mobile/nutrition/saved-meals/create", scope: "self", lockoutEnforced: true },
   { route: "mobile/nutrition/saved-meals/delete", scope: "self", lockoutEnforced: true },
   { route: "mobile/nutrition/saved-meals/log", scope: "self", lockoutEnforced: true },
+  { route: "mobile/nutrition/guide", scope: "self", note: "Read-only guide content, the same for every member; touches no member data.", lockoutEnforced: true },
   { route: "mobile/nutrition/shopping-list", scope: "self", lockoutEnforced: true },
   { route: "mobile/nutrition/shopping-list/add", scope: "self", lockoutEnforced: true },
   { route: "mobile/nutrition/shopping-list/delete", scope: "self", lockoutEnforced: true },
